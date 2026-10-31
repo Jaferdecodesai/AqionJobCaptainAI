@@ -59,3 +59,15 @@ mtime_ms = 1793431694882
 storage_uri = "gcs://replit-rams-assets-pike/rams/assets/repl:68f17261-7b41-4be4-b5ac-c10a049098be/43f911dd-b2a5-4db1-8830-14781c9b862e/807ff10b-ddb8-4fc2-b090-e482a5007289"
 storage_version_token = "1793431706525346"
 content_type = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+
+[[outputs]]
+id = "ybg9LnbPMgjfZvIWICSIf"
+uri = "file://.local/outputs/HireRun-Investor-Pitch.pdf"
+type = "pdf"
+title = "HireRun Investor Pitch.pdf"
+
+[[outputs]]
+id = "6trlDWEm8G3vi_OukfOcv"
+uri = "file://.local/outputs/HireRun-Investor-Pitch.pptx"
+type = "slides"
+title = "HireRun Investor Pitch.pptx"

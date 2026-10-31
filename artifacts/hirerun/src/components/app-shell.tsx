@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Link, useLocation } from "wouter";
 import { useClerk, useUser } from "@clerk/react";
-import { BriefcaseBusiness, CheckCheck, CircleHelp, LayoutDashboard, Link2, LogOut, Pause, Play, ShieldCheck, UserRound } from "lucide-react";
+import { BriefcaseBusiness, CheckCheck, CircleHelp, LayoutDashboard, Link2, LogOut, Pause, Play, Presentation, ShieldCheck, UserRound } from "lucide-react";
 import { useGetDashboardSummary, useGetProfile, useUpdateProfile, getGetDashboardSummaryQueryKey } from "@workspace/api-client-react";
 import { Wordmark } from "@/components/hr";
 import { cn } from "@/lib/utils";
@@ -18,6 +18,7 @@ const nav = [
   { href: "/app/applications", label: "Applications", icon: BriefcaseBusiness },
   { href: "/app/connections", label: "Connections", icon: Link2 },
   { href: "/app/profile", label: "Profile", icon: UserRound },
+  { href: "/pitch", label: "Pitch deck", short: "Pitch", icon: Presentation, divider: true },
 ];
 
 export function AppShell({ children }: { children: ReactNode }) {
@@ -56,12 +57,12 @@ export function AppShell({ children }: { children: ReactNode }) {
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-[244px] flex-col border-r border-[#1D2029] bg-[#0E1016]/90 px-4 pb-5 pt-7 lg:flex">
         <Link href="/app" className="px-3" data-testid="link-home"><Wordmark /></Link>
         <nav className="mt-9 flex flex-col gap-1" aria-label="Main">
-          {nav.map(({ href, label, icon: Icon, exact, count: c }, i) => {
+          {nav.map(({ href, label, icon: Icon, exact, count: c, divider }, i) => {
             const active = isActive(href, exact);
             const n = count(c);
             return (
               <div key={href}>
-                {i === 4 && <div className="mx-3 my-3 h-px bg-line" />}
+                {(i === 4 || divider) && <div className="mx-3 my-3 h-px bg-line" />}
                 <Link
                   href={href}
                   data-testid={`link-nav-${label.toLowerCase()}`}
@@ -121,13 +122,13 @@ export function AppShell({ children }: { children: ReactNode }) {
       </div>
 
       <nav className="hr-glass fixed inset-x-3 bottom-3 z-30 flex justify-between rounded-[20px] border border-[#2A2E3C] px-2 py-1.5 lg:hidden" aria-label="Mobile">
-        {nav.map(({ href, label, icon: Icon, exact, count: c }) => {
+        {nav.map(({ href, label, short, icon: Icon, exact, count: c }) => {
           const active = isActive(href, exact);
           const n = count(c);
           return (
             <Link key={href} href={href} className={cn("relative flex flex-1 flex-col items-center gap-0.5 rounded-xl py-1.5 text-[10px]", active ? "text-indigo-soft" : "text-dim")} data-testid={`link-mnav-${label.toLowerCase()}`}>
               <Icon size={18} strokeWidth={1.7} />
-              {label}
+              {short ?? label}
               {n > 0 && <span className="mono absolute right-[18%] top-0.5 rounded bg-indigo px-1 text-[9px] text-white">{n}</span>}
             </Link>
           );

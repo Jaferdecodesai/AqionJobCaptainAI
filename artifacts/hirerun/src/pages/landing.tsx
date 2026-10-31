@@ -15,8 +15,10 @@ function Nav() {
           <a href="#truth" className="hover:text-text">The promise</a>
           <a href="#pricing" className="hover:text-text">Pricing</a>
           <a href="#faq" className="hover:text-text">Questions</a>
+          <Link href="/pitch" className="hover:text-text" data-testid="link-nav-pitch">Pitch deck</Link>
         </nav>
         <div className="flex items-center gap-2">
+          <Link href="/pitch" className="hr-btn hr-btn-ghost hr-btn-sm md:hidden" data-testid="link-nav-pitch-mobile">Pitch</Link>
           <Link href="/sign-in" className="hr-btn hr-btn-ghost hr-btn-sm" data-testid="link-sign-in">Sign in</Link>
           <Link href="/sign-up" className="hr-btn hr-btn-primary hr-btn-sm" data-testid="link-sign-up">Start free setup</Link>
         </div>

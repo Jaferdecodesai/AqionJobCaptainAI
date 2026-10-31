@@ -20,6 +20,7 @@ import Pending from "@/pages/pending";
 import Applications from "@/pages/applications";
 import Connections from "@/pages/connections";
 import ProfilePage from "@/pages/profile";
+import { PitchDeckViewer, PublicPitchPage } from "@/pages/pitch";
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: 15_000, retry: 1, refetchOnWindowFocus: true } } });
 
@@ -220,6 +221,21 @@ const ApplicationsRoute = protect(Applications);
 const ConnectionsRoute = protect(Connections);
 const ProfileRoute = protect(ProfilePage);
 
+function PitchRoute() {
+  return (
+    <>
+      <Show when="signed-in">
+        <AppShell>
+          <PitchDeckViewer />
+        </AppShell>
+      </Show>
+      <Show when="signed-out">
+        <PublicPitchPage />
+      </Show>
+    </>
+  );
+}
+
 function RoutedErrorBoundary({ children }: { children: ReactNode }) {
   const [location] = useLocation();
   return <ErrorBoundary resetKey={location}>{children}</ErrorBoundary>;
@@ -268,6 +284,7 @@ function ClerkProviderWithRoutes() {
               <Route path="/app/applications" component={ApplicationsRoute} />
               <Route path="/app/connections" component={ConnectionsRoute} />
               <Route path="/app/profile" component={ProfileRoute} />
+              <Route path="/pitch" component={PitchRoute} />
               <Route component={NotFound} />
             </Switch>
           </RoutedErrorBoundary>
