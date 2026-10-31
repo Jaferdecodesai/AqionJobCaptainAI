@@ -1,0 +1,60 @@
+@import 'tailwindcss';
+
+@theme inline {
+  --color-primary: var(--slide-primary);
+  --color-accent: var(--slide-accent);
+  --color-bg: var(--slide-bg);
+  --color-text: var(--slide-text);
+  --color-muted: var(--slide-muted);
+  --color-surface: var(--slide-surface);
+  --color-line: var(--slide-line);
+  --color-soft: var(--slide-soft);
+  --color-mint: var(--slide-mint);
+  --font-display: var(--font-display-family);
+  --font-body: var(--font-body-family);
+  --font-serif: var(--font-serif-family);
+  --font-mono: var(--font-mono-family);
+}
+
+:root {
+  /* HireRun brand: ink, indigo, sand */
+  --slide-primary: #6e6bff;
+  --slide-accent: #e8c9a0;
+  --slide-bg: #0b0d12;
+  --slide-text: #eceef3;
+  --slide-muted: #9398a8;
+  --slide-surface: #151821;
+  --slide-line: #262a36;
+  --slide-soft: #b5b3ff;
+  --slide-mint: #3ddc97;
+  --font-display-family: 'Geist', ui-sans-serif, sans-serif;
+  --font-body-family: 'Geist', ui-sans-serif, sans-serif;
+  --font-serif-family: 'Instrument Serif', Georgia, serif;
+  --font-mono-family: 'Geist Mono', ui-monospace, monospace;
+  color-scheme: dark;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--slide-bg);
+  color: var(--slide-text);
+}
+
+.slide {
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.slide-viewer {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}

@@ -1,0 +1,28 @@
+kind = "slides"
+previewPath = "/hirerun-pitch/"
+title = "HireRun Investor Pitch"
+description = "A 10-slide investor pitch deck for HireRun, the truthful AI job agent for UAE job seekers, covering the problem, product, Stage 1 status, pricing, roadmap and the ask."
+version = "1.0.0"
+id = "artifacts/hirerun-pitch"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/hirerun-pitch/" ]
+localPort = 19746
+
+[services.development]
+run = "pnpm --filter @workspace/hirerun-pitch run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/hirerun-pitch", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/hirerun-pitch/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "19746"
+BASE_PATH = "/hirerun-pitch/"

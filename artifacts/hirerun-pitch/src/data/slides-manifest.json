@@ -1,0 +1,82 @@
+[
+  {
+    "id": "449e8e0c-953c-4fb7-94ed-f9465e8ceb91",
+    "position": 1,
+    "filepath": "src/pages/slides/Cover.tsx",
+    "title": "HireRun",
+    "description": "Title slide: the truthful AI job agent for the UAE.",
+    "speakerNotes": ""
+  },
+  {
+    "id": "54b1fd59-ebd4-4618-b3bb-29b556faddc8",
+    "position": 2,
+    "filepath": "src/pages/slides/Problem.tsx",
+    "title": "The problem",
+    "description": "Why mass-applying fails UAE job seekers.",
+    "speakerNotes": ""
+  },
+  {
+    "id": "21bcdea9-b473-47e7-813d-ab8bd93b4328",
+    "position": 3,
+    "filepath": "src/pages/slides/Approach.tsx",
+    "title": "Fewer, better, honest applications",
+    "description": "How HireRun does the opposite of mass-apply bots.",
+    "speakerNotes": ""
+  },
+  {
+    "id": "5ef94f0c-3bf0-46d2-9516-5230af1c6627",
+    "position": 4,
+    "filepath": "src/pages/slides/HowARunWorks.tsx",
+    "title": "How a run works",
+    "description": "The five steps of a run, with the Today dashboard.",
+    "speakerNotes": ""
+  },
+  {
+    "id": "78004900-041b-47e1-80f5-6fc406bac713",
+    "position": 5,
+    "filepath": "src/pages/slides/TruthfulPromise.tsx",
+    "title": "The truthful promise",
+    "description": "The honesty rules that define the product.",
+    "speakerNotes": ""
+  },
+  {
+    "id": "bc63eb59-5e49-4d5a-900b-5739ea16d81c",
+    "position": 6,
+    "filepath": "src/pages/slides/StageOne.tsx",
+    "title": "Stage 1 is built",
+    "description": "What is live today, with a match card.",
+    "speakerNotes": ""
+  },
+  {
+    "id": "1c622483-6867-45f3-a054-8dbc07f55e13",
+    "position": 7,
+    "filepath": "src/pages/slides/Pricing.tsx",
+    "title": "Pricing",
+    "description": "AED 50 and AED 100 monthly plans.",
+    "speakerNotes": ""
+  },
+  {
+    "id": "7856288a-fad0-40be-87ed-706d0ebca220",
+    "position": 8,
+    "filepath": "src/pages/slides/Roadmap.tsx",
+    "title": "Roadmap",
+    "description": "Stages 1 to 3.",
+    "speakerNotes": ""
+  },
+  {
+    "id": "e48274a4-21d0-4ee0-97b1-195470061b29",
+    "position": 9,
+    "filepath": "src/pages/slides/WhyNow.tsx",
+    "title": "Why now, why us",
+    "description": "Timing and team.",
+    "speakerNotes": ""
+  },
+  {
+    "id": "01095cfc-e95b-4b79-93d4-41b5e376932d",
+    "position": 10,
+    "filepath": "src/pages/slides/TheAsk.tsx",
+    "title": "The ask",
+    "description": "Raise amount, use of funds and contact.",
+    "speakerNotes": ""
+  }
+]
