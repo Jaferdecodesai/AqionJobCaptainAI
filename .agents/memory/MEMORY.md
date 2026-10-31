@@ -1,0 +1,1 @@
+- [HireRun pricing](hirerun-pricing.md) — user-set plans: AED 50 one portal at 20/day incl. emails; AED 100 all four portals at 20/day each.
