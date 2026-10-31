@@ -3,20 +3,39 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: HireRun API — truthful AI job agent for UAE job seekers
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: profile
+    description: Job seeker profile and targets
+  - name: cvs
+    description: CV versions (up to 3)
+  - name: answers
+    description: Answers bank used to fill application questions
+  - name: matches
+    description: AI-scored job matches and approvals
+  - name: questions
+    description: Pending questions the agent needs answered
+  - name: applications
+    description: Application tracker
+  - name: connections
+    description: Portals and channels
+  - name: employers
+    description: Tracked UAE employer career sites
+  - name: dashboard
+    description: Dashboard summary and activity
+  - name: runs
+    description: Agent runs (scheduled 09:00 and 18:00 Gulf time)
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,7 +43,432 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /profile:
+    get:
+      operationId: getProfile
+      tags: [profile]
+      summary: Get the signed-in user's profile (created on first call)
+      responses:
+        "200":
+          description: Profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Profile"
+    put:
+      operationId: updateProfile
+      tags: [profile]
+      summary: Update profile, targets and preferences
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProfileInput"
+      responses:
+        "200":
+          description: Updated profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Profile"
+
+  /cvs:
+    get:
+      operationId: listCvs
+      tags: [cvs]
+      summary: List CV versions
+      responses:
+        "200":
+          description: CV versions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Cv"
+    post:
+      operationId: uploadCv
+      tags: [cvs]
+      summary: Upload a CV (PDF, DOCX or TXT as base64). Max 3 per user.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CvUpload"
+      responses:
+        "201":
+          description: Parsed CV
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Cv"
+        "400":
+          description: Invalid file or limit reached
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /cvs/{id}:
+    parameters:
+      - $ref: "#/components/parameters/IdParam"
+    patch:
+      operationId: updateCv
+      tags: [cvs]
+      summary: Rename a CV or make it the default
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CvUpdate"
+      responses:
+        "200":
+          description: Updated CV
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Cv"
+    delete:
+      operationId: deleteCv
+      tags: [cvs]
+      summary: Delete a CV
+      responses:
+        "204":
+          description: Deleted
+
+  /answers:
+    get:
+      operationId: listAnswers
+      tags: [answers]
+      summary: List answers bank entries
+      responses:
+        "200":
+          description: Answers
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Answer"
+    post:
+      operationId: createAnswer
+      tags: [answers]
+      summary: Add an answer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AnswerInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Answer"
+  /answers/{id}:
+    parameters:
+      - $ref: "#/components/parameters/IdParam"
+    put:
+      operationId: updateAnswer
+      tags: [answers]
+      summary: Update an answer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AnswerInput"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Answer"
+    delete:
+      operationId: deleteAnswer
+      tags: [answers]
+      summary: Delete an answer
+      responses:
+        "204":
+          description: Deleted
+
+  /matches:
+    get:
+      operationId: listMatches
+      tags: [matches]
+      summary: List job matches, optionally filtered by status
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            $ref: "#/components/schemas/MatchStatus"
+      responses:
+        "200":
+          description: Matches, highest score first
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Match"
+  /matches/{id}:
+    parameters:
+      - $ref: "#/components/parameters/IdParam"
+    get:
+      operationId: getMatch
+      tags: [matches]
+      summary: Get one match with job description and tailored material
+      responses:
+        "200":
+          description: Match detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MatchDetail"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /matches/{id}/tailor:
+    parameters:
+      - $ref: "#/components/parameters/IdParam"
+    post:
+      operationId: tailorMatch
+      tags: [matches]
+      summary: Generate truthful tailored summary, highlights and cover note for this job
+      responses:
+        "200":
+          description: Match detail with tailored material
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MatchDetail"
+  /matches/{id}/approve:
+    parameters:
+      - $ref: "#/components/parameters/IdParam"
+    post:
+      operationId: approveMatch
+      tags: [matches]
+      summary: Approve a match; creates an application ready to submit
+      responses:
+        "200":
+          description: Created application
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Application"
+  /matches/{id}/skip:
+    parameters:
+      - $ref: "#/components/parameters/IdParam"
+    post:
+      operationId: skipMatch
+      tags: [matches]
+      summary: Skip a match
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SkipInput"
+      responses:
+        "200":
+          description: Updated match
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Match"
+
+  /questions:
+    get:
+      operationId: listQuestions
+      tags: [questions]
+      summary: List questions the agent needs answered
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [open, answered]
+      responses:
+        "200":
+          description: Questions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PendingQuestion"
+  /questions/{id}/answer:
+    parameters:
+      - $ref: "#/components/parameters/IdParam"
+    post:
+      operationId: answerQuestion
+      tags: [questions]
+      summary: Answer a pending question, optionally saving it to the answers bank
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/QuestionAnswerInput"
+      responses:
+        "200":
+          description: Answered question
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PendingQuestion"
+
+  /applications:
+    get:
+      operationId: listApplications
+      tags: [applications]
+      summary: List applications
+      responses:
+        "200":
+          description: Applications, newest first
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Application"
+  /applications/{id}:
+    parameters:
+      - $ref: "#/components/parameters/IdParam"
+    patch:
+      operationId: updateApplication
+      tags: [applications]
+      summary: Update application status or notes
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ApplicationUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Application"
+
+  /connections:
+    get:
+      operationId: listConnections
+      tags: [connections]
+      summary: Portals and channels with status and today's usage
+      responses:
+        "200":
+          description: Connections
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Connection"
+
+  /employers:
+    get:
+      operationId: listEmployers
+      tags: [employers]
+      summary: UAE employer career sites the agent scans
+      responses:
+        "200":
+          description: Employers
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Employer"
+
+  /dashboard/summary:
+    get:
+      operationId: getDashboardSummary
+      tags: [dashboard]
+      summary: Today's numbers for the dashboard
+      responses:
+        "200":
+          description: Summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+  /activity:
+    get:
+      operationId: listActivity
+      tags: [dashboard]
+      summary: Recent agent activity feed
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+      responses:
+        "200":
+          description: Activity, newest first
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ActivityItem"
+
+  /runs:
+    get:
+      operationId: listRuns
+      tags: [runs]
+      summary: Recent agent runs
+      responses:
+        "200":
+          description: Runs, newest first
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Run"
+    post:
+      operationId: startRun
+      tags: [runs]
+      summary: Start an agent run now (scan employers, score matches)
+      responses:
+        "202":
+          description: Run started
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Run"
+        "409":
+          description: A run is already in progress
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
 components:
+  parameters:
+    IdParam:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: integer
   schemas:
     HealthStatus:
       type: object
@@ -33,4 +477,339 @@ components:
           type: string
       required:
         - status
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required: [error]
 
+    Plan:
+      type: string
+      enum: [single, all]
+      description: single = AED 50 (one of Indeed, Naukrigulf, Bayt); all = AED 100 (all four portals incl. LinkedIn)
+    Portal:
+      type: string
+      enum: [indeed, naukrigulf, bayt, linkedin]
+    WorkMode:
+      type: string
+      enum: [onsite, hybrid, remote]
+    Seniority:
+      type: string
+      enum: [entry, mid, senior, lead, executive]
+    VisaStatus:
+      type: string
+      enum: [uae_resident, visit_visa, outside_uae, needs_sponsorship]
+
+    Profile:
+      type: object
+      properties:
+        id: { type: integer }
+        email: { type: [string, "null"] }
+        fullName: { type: [string, "null"] }
+        phone: { type: [string, "null"] }
+        city: { type: [string, "null"] }
+        nationality: { type: [string, "null"] }
+        headline: { type: [string, "null"] }
+        targetTitles: { type: array, items: { type: string } }
+        targetLocations: { type: array, items: { type: string } }
+        workModes: { type: array, items: { $ref: "#/components/schemas/WorkMode" } }
+        seniority: { oneOf: [{ $ref: "#/components/schemas/Seniority" }, { type: "null" }] }
+        minSalaryAed: { type: [integer, "null"], description: Monthly minimum in AED }
+        visaStatus: { oneOf: [{ $ref: "#/components/schemas/VisaStatus" }, { type: "null" }] }
+        noticePeriodDays: { type: [integer, "null"] }
+        excludedCompanies: { type: array, items: { type: string } }
+        minMatchScore: { type: integer, description: Matches below this score are hidden (0-100) }
+        plan: { $ref: "#/components/schemas/Plan" }
+        selectedPortal: { oneOf: [{ $ref: "#/components/schemas/Portal" }, { type: "null" }] }
+        agentPaused: { type: boolean }
+        onboardingComplete: { type: boolean }
+        createdAt: { type: string, format: date-time }
+      required:
+        - id
+        - email
+        - fullName
+        - phone
+        - city
+        - nationality
+        - headline
+        - targetTitles
+        - targetLocations
+        - workModes
+        - seniority
+        - minSalaryAed
+        - visaStatus
+        - noticePeriodDays
+        - excludedCompanies
+        - minMatchScore
+        - plan
+        - selectedPortal
+        - agentPaused
+        - onboardingComplete
+        - createdAt
+    ProfileInput:
+      type: object
+      properties:
+        fullName: { type: [string, "null"] }
+        phone: { type: [string, "null"] }
+        city: { type: [string, "null"] }
+        nationality: { type: [string, "null"] }
+        headline: { type: [string, "null"] }
+        targetTitles: { type: array, items: { type: string } }
+        targetLocations: { type: array, items: { type: string } }
+        workModes: { type: array, items: { $ref: "#/components/schemas/WorkMode" } }
+        seniority: { oneOf: [{ $ref: "#/components/schemas/Seniority" }, { type: "null" }] }
+        minSalaryAed: { type: [integer, "null"] }
+        visaStatus: { oneOf: [{ $ref: "#/components/schemas/VisaStatus" }, { type: "null" }] }
+        noticePeriodDays: { type: [integer, "null"] }
+        excludedCompanies: { type: array, items: { type: string } }
+        minMatchScore: { type: integer, minimum: 0, maximum: 100 }
+        plan: { $ref: "#/components/schemas/Plan" }
+        selectedPortal: { oneOf: [{ $ref: "#/components/schemas/Portal" }, { type: "null" }] }
+        agentPaused: { type: boolean }
+        onboardingComplete: { type: boolean }
+
+    Cv:
+      type: object
+      properties:
+        id: { type: integer }
+        label: { type: string }
+        fileName: { type: string }
+        isDefault: { type: boolean }
+        summary: { type: [string, "null"], description: AI summary of the CV }
+        skills: { type: array, items: { type: string } }
+        titles: { type: array, items: { type: string }, description: Job titles held }
+        yearsExperience: { type: [number, "null"] }
+        wordCount: { type: integer }
+        textPreview: { type: string, description: First ~600 characters of extracted text }
+        createdAt: { type: string, format: date-time }
+      required: [id, label, fileName, isDefault, summary, skills, titles, yearsExperience, wordCount, textPreview, createdAt]
+    CvUpload:
+      type: object
+      properties:
+        label: { type: string, minLength: 1, maxLength: 60 }
+        fileName: { type: string, minLength: 1 }
+        mimeType: { type: string }
+        fileBase64: { type: string, minLength: 1, description: File contents, base64 encoded (max 5 MB) }
+      required: [label, fileName, mimeType, fileBase64]
+    CvUpdate:
+      type: object
+      properties:
+        label: { type: string, minLength: 1, maxLength: 60 }
+        isDefault: { type: boolean }
+
+    AnswerCategory:
+      type: string
+      enum: [personal, work_authorization, experience, compensation, availability, motivation, other]
+    Answer:
+      type: object
+      properties:
+        id: { type: integer }
+        question: { type: string }
+        answer: { type: string }
+        category: { $ref: "#/components/schemas/AnswerCategory" }
+        timesUsed: { type: integer }
+        updatedAt: { type: string, format: date-time }
+      required: [id, question, answer, category, timesUsed, updatedAt]
+    AnswerInput:
+      type: object
+      properties:
+        question: { type: string, minLength: 1 }
+        answer: { type: string, minLength: 1 }
+        category: { $ref: "#/components/schemas/AnswerCategory" }
+      required: [question, answer, category]
+
+    JobSource:
+      type: string
+      enum: [greenhouse, lever, ashby]
+    Job:
+      type: object
+      properties:
+        id: { type: integer }
+        source: { $ref: "#/components/schemas/JobSource" }
+        company: { type: string }
+        title: { type: string }
+        location: { type: string }
+        department: { type: [string, "null"] }
+        workMode: { oneOf: [{ $ref: "#/components/schemas/WorkMode" }, { type: "null" }] }
+        url: { type: string }
+        postedAt: { type: [string, "null"], format: date-time }
+      required: [id, source, company, title, location, department, workMode, url, postedAt]
+
+    MatchStatus:
+      type: string
+      enum: [new, approved, skipped, needs_answer]
+    Match:
+      type: object
+      properties:
+        id: { type: integer }
+        job: { $ref: "#/components/schemas/Job" }
+        score: { type: integer, description: 0-100 }
+        verdict: { type: string, description: One-line reason for the score }
+        strengths: { type: array, items: { type: string } }
+        gaps: { type: array, items: { type: string } }
+        status: { $ref: "#/components/schemas/MatchStatus" }
+        cvId: { type: [integer, "null"] }
+        cvLabel: { type: [string, "null"] }
+        scoredBy: { type: string, enum: [ai, keywords] }
+        hasTailoring: { type: boolean }
+        createdAt: { type: string, format: date-time }
+      required: [id, job, score, verdict, strengths, gaps, status, cvId, cvLabel, scoredBy, hasTailoring, createdAt]
+    MatchDetail:
+      allOf:
+        - $ref: "#/components/schemas/Match"
+        - type: object
+          properties:
+            description: { type: string, description: Plain-text job description }
+            tailoredSummary: { type: [string, "null"] }
+            tailoredHighlights: { type: array, items: { type: string } }
+            coverNote: { type: [string, "null"] }
+            openQuestions: { type: array, items: { $ref: "#/components/schemas/PendingQuestion" } }
+          required: [description, tailoredSummary, tailoredHighlights, coverNote, openQuestions]
+    SkipInput:
+      type: object
+      properties:
+        reason: { type: string }
+
+    PendingQuestion:
+      type: object
+      properties:
+        id: { type: integer }
+        matchId: { type: integer }
+        company: { type: string }
+        jobTitle: { type: string }
+        question: { type: string }
+        why: { type: string, description: Why the agent cannot answer this truthfully on its own }
+        status: { type: string, enum: [open, answered] }
+        answer: { type: [string, "null"] }
+        createdAt: { type: string, format: date-time }
+      required: [id, matchId, company, jobTitle, question, why, status, answer, createdAt]
+    QuestionAnswerInput:
+      type: object
+      properties:
+        answer: { type: string, minLength: 1 }
+        saveToBank: { type: boolean }
+      required: [answer]
+
+    ApplicationStatus:
+      type: string
+      enum: [ready, submitted, interview, offer, rejected, withdrawn]
+    Application:
+      type: object
+      properties:
+        id: { type: integer }
+        matchId: { type: integer }
+        job: { $ref: "#/components/schemas/Job" }
+        score: { type: integer }
+        status: { $ref: "#/components/schemas/ApplicationStatus" }
+        channel: { type: string, enum: [company_site, email, indeed, naukrigulf, bayt, linkedin] }
+        notes: { type: [string, "null"] }
+        submittedAt: { type: [string, "null"], format: date-time }
+        updatedAt: { type: string, format: date-time }
+        createdAt: { type: string, format: date-time }
+      required: [id, matchId, job, score, status, channel, notes, submittedAt, updatedAt, createdAt]
+    ApplicationUpdate:
+      type: object
+      properties:
+        status: { $ref: "#/components/schemas/ApplicationStatus" }
+        notes: { type: [string, "null"] }
+
+    Connection:
+      type: object
+      properties:
+        key: { type: string, enum: [company_sites, gmail, indeed, naukrigulf, bayt, linkedin, whatsapp] }
+        name: { type: string }
+        description: { type: string }
+        state: { type: string, enum: [active, available_soon, not_in_plan] }
+        stage: { type: integer, description: Release stage where this becomes available (1, 2 or 3) }
+        mode: { type: string, enum: [discover, auto, approve, assist, alerts] }
+        usedToday: { type: integer }
+        dailyLimit: { type: [integer, "null"] }
+      required: [key, name, description, state, stage, mode, usedToday, dailyLimit]
+
+    Employer:
+      type: object
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        source: { $ref: "#/components/schemas/JobSource" }
+        careersUrl: { type: string }
+        uaeOpenings: { type: integer }
+        lastScannedAt: { type: [string, "null"], format: date-time }
+      required: [id, name, source, careersUrl, uaeOpenings, lastScannedAt]
+
+    DashboardSummary:
+      type: object
+      properties:
+        firstName: { type: [string, "null"] }
+        newMatches: { type: integer }
+        needsAnswer: { type: integer }
+        readyToSubmit: { type: integer }
+        submittedThisWeek: { type: integer }
+        interviews: { type: integer }
+        totalApplications: { type: integer }
+        averageScore: { type: [integer, "null"] }
+        uaeOpeningsTracked: { type: integer }
+        employersTracked: { type: integer }
+        cvCount: { type: integer }
+        lastRunAt: { type: [string, "null"], format: date-time }
+        nextRunAt: { type: string, format: date-time }
+        runInProgress: { type: boolean }
+        agentPaused: { type: boolean }
+        setupChecklist:
+          type: array
+          items:
+            type: object
+            properties:
+              key: { type: string }
+              label: { type: string }
+              done: { type: boolean }
+            required: [key, label, done]
+        funnel:
+          type: array
+          items:
+            type: object
+            properties:
+              stage: { type: string }
+              count: { type: integer }
+            required: [stage, count]
+      required:
+        - firstName
+        - newMatches
+        - needsAnswer
+        - readyToSubmit
+        - submittedThisWeek
+        - interviews
+        - totalApplications
+        - averageScore
+        - uaeOpeningsTracked
+        - employersTracked
+        - cvCount
+        - lastRunAt
+        - nextRunAt
+        - runInProgress
+        - agentPaused
+        - setupChecklist
+        - funnel
+
+    ActivityItem:
+      type: object
+      properties:
+        id: { type: integer }
+        kind: { type: string, enum: [run, match, approval, skip, question, application, cv, profile] }
+        message: { type: string }
+        createdAt: { type: string, format: date-time }
+      required: [id, kind, message, createdAt]
+
+    Run:
+      type: object
+      properties:
+        id: { type: integer }
+        trigger: { type: string, enum: [manual, scheduled] }
+        status: { type: string, enum: [running, completed, failed] }
+        jobsScanned: { type: integer }
+        newMatches: { type: integer }
+        error: { type: [string, "null"] }
+        startedAt: { type: string, format: date-time }
+        finishedAt: { type: [string, "null"], format: date-time }
+      required: [id, trigger, status, jobsScanned, newMatches, error, startedAt, finishedAt]

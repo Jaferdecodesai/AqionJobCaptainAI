@@ -1,0 +1,273 @@
+import { Router, type IRouter } from "express";
+import {
+  db,
+  activityTable,
+  answersTable,
+  applicationsTable,
+  cvsTable,
+  employersTable,
+  jobsTable,
+  matchesTable,
+  questionsTable,
+  runsTable,
+} from "@workspace/db";
+import { and, desc, eq, gte, sql } from "drizzle-orm";
+import {
+  GetDashboardSummaryResponse,
+  ListActivityQueryParams,
+  ListActivityResponse,
+  ListConnectionsResponse,
+  ListEmployersResponse,
+  ListRunsResponse,
+  StartRunResponse,
+} from "@workspace/api-zod";
+import { serializeRun } from "../lib/serialize";
+import { isRunInProgress, startRun } from "../lib/agent";
+import { catchUpMissedRun, nextRunAt } from "../lib/schedule";
+
+const router: IRouter = Router();
+
+const PORTAL_DAILY_LIMIT = 20;
+
+function startOfGulfDay(now = new Date()): Date {
+  const offset = 4 * 3600 * 1000;
+  const gst = new Date(now.getTime() + offset);
+  return new Date(Date.UTC(gst.getUTCFullYear(), gst.getUTCMonth(), gst.getUTCDate()) - offset);
+}
+
+router.get("/connections", async (req, res) => {
+  const user = req.user!;
+  const [{ count: sitesToday }] = await db
+    .select({ count: sql<number>`count(*)::int` })
+    .from(applicationsTable)
+    .where(
+      and(
+        eq(applicationsTable.userId, user.id),
+        eq(applicationsTable.channel, "company_site"),
+        gte(applicationsTable.submittedAt, startOfGulfDay()),
+      ),
+    );
+  const portalState = (key: string) =>
+    user.plan === "all" || user.selectedPortal === key ? "available_soon" : "not_in_plan";
+  const data = [
+    {
+      key: "company_sites",
+      name: "Company career sites",
+      description: "UAE employers' own job boards, scanned at 09:00 and 18:00 Gulf time.",
+      state: "active",
+      stage: 1,
+      mode: "discover",
+      usedToday: sitesToday,
+      dailyLimit: null,
+    },
+    {
+      key: "gmail",
+      name: "Gmail (send only)",
+      description: "Send applications to hiring contacts from your own address. HireRun never reads your inbox.",
+      state: "available_soon",
+      stage: 2,
+      mode: "auto",
+      usedToday: 0,
+      dailyLimit: PORTAL_DAILY_LIMIT,
+    },
+    {
+      key: "indeed",
+      name: "Indeed UAE",
+      description: "Applications you approve, sent from your own Indeed session.",
+      state: portalState("indeed"),
+      stage: 3,
+      mode: "approve",
+      usedToday: 0,
+      dailyLimit: PORTAL_DAILY_LIMIT,
+    },
+    {
+      key: "naukrigulf",
+      name: "Naukrigulf",
+      description: "Applications you approve, sent from your own Naukrigulf session.",
+      state: portalState("naukrigulf"),
+      stage: 3,
+      mode: "approve",
+      usedToday: 0,
+      dailyLimit: PORTAL_DAILY_LIMIT,
+    },
+    {
+      key: "bayt",
+      name: "Bayt",
+      description: "Applications you approve, sent from your own Bayt session.",
+      state: portalState("bayt"),
+      stage: 3,
+      mode: "approve",
+      usedToday: 0,
+      dailyLimit: PORTAL_DAILY_LIMIT,
+    },
+    {
+      key: "linkedin",
+      name: "LinkedIn",
+      description: "Assist mode in your own browser through the HireRun extension. Included in All Portals.",
+      state: user.plan === "all" ? "available_soon" : "not_in_plan",
+      stage: 3,
+      mode: "assist",
+      usedToday: 0,
+      dailyLimit: PORTAL_DAILY_LIMIT,
+    },
+    {
+      key: "whatsapp",
+      name: "WhatsApp alerts",
+      description: "Get new matches and questions on WhatsApp and reply to answer them.",
+      state: "available_soon",
+      stage: 3,
+      mode: "alerts",
+      usedToday: 0,
+      dailyLimit: null,
+    },
+  ];
+  res.json(ListConnectionsResponse.parse(data));
+});
+
+router.get("/employers", async (_req, res) => {
+  const rows = await db
+    .select({
+      e: employersTable,
+      uaeOpenings: sql<number>`count(${jobsTable.id}) filter (where ${jobsTable.active})::int`,
+    })
+    .from(employersTable)
+    .leftJoin(jobsTable, eq(jobsTable.employerId, employersTable.id))
+    .groupBy(employersTable.id)
+    .orderBy(desc(sql`count(${jobsTable.id}) filter (where ${jobsTable.active})`), employersTable.name);
+  res.json(
+    ListEmployersResponse.parse(
+      rows.map((r) => ({
+        id: r.e.id,
+        name: r.e.name,
+        source: r.e.source,
+        careersUrl: r.e.careersUrl,
+        uaeOpenings: r.uaeOpenings,
+        lastScannedAt: r.e.lastScannedAt?.toISOString() ?? null,
+      })),
+    ),
+  );
+});
+
+router.get("/dashboard/summary", async (req, res) => {
+  const user = req.user!;
+  const uid = user.id;
+  await catchUpMissedRun(user).catch((err) => req.log.warn({ err }, "Catch-up run failed"));
+  const count = sql<number>`count(*)::int`;
+
+  const matchCounts = await db
+    .select({ status: matchesTable.status, n: count, avg: sql<number | null>`round(avg(${matchesTable.score}))::int` })
+    .from(matchesTable)
+    .where(eq(matchesTable.userId, uid))
+    .groupBy(matchesTable.status);
+  const byMatch = Object.fromEntries(matchCounts.map((r) => [r.status, r.n]));
+  const passing = matchCounts.filter((r) => r.status !== "skipped");
+  const passingN = passing.reduce((s, r) => s + r.n, 0);
+  const averageScore = passingN
+    ? Math.round(passing.reduce((s, r) => s + (r.avg ?? 0) * r.n, 0) / passingN)
+    : null;
+
+  const appCounts = await db
+    .select({ status: applicationsTable.status, n: count })
+    .from(applicationsTable)
+    .where(eq(applicationsTable.userId, uid))
+    .groupBy(applicationsTable.status);
+  const byApp = Object.fromEntries(appCounts.map((r) => [r.status, r.n]));
+  const totalApplications = appCounts.reduce((s, r) => s + r.n, 0);
+
+  const weekAgo = new Date(Date.now() - 7 * 24 * 3600 * 1000);
+  const [{ n: submittedThisWeek }] = await db
+    .select({ n: count })
+    .from(applicationsTable)
+    .where(and(eq(applicationsTable.userId, uid), gte(applicationsTable.submittedAt, weekAgo)));
+
+  const [{ n: openQuestions }] = await db
+    .select({ n: count })
+    .from(questionsTable)
+    .where(and(eq(questionsTable.userId, uid), eq(questionsTable.status, "open")));
+  const [{ n: cvCount }] = await db.select({ n: count }).from(cvsTable).where(eq(cvsTable.userId, uid));
+  const [{ n: answerCount }] = await db.select({ n: count }).from(answersTable).where(eq(answersTable.userId, uid));
+  const [{ n: uaeOpenings }] = await db.select({ n: count }).from(jobsTable).where(eq(jobsTable.active, true));
+  const [{ n: employers }] = await db.select({ n: count }).from(employersTable);
+  const [lastRun] = await db
+    .select()
+    .from(runsTable)
+    .where(eq(runsTable.userId, uid))
+    .orderBy(desc(runsTable.startedAt))
+    .limit(1);
+
+  const submittedOrLater = ["submitted", "interview", "offer", "rejected"].reduce(
+    (s, k) => s + (byApp[k] ?? 0),
+    0,
+  );
+  const interviewsOrLater = (byApp.interview ?? 0) + (byApp.offer ?? 0);
+
+  res.json(
+    GetDashboardSummaryResponse.parse({
+      firstName: user.fullName?.split(" ")[0] ?? null,
+      newMatches: byMatch.new ?? 0,
+      needsAnswer: openQuestions,
+      readyToSubmit: byApp.ready ?? 0,
+      submittedThisWeek,
+      interviews: interviewsOrLater,
+      totalApplications,
+      averageScore,
+      uaeOpeningsTracked: uaeOpenings,
+      employersTracked: employers,
+      cvCount,
+      lastRunAt: lastRun?.startedAt.toISOString() ?? null,
+      nextRunAt: nextRunAt().toISOString(),
+      runInProgress: isRunInProgress(uid),
+      agentPaused: user.agentPaused,
+      setupChecklist: [
+        { key: "targets", label: "Set your target roles", done: user.targetTitles.length > 0 },
+        { key: "cv", label: "Upload at least one CV", done: cvCount > 0 },
+        { key: "answers", label: "Add 3 answers to your bank", done: answerCount >= 3 },
+        { key: "first_run", label: "Run the agent once", done: !!lastRun },
+        { key: "first_approval", label: "Approve your first match", done: totalApplications > 0 },
+      ],
+      funnel: [
+        { stage: "Matched", count: passingN },
+        { stage: "Approved", count: totalApplications },
+        { stage: "Submitted", count: submittedOrLater },
+        { stage: "Interview", count: interviewsOrLater },
+        { stage: "Offer", count: byApp.offer ?? 0 },
+      ],
+    }),
+  );
+});
+
+router.get("/activity", async (req, res) => {
+  const { limit } = ListActivityQueryParams.parse(req.query);
+  const rows = await db
+    .select()
+    .from(activityTable)
+    .where(eq(activityTable.userId, req.user!.id))
+    .orderBy(desc(activityTable.createdAt), desc(activityTable.id))
+    .limit(limit ?? 30);
+  res.json(
+    ListActivityResponse.parse(
+      rows.map((a) => ({ id: a.id, kind: a.kind, message: a.message, createdAt: a.createdAt.toISOString() })),
+    ),
+  );
+});
+
+router.get("/runs", async (req, res) => {
+  const rows = await db
+    .select()
+    .from(runsTable)
+    .where(eq(runsTable.userId, req.user!.id))
+    .orderBy(desc(runsTable.startedAt))
+    .limit(20);
+  res.json(ListRunsResponse.parse(rows.map(serializeRun)));
+});
+
+router.post("/runs", async (req, res) => {
+  const run = await startRun(req.user!.id, "manual");
+  if (!run) {
+    res.status(409).json({ error: "A run is already in progress." });
+    return;
+  }
+  res.status(202).json(StartRunResponse.parse(serializeRun(run)));
+});
+
+export default router;

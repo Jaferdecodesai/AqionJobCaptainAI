@@ -1,0 +1,218 @@
+import {
+  pgTable,
+  serial,
+  text,
+  integer,
+  boolean,
+  timestamp,
+  real,
+  uniqueIndex,
+  index,
+} from "drizzle-orm/pg-core";
+
+export const usersTable = pgTable("users", {
+  id: serial("id").primaryKey(),
+  clerkUserId: text("clerk_user_id").notNull().unique(),
+  email: text("email"),
+  fullName: text("full_name"),
+  phone: text("phone"),
+  city: text("city"),
+  nationality: text("nationality"),
+  headline: text("headline"),
+  targetTitles: text("target_titles").array().notNull().default([]),
+  targetLocations: text("target_locations").array().notNull().default([]),
+  workModes: text("work_modes").array().notNull().default([]),
+  seniority: text("seniority"),
+  minSalaryAed: integer("min_salary_aed"),
+  visaStatus: text("visa_status"),
+  noticePeriodDays: integer("notice_period_days"),
+  excludedCompanies: text("excluded_companies").array().notNull().default([]),
+  minMatchScore: integer("min_match_score").notNull().default(60),
+  plan: text("plan").notNull().default("single"),
+  selectedPortal: text("selected_portal"),
+  agentPaused: boolean("agent_paused").notNull().default(false),
+  onboardingComplete: boolean("onboarding_complete").notNull().default(false),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const cvsTable = pgTable(
+  "cvs",
+  {
+    id: serial("id").primaryKey(),
+    userId: integer("user_id")
+      .notNull()
+      .references(() => usersTable.id, { onDelete: "cascade" }),
+    label: text("label").notNull(),
+    fileName: text("file_name").notNull(),
+    isDefault: boolean("is_default").notNull().default(false),
+    text: text("text").notNull(),
+    summary: text("summary"),
+    skills: text("skills").array().notNull().default([]),
+    titles: text("titles").array().notNull().default([]),
+    yearsExperience: real("years_experience"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("cvs_user_idx").on(t.userId)],
+);
+
+export const answersTable = pgTable(
+  "answers",
+  {
+    id: serial("id").primaryKey(),
+    userId: integer("user_id")
+      .notNull()
+      .references(() => usersTable.id, { onDelete: "cascade" }),
+    question: text("question").notNull(),
+    answer: text("answer").notNull(),
+    category: text("category").notNull().default("other"),
+    timesUsed: integer("times_used").notNull().default(0),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("answers_user_idx").on(t.userId)],
+);
+
+export const employersTable = pgTable(
+  "employers",
+  {
+    id: serial("id").primaryKey(),
+    name: text("name").notNull(),
+    source: text("source").notNull(),
+    slug: text("slug").notNull(),
+    careersUrl: text("careers_url").notNull(),
+    lastScannedAt: timestamp("last_scanned_at", { withTimezone: true }),
+    lastError: text("last_error"),
+  },
+  (t) => [uniqueIndex("employers_source_slug_idx").on(t.source, t.slug)],
+);
+
+export const jobsTable = pgTable(
+  "jobs",
+  {
+    id: serial("id").primaryKey(),
+    employerId: integer("employer_id")
+      .notNull()
+      .references(() => employersTable.id, { onDelete: "cascade" }),
+    source: text("source").notNull(),
+    externalId: text("external_id").notNull(),
+    company: text("company").notNull(),
+    title: text("title").notNull(),
+    location: text("location").notNull(),
+    department: text("department"),
+    workMode: text("work_mode"),
+    url: text("url").notNull(),
+    description: text("description").notNull(),
+    postedAt: timestamp("posted_at", { withTimezone: true }),
+    active: boolean("active").notNull().default(true),
+    firstSeenAt: timestamp("first_seen_at", { withTimezone: true }).notNull().defaultNow(),
+    lastSeenAt: timestamp("last_seen_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("jobs_source_external_idx").on(t.source, t.externalId)],
+);
+
+export const matchesTable = pgTable(
+  "matches",
+  {
+    id: serial("id").primaryKey(),
+    userId: integer("user_id")
+      .notNull()
+      .references(() => usersTable.id, { onDelete: "cascade" }),
+    jobId: integer("job_id")
+      .notNull()
+      .references(() => jobsTable.id, { onDelete: "cascade" }),
+    cvId: integer("cv_id").references(() => cvsTable.id, { onDelete: "set null" }),
+    score: integer("score").notNull(),
+    verdict: text("verdict").notNull(),
+    strengths: text("strengths").array().notNull().default([]),
+    gaps: text("gaps").array().notNull().default([]),
+    status: text("status").notNull().default("new"),
+    scoredBy: text("scored_by").notNull().default("ai"),
+    tailoredSummary: text("tailored_summary"),
+    tailoredHighlights: text("tailored_highlights").array().notNull().default([]),
+    coverNote: text("cover_note"),
+    skipReason: text("skip_reason"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("matches_user_job_idx").on(t.userId, t.jobId)],
+);
+
+export const questionsTable = pgTable(
+  "questions",
+  {
+    id: serial("id").primaryKey(),
+    userId: integer("user_id")
+      .notNull()
+      .references(() => usersTable.id, { onDelete: "cascade" }),
+    matchId: integer("match_id")
+      .notNull()
+      .references(() => matchesTable.id, { onDelete: "cascade" }),
+    question: text("question").notNull(),
+    why: text("why").notNull(),
+    status: text("status").notNull().default("open"),
+    answer: text("answer"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("questions_user_idx").on(t.userId)],
+);
+
+export const applicationsTable = pgTable("applications", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id")
+    .notNull()
+    .references(() => usersTable.id, { onDelete: "cascade" }),
+  matchId: integer("match_id")
+    .notNull()
+    .unique()
+    .references(() => matchesTable.id, { onDelete: "cascade" }),
+  status: text("status").notNull().default("ready"),
+  channel: text("channel").notNull().default("company_site"),
+  notes: text("notes"),
+  submittedAt: timestamp("submitted_at", { withTimezone: true }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const activityTable = pgTable(
+  "activity",
+  {
+    id: serial("id").primaryKey(),
+    userId: integer("user_id")
+      .notNull()
+      .references(() => usersTable.id, { onDelete: "cascade" }),
+    kind: text("kind").notNull(),
+    message: text("message").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("activity_user_idx").on(t.userId, t.createdAt)],
+);
+
+export const runsTable = pgTable(
+  "runs",
+  {
+    id: serial("id").primaryKey(),
+    userId: integer("user_id")
+      .notNull()
+      .references(() => usersTable.id, { onDelete: "cascade" }),
+    trigger: text("trigger").notNull(),
+    slotKey: text("slot_key"),
+    status: text("status").notNull().default("running"),
+    jobsScanned: integer("jobs_scanned").notNull().default(0),
+    newMatches: integer("new_matches").notNull().default(0),
+    error: text("error"),
+    startedAt: timestamp("started_at", { withTimezone: true }).notNull().defaultNow(),
+    finishedAt: timestamp("finished_at", { withTimezone: true }),
+  },
+  (t) => [
+    index("runs_user_idx").on(t.userId, t.startedAt),
+    uniqueIndex("runs_user_slot_idx").on(t.userId, t.slotKey),
+  ],
+);
+
+export type User = typeof usersTable.$inferSelect;
+export type CvRow = typeof cvsTable.$inferSelect;
+export type AnswerRow = typeof answersTable.$inferSelect;
+export type EmployerRow = typeof employersTable.$inferSelect;
+export type JobRow = typeof jobsTable.$inferSelect;
+export type MatchRow = typeof matchesTable.$inferSelect;
+export type QuestionRow = typeof questionsTable.$inferSelect;
+export type ApplicationRow = typeof applicationsTable.$inferSelect;
+export type RunRow = typeof runsTable.$inferSelect;

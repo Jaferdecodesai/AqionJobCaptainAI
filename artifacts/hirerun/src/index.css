@@ -1,3 +1,4 @@
+@layer theme, base, clerk, components, utilities;
 @import 'tailwindcss';
 @import 'tw-animate-css';
 @plugin "@tailwindcss/typography";
@@ -64,6 +65,18 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
+  --color-ink: #0B0D12;
+  --color-surface: #151821;
+  --color-surface-2: #1B1E29;
+  --color-line: #262A36;
+  --color-text: #ECEEF3;
+  --color-dim: #9398A8;
+  --color-indigo: #6E6BFF;
+  --color-indigo-soft: #B5B3FF;
+  --color-mint: #3DDC97;
+  --color-amber: #FFB547;
+  --color-sand: #E8C9A0;
+  --color-rose: #FF7A7A;
 }
 
 /* LIGHT MODE */
@@ -78,72 +91,45 @@
   --elevate-1: rgba(0, 0, 0, 0.03);
   --elevate-2: rgba(0, 0, 0, 0.08);
 
-  --background: red; /*replace with H S L */
+  --background: 225 24% 6%;
+  --foreground: 223 22% 94%;
+  --border: 225 17% 18%;
+  --card: 225 22% 11%;
+  --card-foreground: 223 22% 94%;
+  --card-border: 225 17% 18%;
+  --sidebar: 228 20% 8%;
+  --sidebar-foreground: 223 22% 94%;
+  --sidebar-border: 225 17% 15%;
+  --sidebar-primary: 241 100% 71%;
+  --sidebar-primary-foreground: 240 100% 98%;
+  --sidebar-accent: 243 26% 18%;
+  --sidebar-accent-foreground: 241 100% 85%;
+  --sidebar-ring: 241 100% 71%;
+  --popover: 226 22% 12%;
+  --popover-foreground: 223 22% 94%;
+  --popover-border: 225 17% 22%;
+  --primary: 241 100% 71%;
+  --primary-foreground: 240 100% 98%;
+  --secondary: 226 20% 15%;
+  --secondary-foreground: 223 22% 94%;
+  --muted: 226 20% 14%;
+  --muted-foreground: 226 10% 62%;
+  --accent: 243 26% 18%;
+  --accent-foreground: 241 100% 85%;
+  --destructive: 0 100% 71%;
+  --destructive-foreground: 225 24% 6%;
+  --input: 226 17% 25%;
+  --ring: 241 100% 71%;
+  --chart-1: 241 100% 71%;
+  --chart-2: 154 70% 55%;
+  --chart-3: 36 100% 64%;
+  --chart-4: 34 61% 77%;
+  --chart-5: 226 10% 62%;
 
-  --foreground: red; /*replace with H S L */
-
-  --border: red; /*replace with H S L */
-
-  --card: red; /*replace with H S L */
-
-  --card-foreground: red; /*replace with H S L */
-
-  --card-border: red; /*replace with H S L */
-
-  --sidebar: red; /*replace with H S L */
-
-  --sidebar-foreground: red; /*replace with H S L */
-
-  --sidebar-border: red; /*replace with H S L */
-
-  --sidebar-primary: red; /*replace with H S L */
-
-  --sidebar-primary-foreground: red; /*replace with H S L */
-
-  --sidebar-accent: red; /*replace with H S L */
-
-  --sidebar-accent-foreground: red; /*replace with H S L */
-
-  --sidebar-ring: red; /*replace with H S L */
-
-  --popover: red; /*replace with H S L */
-
-  --popover-foreground: red; /*replace with H S L */
-
-  --popover-border: red; /*replace with H S L */
-
-  --primary: red; /*replace with H S L */
-
-  --primary-foreground: red; /*replace with H S L */
-
-  --secondary: red; /*replace with H S L */
-
-  --secondary-foreground: red; /*replace with H S L */
-
-  --muted: red; /*replace with H S L */
-
-  --muted-foreground: red; /*replace with H S L */
-
-  --accent: red; /*replace with H S L */
-
-  --accent-foreground: red; /*replace with H S L */
-
-  --destructive: red; /*replace with H S L */
-
-  --destructive-foreground: red; /*replace with H S L */
-
-  --input: red; /*replace with H S L */
-  --ring: red; /*replace with H S L */
-  --chart-1: red; /*replace with H S L */
-  --chart-2: red; /*replace with H S L */
-  --chart-3: red; /*replace with H S L */
-  --chart-4: red; /*replace with H S L */
-  --chart-5: red; /*replace with H S L */
-
-  --app-font-sans: 'Inter', sans-serif;
-  --app-font-serif: Georgia, serif;
-  --app-font-mono: Menlo, monospace;
-  --radius: 0.5rem; /* 8px */
+  --app-font-sans: 'Geist', ui-sans-serif, system-ui, sans-serif;
+  --app-font-serif: 'Instrument Serif', Georgia, serif;
+  --app-font-mono: 'Geist Mono', ui-monospace, monospace;
+  --radius: 0.75rem;
   --shadow-2xs: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0); /*replace with H S L */
   --shadow-xs: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0); /*replace with H S L */
   --shadow-sm:
@@ -227,68 +213,40 @@
   --elevate-1: rgba(255, 255, 255, 0.04);
   --elevate-2: rgba(255, 255, 255, 0.09);
 
-  --background: red; /*replace with H S L */
-
-  --foreground: red; /*replace with H S L */
-
-  --border: red; /*replace with H S L */
-
-  --card: red; /*replace with H S L */
-
-  --card-foreground: red; /*replace with H S L */
-
-  --card-border: red; /*replace with H S L */
-
-  --sidebar: red; /*replace with H S L */
-
-  --sidebar-foreground: red; /*replace with H S L */
-
-  --sidebar-border: red; /*replace with H S L */
-
-  --sidebar-primary: red; /*replace with H S L */
-
-  --sidebar-primary-foreground: red; /*replace with H S L */
-
-  --sidebar-accent: red; /*replace with H S L */
-
-  --sidebar-accent-foreground: red; /*replace with H S L */
-
-  --sidebar-ring: red; /*replace with H S L */
-
-  --popover: red; /*replace with H S L */
-
-  --popover-foreground: red; /*replace with H S L */
-
-  --popover-border: red; /*replace with H S L */
-
-  --primary: red; /*replace with H S L */
-
-  --primary-foreground: red; /*replace with H S L */
-
-  --secondary: red; /*replace with H S L */
-
-  --secondary-foreground: red; /*replace with H S L */
-
-  --muted: red; /*replace with H S L */
-
-  --muted-foreground: red; /*replace with H S L */
-
-  --accent: red; /*replace with H S L */
-
-  --accent-foreground: red; /*replace with H S L */
-
-  --destructive: red; /*replace with H S L */
-
-  --destructive-foreground: red; /*replace with H S L */
-
-  /* Used as the border around inputs. Dark mode: Should be a border that is light enough to have high contrast when rendered on a --card background. More contrast than standard --border */
-  --input: red; /*replace with H S L */
-  --ring: red; /*replace with H S L */
-  --chart-1: red; /*replace with H S L */
-  --chart-2: red; /*replace with H S L */
-  --chart-3: red; /*replace with H S L */
-  --chart-4: red; /*replace with H S L */
-  --chart-5: red; /*replace with H S L */
+  --background: 225 24% 6%;
+  --foreground: 223 22% 94%;
+  --border: 225 17% 18%;
+  --card: 225 22% 11%;
+  --card-foreground: 223 22% 94%;
+  --card-border: 225 17% 18%;
+  --sidebar: 228 20% 8%;
+  --sidebar-foreground: 223 22% 94%;
+  --sidebar-border: 225 17% 15%;
+  --sidebar-primary: 241 100% 71%;
+  --sidebar-primary-foreground: 240 100% 98%;
+  --sidebar-accent: 243 26% 18%;
+  --sidebar-accent-foreground: 241 100% 85%;
+  --sidebar-ring: 241 100% 71%;
+  --popover: 226 22% 12%;
+  --popover-foreground: 223 22% 94%;
+  --popover-border: 225 17% 22%;
+  --primary: 241 100% 71%;
+  --primary-foreground: 240 100% 98%;
+  --secondary: 226 20% 15%;
+  --secondary-foreground: 223 22% 94%;
+  --muted: 226 20% 14%;
+  --muted-foreground: 226 10% 62%;
+  --accent: 243 26% 18%;
+  --accent-foreground: 241 100% 85%;
+  --destructive: 0 100% 71%;
+  --destructive-foreground: 225 24% 6%;
+  --input: 226 17% 25%;
+  --ring: 241 100% 71%;
+  --chart-1: 241 100% 71%;
+  --chart-2: 154 70% 55%;
+  --chart-3: 36 100% 64%;
+  --chart-4: 34 61% 77%;
+  --chart-5: 226 10% 62%;
 
   --shadow-2xs: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0);
   --shadow-xs: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0);
@@ -431,3 +389,63 @@
     inset: -1px;
   }
 }
+
+/* ---------- HireRun ---------- */
+html { color-scheme: dark; background: #0B0D12; }
+body { font-feature-settings: "ss01", "cv11"; letter-spacing: -0.005em; }
+body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0; opacity: .035;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+#root { position: relative; z-index: 1; }
+::selection { background: #6E6BFF55; color: #fff; }
+
+.mono { font-family: var(--app-font-mono); font-variant-numeric: tabular-nums; }
+.serif { font-family: var(--app-font-serif); font-style: italic; font-weight: 400; letter-spacing: -0.02em; }
+.eyebrow { font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: #A5ABBA; font-weight: 500; }
+
+.hr-card { background: #151821; border: 1px solid #262A36; border-radius: 20px; box-shadow: 0 1px 0 0 #ffffff06 inset, 0 10px 30px -12px #00000080; }
+.hr-card-soft { background: #12141C; border: 1px solid #22252F; border-radius: 16px; }
+.hr-glass { background: rgba(21,24,33,.72); backdrop-filter: blur(20px) saturate(140%); -webkit-backdrop-filter: blur(20px) saturate(140%); box-shadow: inset 0 1px 0 0 rgba(255,255,255,.06); }
+.hr-hover { transition: transform .2s cubic-bezier(.2,.8,.2,1), border-color .2s, background-color .2s; }
+.hr-hover:hover { border-color: #363A4B; transform: translateY(-1px); }
+
+.hr-input { width: 100%; background: #0F1118; border: 1px solid #2E3242; border-radius: 12px; padding: 10px 13px; color: #ECEEF3; font-size: 14px; transition: border-color .18s, box-shadow .18s; outline: none; }
+.hr-input::placeholder { color: #6B7184; }
+.hr-input:focus { border-color: #6E6BFF; box-shadow: 0 0 0 3px #6E6BFF26; }
+select.hr-input { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%239398A8' stroke-width='1.6'%3E%3Cpath d='m3 4.5 3 3 3-3'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; padding-right: 34px; }
+textarea.hr-input { resize: vertical; line-height: 1.55; }
+
+.hr-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 38px; padding: 0 15px; border-radius: 11px; font-size: 13px; font-weight: 500; border: 1px solid #2E3242; background: #1A1D27; color: #ECEEF3; transition: transform .18s cubic-bezier(.2,.8,.2,1), background-color .18s, border-color .18s, opacity .18s; white-space: nowrap; }
+.hr-btn:hover:not(:disabled) { background: #222634; border-color: #3A3F52; }
+.hr-btn:active:not(:disabled) { transform: scale(.97); }
+.hr-btn:disabled { opacity: .45; cursor: not-allowed; }
+.hr-btn:focus-visible { outline: 2px solid #6E6BFF; outline-offset: 2px; }
+.hr-btn-primary { background: #6E6BFF; border-color: #8582FF; color: #F7F6FF; box-shadow: 0 6px 20px -8px #6E6BFFAA; }
+.hr-btn-primary:hover:not(:disabled) { background: #7F7CFF; border-color: #9895FF; }
+.hr-btn-mint { background: #3DDC97; border-color: #5BE5A9; color: #07130E; }
+.hr-btn-mint:hover:not(:disabled) { background: #52E3A4; border-color: #6EEAB5; }
+.hr-btn-ghost { background: transparent; border-color: transparent; color: #A9AEBE; }
+.hr-btn-ghost:hover:not(:disabled) { background: #1A1D27; color: #ECEEF3; border-color: #262A36; }
+.hr-btn-sm { height: 32px; padding: 0 11px; font-size: 12px; border-radius: 9px; }
+.hr-btn-lg { height: 48px; padding: 0 22px; font-size: 15px; border-radius: 14px; }
+
+.hr-chip { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; padding: 3px 9px; border-radius: 999px; border: 1px solid #2F3344; color: #B7BACB; background: #1A1D27; white-space: nowrap; }
+
+@keyframes hr-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.hr-rise { animation: hr-rise .24s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes hr-spin { to { transform: rotate(360deg); } }
+.hr-spin { animation: hr-spin 1.6s linear infinite; transform-origin: center; }
+@keyframes hr-shimmer { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+.hr-skel { position: relative; overflow: hidden; background: #1A1D27; border-radius: 10px; }
+.hr-skel::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, #ffffff0a, transparent); animation: hr-shimmer 1.4s infinite; }
+@keyframes hr-indet { from { transform: translateX(-60%) scaleX(.4); } to { transform: translateX(160%) scaleX(.4); } }
+.hr-indet { animation: hr-indet 1.3s cubic-bezier(.4,0,.2,1) infinite; transform-origin: left; }
+@keyframes hr-pulse { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
+.hr-pulse { animation: hr-pulse 1.8s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* Clerk pseudo states */
+.cl-formFieldInput::placeholder { color: #6B7184 !important; opacity: 1; }
+.cl-formFieldInput:focus { border-color: #6E6BFF !important; box-shadow: 0 0 0 3px #6E6BFF26 !important; }
+.cl-formButtonPrimary:hover { background: #7F7CFF !important; }
+.cl-socialButtonsBlockButton:hover { background: #222634 !important; }
+.cl-footerActionLink:hover { color: #D2D1FF !important; }

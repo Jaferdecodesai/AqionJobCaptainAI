@@ -1,0 +1,167 @@
+import type { ReactNode } from "react";
+import type { Profile, ProfileInput, Seniority, VisaStatus, WorkMode } from "@workspace/api-client-react";
+import { Field, Segmented, TagInput } from "@/components/hr";
+import { cn } from "@/lib/utils";
+import { seniorityLabel, visaLabel, workModeLabel } from "@/lib/format";
+
+export type ProfileDraft = {
+  fullName: string;
+  phone: string;
+  city: string;
+  nationality: string;
+  headline: string;
+  targetTitles: string[];
+  targetLocations: string[];
+  workModes: WorkMode[];
+  seniority: Seniority | "";
+  minSalaryAed: string;
+  visaStatus: VisaStatus | "";
+  noticePeriodDays: string;
+  excludedCompanies: string[];
+  minMatchScore: number;
+};
+
+export function toDraft(p?: Profile | null): ProfileDraft {
+  return {
+    fullName: p?.fullName ?? "",
+    phone: p?.phone ?? "",
+    city: p?.city ?? "",
+    nationality: p?.nationality ?? "",
+    headline: p?.headline ?? "",
+    targetTitles: p?.targetTitles ?? [],
+    targetLocations: p?.targetLocations ?? [],
+    workModes: p?.workModes ?? [],
+    seniority: p?.seniority ?? "",
+    minSalaryAed: p?.minSalaryAed != null ? String(p.minSalaryAed) : "",
+    visaStatus: p?.visaStatus ?? "",
+    noticePeriodDays: p?.noticePeriodDays != null ? String(p.noticePeriodDays) : "",
+    excludedCompanies: p?.excludedCompanies ?? [],
+    minMatchScore: p?.minMatchScore ?? 60,
+  };
+}
+
+const nul = (s: string) => (s.trim() ? s.trim() : null);
+const num = (s: string) => (s.trim() && !Number.isNaN(Number(s)) ? Number(s) : null);
+
+export function fromDraft(d: ProfileDraft): ProfileInput {
+  return {
+    fullName: nul(d.fullName),
+    phone: nul(d.phone),
+    city: nul(d.city),
+    nationality: nul(d.nationality),
+    headline: nul(d.headline),
+    targetTitles: d.targetTitles,
+    targetLocations: d.targetLocations,
+    workModes: d.workModes,
+    seniority: d.seniority || null,
+    minSalaryAed: num(d.minSalaryAed),
+    visaStatus: d.visaStatus || null,
+    noticePeriodDays: num(d.noticePeriodDays),
+    excludedCompanies: d.excludedCompanies,
+    minMatchScore: Math.round(d.minMatchScore),
+  };
+}
+
+function Section({ title, sub, children }: { title: string; sub: string; children: ReactNode }) {
+  return (
+    <div className="grid gap-6 border-t border-line py-8 first:border-t-0 first:pt-0 md:grid-cols-[220px_1fr]">
+      <div>
+        <div className="text-[14px] font-medium">{title}</div>
+        <p className="mt-1 text-[12px] text-dim">{sub}</p>
+      </div>
+      <div className="grid gap-4 sm:grid-cols-2">{children}</div>
+    </div>
+  );
+}
+
+export function ProfileFields({ value: d, onChange }: { value: ProfileDraft; onChange: (d: ProfileDraft) => void }) {
+  const set = <K extends keyof ProfileDraft>(k: K, v: ProfileDraft[K]) => onChange({ ...d, [k]: v });
+  const toggleMode = (m: WorkMode) => set("workModes", d.workModes.includes(m) ? d.workModes.filter((x) => x !== m) : [...d.workModes, m]);
+  return (
+    <div>
+      <Section title="About you" sub="Used to fill application forms. Only facts you give us.">
+        <Field label="Full name">
+          <input className="hr-input" data-testid="input-fullName" value={d.fullName} onChange={(e) => set("fullName", e.target.value)} placeholder="Name as on your passport" />
+        </Field>
+        <Field label="Phone">
+          <input className="hr-input" data-testid="input-phone" value={d.phone} onChange={(e) => set("phone", e.target.value)} placeholder="+971 5x xxx xxxx" />
+        </Field>
+        <Field label="City">
+          <select className="hr-input" data-testid="select-city" value={d.city} onChange={(e) => set("city", e.target.value)}>
+            <option value="">Choose a city</option>
+            {["Dubai", "Abu Dhabi", "Sharjah", "Ajman", "Ras Al Khaimah", "Al Ain", "Outside the UAE"].map((c) => (
+              <option key={c} value={c}>{c}</option>
+            ))}
+          </select>
+        </Field>
+        <Field label="Nationality">
+          <input className="hr-input" data-testid="input-nationality" value={d.nationality} onChange={(e) => set("nationality", e.target.value)} placeholder="e.g. Indian, British, Egyptian" />
+        </Field>
+        <Field label="Headline" className="sm:col-span-2" hint="One line, in your own words. The agent will not embellish it.">
+          <input className="hr-input" data-testid="input-headline" value={d.headline} onChange={(e) => set("headline", e.target.value)} placeholder="e.g. Finance manager, 9 years in FMCG across the GCC" />
+        </Field>
+      </Section>
+
+      <Section title="What you are after" sub="The agent only surfaces roles that fit these.">
+        <Field label="Target job titles" className="sm:col-span-2" hint="Press Enter after each title.">
+          <TagInput testId="input-targetTitles" value={d.targetTitles} onChange={(v) => set("targetTitles", v)} placeholder="e.g. Product Manager" />
+        </Field>
+        <Field label="Locations" className="sm:col-span-2">
+          <TagInput testId="input-targetLocations" value={d.targetLocations} onChange={(v) => set("targetLocations", v)} placeholder="Add a city" suggestions={["Dubai", "Abu Dhabi", "Sharjah"]} />
+        </Field>
+        <Field label="Work mode">
+          <div className="flex flex-wrap gap-2">
+            {(["onsite", "hybrid", "remote"] as WorkMode[]).map((m) => (
+              <button
+                type="button"
+                key={m}
+                data-testid={`toggle-workmode-${m}`}
+                onClick={() => toggleMode(m)}
+                className={cn("hr-btn hr-btn-sm", d.workModes.includes(m) && "!border-indigo !bg-[#232239] !text-indigo-soft")}
+              >
+                {workModeLabel[m]}
+              </button>
+            ))}
+          </div>
+        </Field>
+        <Field label="Seniority">
+          <select className="hr-input" data-testid="select-seniority" value={d.seniority} onChange={(e) => set("seniority", e.target.value as Seniority | "")}>
+            <option value="">Any</option>
+            {Object.entries(seniorityLabel).map(([k, v]) => (
+              <option key={k} value={k}>{v}</option>
+            ))}
+          </select>
+        </Field>
+        <Field label="Minimum monthly salary (AED)" hint="Roles that clearly pay less are hidden.">
+          <input className="hr-input mono" inputMode="numeric" data-testid="input-minSalary" value={d.minSalaryAed} onChange={(e) => set("minSalaryAed", e.target.value.replace(/[^0-9]/g, ""))} placeholder="25000" />
+        </Field>
+        <Field label="Visa status">
+          <select className="hr-input" data-testid="select-visa" value={d.visaStatus} onChange={(e) => set("visaStatus", e.target.value as VisaStatus | "")}>
+            <option value="">Choose</option>
+            {Object.entries(visaLabel).map(([k, v]) => (
+              <option key={k} value={k}>{v}</option>
+            ))}
+          </select>
+        </Field>
+        <Field label="Notice period (days)">
+          <input className="hr-input mono" inputMode="numeric" data-testid="input-notice" value={d.noticePeriodDays} onChange={(e) => set("noticePeriodDays", e.target.value.replace(/[^0-9]/g, ""))} placeholder="30" />
+        </Field>
+        <Field label="Never apply to" hint="Current employer, places you have left, anyone you would rather avoid.">
+          <TagInput testId="input-excluded" value={d.excludedCompanies} onChange={(v) => set("excludedCompanies", v)} placeholder="Company name" />
+        </Field>
+        <Field label={`Minimum match score · ${d.minMatchScore}`} className="sm:col-span-2" hint="Matches below this are hidden. 60 to 70 is a good balance.">
+          <input
+            type="range"
+            min={0}
+            max={100}
+            step={1}
+            data-testid="input-minMatchScore"
+            value={d.minMatchScore}
+            onChange={(e) => set("minMatchScore", Number(e.target.value))}
+            className="w-full accent-[#6E6BFF]"
+          />
+        </Field>
+      </Section>
+    </div>
+  );
+}
