@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "HireRun"
+description = "HireRun is a truthful AI job agent for professionals job-hunting in the UAE. Users sign up, set their job targets, upload up to three CVs and build an answers bank. Twice a day HireRun discovers matching roles from UAE employers' company career sites, scores and tailors them truthfully with AI, and surfaces them in a dashboard with Today, Approvals, Pending questions, Applications and Connections screens."
+version = "1.0.0"
+id = "artifacts/hirerun"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 21029
+
+[services.development]
+run = "pnpm --filter @workspace/hirerun run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/hirerun", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/hirerun/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "21029"
+BASE_PATH = "/"
