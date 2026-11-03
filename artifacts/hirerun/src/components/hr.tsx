@@ -63,10 +63,10 @@ export function PageHeader({ eyebrow, title, sub, actions }: { eyebrow?: string;
   );
 }
 
-export function ScoreRing({ score, size = 52, stroke = 4 }: { score: number; size?: number; stroke?: number }) {
+export function ScoreRing({ score, size = 52, stroke = 4, color }: { score: number; size?: number; stroke?: number; color?: string }) {
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
-  const tone = scoreTone(score);
+  const tone = color ?? scoreTone(score);
   return (
     <div className="relative shrink-0" style={{ width: size, height: size }} data-testid="score-ring">
       <svg width={size} height={size} className="-rotate-90">
