@@ -53,7 +53,7 @@ export function initials(name?: string | null): string {
 
 export function scoreTone(score: number): string {
   if (score >= 80) return "#009E5B";
-  if (score >= 65) return "#673DE6";
+  if (score >= 65) return "#18181A";
   if (score >= 50) return "#C46C00";
   return "#797980";
 }
@@ -79,7 +79,7 @@ export const aed = (n?: number | null) => (n == null ? "—" : `AED ${n.toLocale
 
 export const bucketMeta: Record<string, { label: string; short: string; range: string; bg: string; fg: string }> = {
   apply_now: { label: "Apply now", short: "Apply", range: "80+", bg: "#DCF8E3", fg: "#007A49" },
-  tailor: { label: "Tailor first", short: "Tailor", range: "65-79", bg: "#E6E8FF", fg: "#331C74" },
+  tailor: { label: "Tailor first", short: "Tailor", range: "65-79", bg: "#E9E9EC", fg: "#18181A" },
   stretch: { label: "Stretch", short: "Stretch", range: "50-64", bg: "#FFEEC8", fg: "#9B4600" },
   skip: { label: "Skip", short: "Skip", range: "<50", bg: "#E9E9EC", fg: "#58585E" },
 };

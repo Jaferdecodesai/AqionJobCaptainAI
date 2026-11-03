@@ -116,7 +116,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <button className="hr-btn hr-btn-sm hr-btn-ghost" onClick={togglePause} disabled={update.isPending || !profile} data-testid="button-toggle-pause" title={paused ? "Resume agent" : "Pause agent"}>
               {paused ? <Play size={13} /> : <Pause size={13} />} <span className="hidden sm:inline">{paused ? "Resume" : "Pause"}</span>
             </button>
-            <div className="mono hidden h-8 w-8 place-items-center rounded-full bg-pink-soft text-[11px] font-semibold text-[#331C74] md:grid" title={`${name} · ${planLine}`} data-testid="text-user-name">{initials(name)}</div>
+            <div className="mono hidden h-8 w-8 place-items-center rounded-full bg-pink-soft text-[11px] font-semibold text-[#18181A] md:grid" title={`${name} · ${planLine}`} data-testid="text-user-name">{initials(name)}</div>
             <button className="hr-btn hr-btn-sm hr-btn-ghost !px-2" onClick={out} aria-label="Sign out" title="Sign out" data-testid="button-sign-out">
               <LogOut size={15} />
             </button>

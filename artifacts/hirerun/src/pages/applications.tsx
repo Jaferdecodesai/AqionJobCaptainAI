@@ -10,9 +10,9 @@ import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 
 const STATUS: Record<ApplicationStatus, { label: string; tone: string }> = {
-  ready: { label: "Ready", tone: "#9D99FF" },
+  ready: { label: "Ready", tone: "#9D9EA4" },
   submitted: { label: "Submitted", tone: "#83A7FF" },
-  interview: { label: "Interview", tone: "#9D99FF" },
+  interview: { label: "Interview", tone: "#9D9EA4" },
   offer: { label: "Offer", tone: "#3CCB7F" },
   rejected: { label: "Rejected", tone: "#FF8381" },
   withdrawn: { label: "Withdrawn", tone: "#9D9EA4" },

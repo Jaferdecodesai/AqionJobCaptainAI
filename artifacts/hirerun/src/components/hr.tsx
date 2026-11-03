@@ -99,7 +99,7 @@ export function RunRing({ size = 44, label }: { size?: number; label?: ReactNode
     <div className="relative grid shrink-0 place-items-center" style={{ width: size, height: size }}>
       <svg width={size} height={size} className="absolute inset-0 hr-spin">
         <circle cx={size / 2} cy={size / 2} r={r} stroke="#E9E9EC" strokeWidth={3} fill="none" />
-        <circle cx={size / 2} cy={size / 2} r={r} stroke="#673DE6" strokeWidth={3} strokeLinecap="round" fill="none" strokeDasharray={`${c * 0.3} ${c}`} />
+        <circle cx={size / 2} cy={size / 2} r={r} stroke="#18181A" strokeWidth={3} strokeLinecap="round" fill="none" strokeDasharray={`${c * 0.3} ${c}`} />
       </svg>
       {label}
     </div>
@@ -205,9 +205,9 @@ export function TagInput({ value, onChange, placeholder, suggestions, testId }: 
     <div>
       <div className="hr-input flex min-h-[44px] flex-wrap items-center gap-1.5 !py-2">
         {value.map((t) => (
-          <span key={t} className="inline-flex items-center gap-1 rounded-full bg-pink-soft py-0.5 pl-2.5 pr-1 text-[12.5px] text-[#331C74]">
+          <span key={t} className="inline-flex items-center gap-1 rounded-full bg-pink-soft py-0.5 pl-2.5 pr-1 text-[12.5px] text-[#18181A]">
             {t}
-            <button type="button" aria-label={`Remove ${t}`} className="grid h-4 w-4 place-items-center rounded-full hover:bg-[#D9DBFF]" onClick={() => onChange(value.filter((x) => x !== t))}>
+            <button type="button" aria-label={`Remove ${t}`} className="grid h-4 w-4 place-items-center rounded-full hover:bg-[#DEDEE2]" onClick={() => onChange(value.filter((x) => x !== t))}>
               <X size={10} />
             </button>
           </span>
@@ -330,11 +330,11 @@ export function CopyButton({ text, label = "Copy", testId, onCopied }: { text: s
 
 export function CompanyBadge({ name, size = 40 }: { name: string; size?: number }) {
   const palette = [
-    ["#E6E8FF", "#331C74"],
+    ["#E9E9EC", "#18181A"],
     ["#DCF8E3", "#007A49"],
     ["#E9E9EC", "#222225"],
     ["#FFEEC8", "#9B4600"],
-    ["#E6E8FF", "#331C74"],
+    ["#E9E9EC", "#18181A"],
   ];
   let h = 0;
   for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) >>> 0;

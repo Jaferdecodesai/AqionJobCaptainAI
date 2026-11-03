@@ -34,7 +34,7 @@ function HeroPreview() {
   ];
   return (
     <motion.div initial={{ opacity: 0, y: 24, rotate: -1 }} animate={{ opacity: 1, y: 0, rotate: 0 }} transition={{ type: "spring", stiffness: 160, damping: 24, delay: 0.15 }} className="relative">
-      <div className="absolute -inset-10 rounded-[40px] bg-[radial-gradient(closest-side,#18181A14,transparent)]" />
+      <div className="absolute -inset-10 rounded-[40px] bg-[radial-gradient(closest-side,#673DE61F,transparent)]" />
       <div className="hr-card relative overflow-hidden p-5 md:p-6">
         <div className="flex items-center justify-between">
           <div>
@@ -54,13 +54,13 @@ function HeroPreview() {
         <div className="mt-4 grid gap-2">
           {rows.map((r, i) => (
             <motion.div key={r.c} initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.35 + i * 0.08, type: "spring", stiffness: 300, damping: 30 }} className="flex items-center gap-3 rounded-[14px] border border-line bg-white p-3">
-              <ScoreRing score={r.s} size={40} stroke={3} color={r.s >= 80 ? undefined : "#18181A"} />
+              <ScoreRing score={r.s} size={40} stroke={3} color={r.s >= 80 ? undefined : "#673DE6"} />
               <div className="min-w-0 flex-1">
                 <div className="truncate text-[13px] font-medium">{r.t}</div>
                 <div className="truncate text-[11px] text-dim">{r.c} · {r.l}</div>
               </div>
               <span className="hidden rounded-lg border border-line px-2 py-1 text-[11px] text-dim sm:block">Skip</span>
-              <span className="rounded-lg bg-text px-2.5 py-1 text-[11px] text-white">Approve</span>
+              <span className="rounded-lg bg-[#673DE6] px-2.5 py-1 text-[11px] text-white">Approve</span>
             </motion.div>
           ))}
         </div>
@@ -122,7 +122,7 @@ export default function Landing() {
       <section className="mx-auto max-w-[1200px] px-5 pb-24 md:px-8">
         <div className="hr-shell !rounded-[32px] !p-3">
           <div className="grid gap-2 md:grid-cols-2">
-            <motion.div {...rise} className="rounded-[16px] bg-[#18181A] p-8 text-white md:p-10">
+            <motion.div {...rise} className="rounded-[16px] bg-[#18181A] bg-[radial-gradient(80%_80%_at_0%_100%,#673DE699,transparent_70%)] p-8 text-white md:p-10">
               <div className="eyebrow !text-[#9D9EA4]">Mass-apply</div>
               <h2 className="mt-4 text-[24px] leading-[32px] md:text-[32px] md:leading-[40px]">Hundreds of applications. A handful of replies.</h2>
               <ul className="mt-6 grid gap-2.5 text-[14px] text-[#C6C6CC]">
@@ -144,14 +144,14 @@ export default function Landing() {
       <section id="how" className="mx-auto max-w-[1200px] px-5 py-20 md:px-8">
         <motion.div {...rise} className="mx-auto max-w-2xl text-center">
           <div className="eyebrow">How it works</div>
-          <h2 className="mt-4 text-[36px] leading-[44px] md:text-[48px] md:leading-[56px]">Find. Score. Prepare. <span>You decide.</span></h2>
+          <h2 className="mt-4 text-[36px] leading-[44px] md:text-[48px] md:leading-[56px]">Find. Score. Prepare. <span className="text-[#673DE6]">You decide.</span></h2>
         </motion.div>
         <div className="hr-shell mt-14 !rounded-[32px] !p-3">
           <div className="grid gap-2 md:grid-cols-2 lg:grid-cols-4">
             {steps.map((s, i) => (
               <motion.div key={s.h} {...rise} transition={{ ...rise.transition, delay: i * 0.07 }} className="hr-card flex flex-col p-6">
                 <div className="flex items-center justify-between">
-                  <span className="grid h-10 w-10 place-items-center rounded-full bg-[#F5F5F6] text-text"><s.icon size={17} /></span>
+                  <span className="grid h-10 w-10 place-items-center rounded-full bg-[#E6E8FF] text-[#673DE6]"><s.icon size={17} /></span>
                   <span className="text-[11px] text-dim">{s.t}</span>
                 </div>
                 <h3 className="mt-8 font-display text-[20px] font-semibold">{s.h}</h3>
@@ -169,7 +169,7 @@ export default function Landing() {
           <h2 className="mt-4 text-[32px] leading-[40px] md:text-[36px] md:leading-[44px]">Every score shows its working.</h2>
           <p className="mt-5 max-w-md text-[15px] leading-relaxed text-[#36363B]">Open any match and see each requirement marked met, partial or gap, with the exact line from your CV that proves it. Adjustments for location, seniority or visa are listed with their points.</p>
           <div className="mt-6 flex flex-wrap gap-2">
-            {[["Apply now", "80+", "#DCF8E3", "#007A49"], ["Tailor first", "65-79", "#E9E9EC", "#18181A"], ["Stretch", "50-64", "#FFEEC8", "#9B4600"], ["Skip", "<50", "#E9E9EC", "#58585E"]].map(([l, r, bg, fg]) => (
+            {[["Apply now", "80+", "#DCF8E3", "#007A49"], ["Tailor first", "65-79", "#E6E8FF", "#331C74"], ["Stretch", "50-64", "#FFEEC8", "#9B4600"], ["Skip", "<50", "#E9E9EC", "#58585E"]].map(([l, r, bg, fg]) => (
               <span key={l} className="hr-chip" style={{ background: bg, color: fg }}>{l} · {r}</span>
             ))}
           </div>
@@ -184,7 +184,7 @@ export default function Landing() {
               ["gap", "Nice", "IFRS 17", null],
             ].map(([st, ty, sk, ev]) => (
               <div key={sk} className="flex gap-3 border-t border-line py-3 first:border-t-0">
-                <span className="mt-0.5 h-5 w-5 shrink-0 rounded-full" style={{ background: st === "met" ? "#DCF8E3" : st === "partial" ? "#FFEEC8" : "#E9E9EC" }} />
+                <span className="mt-0.5 h-5 w-5 shrink-0 rounded-full" style={{ background: st === "met" ? "#DCF8E3" : st === "partial" ? "#FFEEC8" : "#E6E8FF" }} />
                 <div className="min-w-0 text-[13px]">
                   <div><span className="font-medium">{sk}</span> <span className="text-[9.5px] text-dim">{ty}</span></div>
                   <div className="mt-0.5 text-[12px] text-dim">{ev ? `"${ev}"` : "No line in your CV shows this. HireHunt will not claim it."}</div>
@@ -203,7 +203,7 @@ export default function Landing() {
         </motion.div>
         <div className="mt-12 grid gap-3 md:grid-cols-[1.3fr_1fr]">
           <motion.div {...rise} className="hr-card p-7">
-            <FileCheck2 size={20} className="text-text" />
+            <FileCheck2 size={20} className="text-[#673DE6]" />
             <h3 className="mt-5 font-display text-[20px] font-semibold">Tailored CV you can print</h3>
             <p className="mt-2 text-[13.5px] text-[#36363B]">Reordered and reworded for the role, with your contact block, ready to save as PDF. Plus a cover letter, ATS keyword check and form answers labelled by source.</p>
           </motion.div>
@@ -217,16 +217,16 @@ export default function Landing() {
 
       {/* OUTREACH */}
       <section id="outreach" className="mx-auto max-w-[1200px] px-5 py-20 md:px-8">
-        <motion.div {...rise} className="grid items-center gap-10 rounded-[32px] bg-[#18181A] p-8 text-white md:grid-cols-2 md:p-14">
+        <motion.div {...rise} className="grid items-center gap-10 rounded-[32px] bg-[#18181A] bg-[radial-gradient(70%_90%_at_0%_100%,#673DE6cc,transparent_70%)] p-8 text-white md:grid-cols-2 md:p-14">
           <div>
-            <div className="eyebrow !text-[#9D9EA4]">Outreach</div>
+            <div className="eyebrow !text-[#9D99FF]">Outreach</div>
             <h2 className="mt-4 text-[32px] leading-[40px] md:text-[36px] md:leading-[44px]">For jobs that never reach a careers page.</h2>
             <p className="mt-5 text-[14.5px] leading-relaxed text-[#C6C6CC]">Paste a "we are hiring" post and get a fit score out of 100 with a short email or DM. Paste a freelance job and get a 1 to 10 rating with client red flags. A proposal is written only at 7 or above.</p>
           </div>
           <div className="grid gap-2">
             {[["Hiring post", "Fit 82/100 · email draft ready"], ["Freelance job", "Rated 5/10 · no proposal, two red flags"], ["Freelance job", "Rated 8/10 · proposal and call prep"]].map(([a, b]) => (
               <div key={b} className="flex items-center gap-3 rounded-[16px] border border-white/10 bg-white/[0.06] p-4">
-                <span className="grid h-9 w-9 place-items-center rounded-full bg-white text-text"><Megaphone size={15} /></span>
+                <span className="grid h-9 w-9 place-items-center rounded-full bg-[#673DE6] text-white"><Megaphone size={15} /></span>
                 <div><div className="text-[10.5px] text-[#9D9EA4]">{a}</div><div className="text-[13.5px]">{b}</div></div>
               </div>
             ))}
@@ -238,7 +238,7 @@ export default function Landing() {
       <section id="pricing" className="mx-auto max-w-[1200px] px-5 py-20 md:px-8">
         <motion.div {...rise} className="mx-auto max-w-2xl text-center">
           <div className="eyebrow">Pricing</div>
-          <h2 className="mt-4 text-[36px] leading-[44px] md:text-[48px] md:leading-[56px]">Two plans. <span>Plain AED.</span></h2>
+          <h2 className="mt-4 text-[36px] leading-[44px] md:text-[48px] md:leading-[56px]">Two plans. <span className="text-[#673DE6]">Plain AED.</span></h2>
           <p className="mt-4 text-[14px] text-dim">Company career sites are included on both. Outreach emails count toward your daily limit.</p>
         </motion.div>
         <div className="hr-shell mx-auto mt-12 max-w-[880px] !rounded-[32px] !p-3">
@@ -247,12 +247,12 @@ export default function Landing() {
               { name: "One portal", price: 50, b: "Pick LinkedIn, Indeed, Bayt or Naukrigulf.", f: ["20 applications a day, emails included", "Scans at 09:00 and 18:00 GST", "Tailored CV, kit and interview prep", "Outreach and CV check"], hi: false },
               { name: "All four", price: 100, b: "LinkedIn, Indeed, Bayt and Naukrigulf together.", f: ["20 applications a day on each portal", "Scans at 09:00 and 18:00 GST", "Tailored CV, kit and interview prep", "Outreach and CV check"], hi: true },
             ].map((p) => (
-              <motion.div key={p.name} {...rise} className={p.hi ? "rounded-[16px] bg-text p-8 text-white" : "hr-card p-8"}>
+              <motion.div key={p.name} {...rise} className={p.hi ? "rounded-[16px] bg-[#673DE6] p-8 text-white" : "hr-card p-8"}>
                 <div className="text-[12px] font-medium">{p.name}</div>
                 <div className="mt-4 flex items-baseline gap-2"><span className="font-display text-[48px] leading-none">AED {p.price}</span><span className={p.hi ? "text-[13px] text-white/75" : "text-[13px] text-[#36363B]"}>/ month</span></div>
                 <p className={p.hi ? "mt-3 text-[13.5px] text-white/80" : "mt-3 text-[13.5px] text-[#36363B]"}>{p.b}</p>
                 <ul className="mt-6 grid gap-2 text-[13.5px]">{p.f.map((x) => <li key={x} className="flex gap-2"><Check size={15} className="mt-0.5 shrink-0" />{x}</li>)}</ul>
-                <Link href="/sign-up" className={p.hi ? "hr-btn mt-8 w-full !border-white !text-text" : "hr-btn hr-btn-dark mt-8 w-full"} data-testid={`link-pricing-${p.price}`}>Choose {p.name.toLowerCase()}</Link>
+                <Link href="/sign-up" className={p.hi ? "hr-btn mt-8 w-full !border-white !text-[#331C74]" : "hr-btn mt-8 w-full !border-[#673DE6] !bg-[#673DE6] !text-white hover:!bg-[#471EA7]"} data-testid={`link-pricing-${p.price}`}>Choose {p.name.toLowerCase()}</Link>
               </motion.div>
             ))}
           </div>
@@ -277,9 +277,9 @@ export default function Landing() {
         <motion.div {...rise} className="hr-shell !rounded-[32px] !p-3">
           <div className="hr-card flex flex-col items-center px-6 py-16">
             <LogoMark size={52} />
-            <h2 className="mt-8 max-w-xl text-[36px] leading-[44px] md:text-[48px] md:leading-[56px]">Tomorrow at 09:00, <span>your shortlist</span>.</h2>
+            <h2 className="mt-8 max-w-xl text-[36px] leading-[44px] md:text-[48px] md:leading-[56px]">Tomorrow at 09:00, <span className="text-[#673DE6]">your shortlist</span>.</h2>
             <p className="mt-4 max-w-md text-[14px] text-dim">Set up takes about five minutes: upload your CV, choose your cities and plan.</p>
-            <Link href="/sign-up" className="hr-btn hr-btn-dark hr-btn-lg mt-8" data-testid="link-footer-sign-up">Start your hunt <ArrowRight size={15} /></Link>
+            <Link href="/sign-up" className="hr-btn hr-btn-lg mt-8 !border-[#673DE6] !bg-[#673DE6] !text-white hover:!bg-[#471EA7]" data-testid="link-footer-sign-up">Start your hunt <ArrowRight size={15} /></Link>
           </div>
         </motion.div>
         <footer className="mt-10 flex flex-wrap items-center justify-between gap-3 text-[11px] text-dim">

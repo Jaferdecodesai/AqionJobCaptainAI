@@ -75,13 +75,13 @@
   --color-line: #DEDEE2;
   --color-text: #18181A;
   --color-dim: #58585E;
-  --color-pink: #673DE6;
-  --color-pink-soft: #E6E8FF;
-  --color-pink-deep: #673DE6;
+  --color-pink: #18181A;
+  --color-pink-soft: #E9E9EC;
+  --color-pink-deep: #18181A;
   --color-mint-soft: #DCF8E3;
   --color-gray-pill: #DEDEE2;
-  --color-indigo: #673DE6;
-  --color-indigo-soft: #673DE6;
+  --color-indigo: #18181A;
+  --color-indigo-soft: #18181A;
   --color-mint: #009E5B;
   --color-amber: #C46C00;
   --color-sand: #C46C00;
@@ -103,26 +103,26 @@
   --sidebar: 240 5% 96%;
   --sidebar-foreground: 240 4% 10%;
   --sidebar-border: 240 6% 88%;
-  --sidebar-primary: 255 77% 57%;
+  --sidebar-primary: 240 4% 10%;
   --sidebar-primary-foreground: 0 0% 100%;
-  --sidebar-accent: 234 100% 95%;
-  --sidebar-accent-foreground: 255 61% 28%;
-  --sidebar-ring: 255 77% 57%;
+  --sidebar-accent: 240 6% 92%;
+  --sidebar-accent-foreground: 240 4% 10%;
+  --sidebar-ring: 240 4% 10%;
   --popover: 0 0% 100%;
   --popover-foreground: 240 4% 10%;
   --popover-border: 240 6% 88%;
-  --primary: 255 77% 57%;
+  --primary: 240 4% 10%;
   --primary-foreground: 0 0% 100%;
   --secondary: 240 5% 96%;
   --secondary-foreground: 240 4% 10%;
   --muted: 240 5% 96%;
   --muted-foreground: 240 3% 36%;
-  --accent: 234 100% 95%;
-  --accent-foreground: 255 61% 28%;
+  --accent: 240 6% 92%;
+  --accent-foreground: 240 4% 10%;
   --destructive: 356 78% 57%;
   --destructive-foreground: 0 0% 100%;
   --input: 240 4% 79%;
-  --ring: 255 77% 57%;
+  --ring: 240 4% 10%;
   --chart-1: 248 85% 65%;
   --chart-2: 173 82% 36%;
   --chart-3: 211 77% 56%;
@@ -273,11 +273,11 @@ body { font-family: var(--app-font-sans); font-size: 16px; line-height: 1.5; fon
   background-image: radial-gradient(circle at 1px 1px, rgba(24,24,26,.13) 1px, transparent 0);
   background-size: 22px 22px; background-attachment: fixed; }
 #root { position: relative; z-index: 1; }
-::selection { background: #673DE633; color: #18181A; }
+::selection { background: #18181A33; color: #18181A; }
 
 .font-display, h1, h2 { font-family: var(--app-font-display); font-weight: 400; letter-spacing: -0.005em; }
 .mono { font-family: var(--app-font-mono); font-variant-numeric: tabular-nums; }
-.serif { font-family: var(--app-font-display); font-style: normal; font-weight: inherit; letter-spacing: inherit; color: #673DE6; }
+.serif { font-family: var(--app-font-display); font-style: normal; font-weight: inherit; letter-spacing: inherit; color: #18181A; }
 .serif-mint { font-family: var(--app-font-display); font-style: normal; font-weight: inherit; letter-spacing: inherit; color: #009E5B; }
 .eyebrow { font-size: 12px; line-height: 16px; letter-spacing: .02em; text-transform: uppercase; color: #58585E; font-weight: 500; }
 
@@ -290,7 +290,7 @@ body { font-family: var(--app-font-sans); font-size: 16px; line-height: 1.5; fon
 
 .hr-input { width: 100%; background: #FFFFFF; border: 1px solid #C6C6CC; border-radius: 8px; padding: 11px 16px; color: #18181A; font-size: 14px; line-height: 22px; transition: border-color .15s, box-shadow .15s; outline: none; }
 .hr-input::placeholder { color: #797980; }
-.hr-input:focus { border-color: #673DE6; box-shadow: 0 0 0 3px #673DE626; }
+.hr-input:focus { border-color: #18181A; box-shadow: 0 0 0 3px #18181A26; }
 select.hr-input { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%2358585E' stroke-width='1.6'%3E%3Cpath d='m3 4.5 3 3 3-3'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; padding-right: 36px; }
 textarea.hr-input { resize: vertical; line-height: 1.55; }
 
@@ -298,9 +298,9 @@ textarea.hr-input { resize: vertical; line-height: 1.55; }
 .hr-btn:hover:not(:disabled) { background: #F5F5F6; border-color: #9D9EA4; }
 .hr-btn:active:not(:disabled) { transform: scale(.98); }
 .hr-btn:disabled { opacity: .45; cursor: not-allowed; }
-.hr-btn:focus-visible { outline: 2px solid #673DE6; outline-offset: 2px; }
-.hr-btn-primary { background: #673DE6; border-color: #673DE6; color: #FFFFFF; }
-.hr-btn-primary:hover:not(:disabled) { background: #471EA7; border-color: #471EA7; }
+.hr-btn:focus-visible { outline: 2px solid #18181A; outline-offset: 2px; }
+.hr-btn-primary { background: #18181A; border-color: #18181A; color: #FFFFFF; }
+.hr-btn-primary:hover:not(:disabled) { background: #36363B; border-color: #36363B; }
 .hr-btn-mint { background: #009E5B; border-color: #009E5B; color: #FFFFFF; }
 .hr-btn-mint:hover:not(:disabled) { background: #007A49; border-color: #007A49; }
 .hr-btn-dark { background: #18181A; border-color: #18181A; color: #FFFFFF; }
@@ -331,10 +331,10 @@ textarea.hr-input { resize: vertical; line-height: 1.55; }
 
 /* Clerk pseudo states */
 .cl-formFieldInput::placeholder { color: #9D9EA4 !important; opacity: 1; }
-.cl-formFieldInput:focus { border-color: #673DE6 !important; box-shadow: 0 0 0 3px #673DE626 !important; }
-.cl-formButtonPrimary:hover { background: #471EA7 !important; }
+.cl-formFieldInput:focus { border-color: #18181A !important; box-shadow: 0 0 0 3px #18181A26 !important; }
+.cl-formButtonPrimary:hover { background: #36363B !important; }
 .cl-socialButtonsBlockButton:hover { background: #F5F5F6 !important; }
-.cl-footerActionLink:hover { color: #331C74 !important; }
+.cl-footerActionLink:hover { color: #18181A !important; }
 
 /* Print: only the tailored CV */
 @media print {
