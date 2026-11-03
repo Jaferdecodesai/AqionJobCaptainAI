@@ -19,7 +19,7 @@ function Nav() {
         </nav>
         <div className="flex items-center gap-2">
           <Link href="/sign-in" className="hr-btn hr-btn-ghost hr-btn-sm" data-testid="link-sign-in">Sign in</Link>
-          <Link href="/sign-up" className="hr-btn hr-btn-primary hr-btn-sm" data-testid="link-sign-up">Start free setup</Link>
+          <Link href="/sign-up" className="hr-btn hr-btn-glow hr-btn-sm" data-testid="link-sign-up">Start free setup</Link>
         </div>
       </div>
     </header>
@@ -54,13 +54,13 @@ function HeroPreview() {
         <div className="mt-4 grid gap-2">
           {rows.map((r, i) => (
             <motion.div key={r.c} initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.35 + i * 0.08, type: "spring", stiffness: 300, damping: 30 }} className="flex items-center gap-3 rounded-[14px] border border-line bg-white p-3">
-              <ScoreRing score={r.s} size={40} stroke={3} color={r.s >= 80 ? undefined : "#18181A"} />
+              <ScoreRing score={r.s} size={40} stroke={3} />
               <div className="min-w-0 flex-1">
                 <div className="truncate text-[13px] font-medium">{r.t}</div>
                 <div className="truncate text-[11px] text-dim">{r.c} · {r.l}</div>
               </div>
               <span className="hidden rounded-lg border border-line px-2 py-1 text-[11px] text-dim sm:block">Skip</span>
-              <span className="rounded-lg bg-[#18181A] px-2.5 py-1 text-[11px] text-white">Approve</span>
+              <span className="rounded-lg bg-indigo px-2.5 py-1 text-[11px] text-white">Approve</span>
             </motion.div>
           ))}
         </div>
@@ -107,7 +107,7 @@ export default function Landing() {
             HireHunt tracks openings across LinkedIn, Naukrigulf, Indeed, and Bayt, matches them to your CV, and drafts tailored applications. Wake up to a curated shortlist—approve in seconds or let automation handle the rest.
           </motion.p>
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.2 }} className="mt-9 flex flex-wrap items-center gap-3">
-            <Link href="/sign-up" className="hr-btn hr-btn-primary hr-btn-lg" data-testid="link-hero-sign-up">Start your job run <ArrowRight size={16} /></Link>
+            <Link href="/sign-up" className="hr-btn hr-btn-glow hr-btn-lg" data-testid="link-hero-sign-up">Start your job run <ArrowRight size={16} /></Link>
             <Link href="/sign-in" className="hr-btn hr-btn-lg" data-testid="link-hero-sign-in">I have an account</Link>
           </motion.div>
           <div className="mt-8 flex items-center gap-5 text-[12px] text-dim">

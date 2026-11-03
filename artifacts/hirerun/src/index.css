@@ -301,6 +301,8 @@ textarea.hr-input { resize: vertical; line-height: 1.55; }
 .hr-btn:focus-visible { outline: 2px solid #673DE6; outline-offset: 2px; }
 .hr-btn-primary { background: #673DE6; border-color: #673DE6; color: #FFFFFF; }
 .hr-btn-primary:hover:not(:disabled) { background: #471EA7; border-color: #471EA7; }
+.hr-btn-glow { background-color: #18181A; background-image: radial-gradient(130% 180% at 0% 100%, #673DE6 0%, rgba(103,61,230,.55) 35%, transparent 75%); border-color: #18181A; color: #FFFFFF; }
+.hr-btn-glow:hover:not(:disabled) { background-color: #18181A; background-image: radial-gradient(130% 180% at 0% 100%, #7B66FF 0%, rgba(103,61,230,.7) 40%, transparent 80%); border-color: #18181A; }
 .hr-btn-mint { background: #009E5B; border-color: #009E5B; color: #FFFFFF; }
 .hr-btn-mint:hover:not(:disabled) { background: #007A49; border-color: #007A49; }
 .hr-btn-dark { background: #18181A; border-color: #18181A; color: #FFFFFF; }
