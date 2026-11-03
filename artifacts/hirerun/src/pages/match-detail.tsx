@@ -90,7 +90,7 @@ export default function MatchDetailPage() {
 
   return (
     <div>
-      <Link href="/app/approvals" className="no-print mb-5 inline-flex items-center gap-1.5 text-[11px] text-dim hover:text-text" data-testid="link-back-approvals"><ArrowLeft size={13} /> Approvals</Link>
+      <Link href="/app/approvals" className="no-print mb-5 hidden items-center lg:inline-flex gap-1.5 text-[11px] text-dim hover:text-text" data-testid="link-back-approvals"><ArrowLeft size={13} /> Approvals</Link>
 
       <div className="hr-shell no-print hr-rise">
         <Card className="relative overflow-hidden p-5 md:p-8">
@@ -156,7 +156,7 @@ export default function MatchDetailPage() {
         </div>
       )}
 
-      <div className="no-print sticky top-[76px] z-20 mt-6 overflow-x-auto pb-1">
+      <div className="no-print hr-scroll-x sticky top-[calc(env(safe-area-inset-top)+60px)] z-20 -mx-4 mt-6 overflow-x-auto px-4 pb-1 lg:top-[76px] lg:mx-0 lg:px-0" data-no-ptr>
         <Segmented
           testId="tabs-match"
           value={tab}

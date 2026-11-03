@@ -331,6 +331,26 @@ textarea.hr-input { resize: vertical; line-height: 1.55; }
 .hr-marquee { animation: hr-marquee 40s linear infinite; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 
+/* ---------- App-style mobile layer (below the desktop breakpoint) ---------- */
+html { -webkit-tap-highlight-color: transparent; }
+.hr-safe-top { padding-top: env(safe-area-inset-top); }
+.hr-safe-bottom { padding-bottom: calc(env(safe-area-inset-bottom) + 16px); }
+.hr-tabbar { background: rgba(255,255,255,.92); backdrop-filter: blur(20px) saturate(160%); -webkit-backdrop-filter: blur(20px) saturate(160%); padding-bottom: env(safe-area-inset-bottom); }
+.hr-tap { transition: transform .12s ease, opacity .12s ease, background-color .12s ease; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.hr-tap:active { transform: scale(.94); opacity: .8; }
+.hr-main { padding-bottom: calc(env(safe-area-inset-bottom) + 96px); }
+.hr-scroll-x { scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.hr-scroll-x::-webkit-scrollbar { display: none; }
+@media (min-width: 1024px) { .hr-main { padding-bottom: 80px; } }
+@media (max-width: 1023px) {
+  html, body { overscroll-behavior-y: none; }
+  body { background-attachment: scroll; }
+  .hr-input, input, textarea, select { font-size: 16px; }
+  .hr-btn { min-height: 44px; }
+  .hr-btn-sm { min-height: 36px; }
+  .hr-card { border-radius: 18px; }
+}
+
 /* Clerk pseudo states */
 .cl-formFieldInput::placeholder { color: #9D9EA4 !important; opacity: 1; }
 .cl-formFieldInput:focus { border-color: #673DE6 !important; box-shadow: 0 0 0 3px #673DE626 !important; }

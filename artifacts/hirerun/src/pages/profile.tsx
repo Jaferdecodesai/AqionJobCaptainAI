@@ -51,7 +51,7 @@ export default function ProfilePage() {
           {tab === "profile" && (
             <>
               <Card className="p-6 md:p-8"><ProfileFields value={draft} onChange={setDraft} /></Card>
-              <div className="sticky bottom-24 z-10 mt-4 flex items-center justify-between gap-3 rounded-[16px] border border-line bg-white px-4 py-3 shadow-[0_12px_32px_-14px_rgba(24,24,26,.3)] lg:bottom-4">
+              <div className="sticky bottom-[calc(env(safe-area-inset-bottom)+72px)] z-10 mt-4 flex items-center justify-between gap-3 rounded-[16px] border border-line bg-white px-4 py-3 shadow-[0_12px_32px_-14px_rgba(24,24,26,.3)] lg:bottom-4">
                 <span className="text-[12.5px] text-dim">{savedFlash ? <span className="flex items-center gap-1.5 text-mint"><Check size={14} /> Saved</span> : dirty ? "You have unsaved changes." : "All changes saved."}</span>
                 <div className="flex gap-2">
                   <button className="hr-btn hr-btn-sm hr-btn-ghost" disabled={!dirty} onClick={() => setDraft(toDraft(p))} data-testid="button-reset-profile">Reset</button>

@@ -52,13 +52,13 @@ export function SectionLabel({ children, right, className }: { children: ReactNo
 
 export function PageHeader({ eyebrow, title, sub, actions }: { eyebrow?: string; title: ReactNode; sub?: ReactNode; actions?: ReactNode }) {
   return (
-    <div className="flex flex-col gap-5 pb-8 pt-2 md:flex-row md:items-end md:justify-between hr-rise">
+    <div className="flex flex-col gap-4 pb-6 pt-1 md:flex-row md:items-end md:justify-between md:gap-5 md:pb-8 md:pt-2 hr-rise">
       <div className="min-w-0">
-        {eyebrow && <div className="eyebrow mb-3">{eyebrow}</div>}
-        <h1 className="text-[26px] leading-[1.15] text-text md:text-[34px]">{title}</h1>
-        {sub && <p className="mt-3 max-w-xl text-[14px] text-dim">{sub}</p>}
+        {eyebrow && <div className="eyebrow mb-3 hidden lg:block">{eyebrow}</div>}
+        <h1 className="text-[24px] leading-[1.2] text-text md:text-[34px] md:leading-[1.15]">{title}</h1>
+        {sub && <p className="mt-2 max-w-xl text-[13.5px] text-dim md:mt-3 md:text-[14px]">{sub}</p>}
       </div>
-      {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+      {actions && <div className="flex flex-wrap items-center gap-2 max-md:[&>*]:flex-1">{actions}</div>}
     </div>
   );
 }

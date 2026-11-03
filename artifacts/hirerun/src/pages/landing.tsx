@@ -7,8 +7,8 @@ const rise = { initial: { opacity: 0, y: 18 }, whileInView: { opacity: 1, y: 0 }
 
 function Nav() {
   return (
-    <header className="hr-glass fixed inset-x-0 top-0 z-40 border-b border-[#DEDEE2]">
-      <div className="mx-auto flex h-16 max-w-[1240px] items-center justify-between px-5 md:px-8">
+    <header className="hr-glass hr-safe-top fixed inset-x-0 top-0 z-40 border-b border-[#DEDEE2]">
+      <div className="mx-auto flex h-14 md:h-16 max-w-[1240px] items-center justify-between px-5 md:px-8">
         <Wordmark />
         <nav className="hidden items-center gap-7 text-[13px] text-dim md:flex">
           <a href="#how" className="hover:text-text">How it works</a>
@@ -19,10 +19,21 @@ function Nav() {
         </nav>
         <div className="flex items-center gap-2">
           <Link href="/sign-in" className="hr-btn hr-btn-ghost hr-btn-sm" data-testid="link-sign-in">Sign in</Link>
-          <Link href="/sign-up" className="hr-btn hr-btn-glow hr-btn-sm" data-testid="link-sign-up">Start free setup</Link>
+          <Link href="/sign-up" className="hr-btn hr-btn-glow hr-btn-sm max-md:!hidden" data-testid="link-sign-up">Start free setup</Link>
         </div>
       </div>
     </header>
+  );
+}
+
+function MobileCta() {
+  return (
+    <div className="hr-tabbar fixed inset-x-0 bottom-0 z-40 border-t border-[#DEDEE2] md:hidden" data-testid="mobile-cta-bar">
+      <div className="flex items-center gap-2 px-4 pt-3 pb-3">
+        <Link href="/sign-in" className="hr-btn hr-tap shrink-0" data-testid="link-mobile-sign-in">Sign in</Link>
+        <Link href="/sign-up" className="hr-btn hr-btn-glow hr-tap flex-1" data-testid="link-mobile-sign-up">Start your job run <ArrowRight size={15} /></Link>
+      </div>
+    </div>
   );
 }
 
@@ -90,27 +101,28 @@ const faqs = [
 
 export default function Landing() {
   return (
-    <div className="relative overflow-x-hidden">
+    <div className="relative overflow-x-hidden max-md:pb-[calc(env(safe-area-inset-bottom)+88px)]">
       <Nav />
+      <MobileCta />
 
       {/* HERO */}
-      <section className="relative mx-auto grid max-w-[1240px] items-center gap-14 px-5 pb-24 pt-32 md:px-8 md:pt-40 lg:grid-cols-[1.1fr_1fr]">
+      <section className="relative mx-auto grid max-w-[1240px] items-center gap-10 px-5 pb-16 pt-24 md:gap-14 md:px-8 md:pb-24 md:pt-40 lg:grid-cols-[1.1fr_1fr]">
         <div className="pointer-events-none absolute left-[-200px] top-[-100px] h-[600px] w-[600px] rounded-full bg-[radial-gradient(closest-side,#9D99FF33,transparent)]" />
         <div className="relative">
           <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mb-6 inline-flex items-center gap-2 rounded-full border border-line bg-white px-3 py-1 text-[12px] text-dim">
             <span className="h-1.5 w-1.5 rounded-full bg-mint" /> Scanning UAE career sites at 09:00 and 18:00 Gulf time
           </motion.div>
-          <motion.h1 initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05, type: "spring", stiffness: 220, damping: 28 }} className="text-[48px] leading-[56px] md:text-[64px] md:leading-[72px] xl:text-[80px] xl:leading-[88px]">
+          <motion.h1 initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05, type: "spring", stiffness: 220, damping: 28 }} className="text-[40px] leading-[46px] tracking-[-0.02em] md:text-[64px] md:tracking-[-0.005em] md:leading-[72px] xl:text-[80px] xl:leading-[88px]">
             Automate your UAE Job Search using <span className="serif">Agentic AI</span>
           </motion.h1>
           <motion.p initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.12 }} className="mt-6 max-w-[540px] text-[16px] leading-[24px] text-[#36363B]">
             HireHunt tracks openings across LinkedIn, Naukrigulf, Indeed, and Bayt, matches them to your CV, and drafts tailored applications. Wake up to a curated shortlist—approve in seconds or let automation handle the rest.
           </motion.p>
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.2 }} className="mt-9 flex flex-wrap items-center gap-3">
-            <Link href="/sign-up" className="hr-btn hr-btn-glow hr-btn-lg" data-testid="link-hero-sign-up">Start your job run <ArrowRight size={16} /></Link>
-            <Link href="/sign-in" className="hr-btn hr-btn-lg" data-testid="link-hero-sign-in">I have an account</Link>
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.2 }} className="mt-8 flex flex-wrap items-center gap-3 md:mt-9">
+            <Link href="/sign-up" className="hr-btn hr-btn-glow hr-btn-lg max-sm:w-full" data-testid="link-hero-sign-up">Start your job run <ArrowRight size={16} /></Link>
+            <Link href="/sign-in" className="hr-btn hr-btn-lg max-sm:w-full" data-testid="link-hero-sign-in">I have an account</Link>
           </motion.div>
-          <div className="mt-8 flex items-center gap-5 text-[12px] text-dim">
+          <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-[12px] text-dim md:mt-8">
             <span className="flex items-center gap-1.5"><ShieldCheck size={14} className="text-mint" /> No invented experience</span>
             <span className="flex items-center gap-1.5"><Globe2 size={14} className="text-indigo" /> Dubai · Abu Dhabi · Sharjah</span>
           </div>
@@ -141,15 +153,15 @@ export default function Landing() {
       </section>
 
       {/* HOW */}
-      <section id="how" className="mx-auto max-w-[1200px] px-5 py-20 md:px-8">
+      <section id="how" className="mx-auto max-w-[1200px] px-5 py-14 md:px-8 md:py-20">
         <motion.div {...rise} className="mx-auto max-w-2xl text-center">
           <div className="eyebrow">How it works</div>
           <h2 className="mt-4 text-[36px] leading-[44px] md:text-[48px] md:leading-[56px]">Find. Score. Prepare. <span className="serif">You decide.</span></h2>
         </motion.div>
-        <div className="hr-shell mt-14 !rounded-[32px] !p-3">
-          <div className="grid gap-2 md:grid-cols-2 lg:grid-cols-4">
+        <div className="hr-shell mt-10 !rounded-[28px] !p-2 md:mt-14 md:!rounded-[32px] md:!p-3">
+          <div className="hr-scroll-x flex snap-x snap-mandatory gap-2 overflow-x-auto md:grid md:grid-cols-2 md:overflow-visible lg:grid-cols-4" data-testid="steps-carousel">
             {steps.map((s, i) => (
-              <motion.div key={s.h} {...rise} transition={{ ...rise.transition, delay: i * 0.07 }} className="hr-card flex flex-col p-6">
+              <motion.div key={s.h} {...rise} transition={{ ...rise.transition, delay: i * 0.07 }} className="hr-card flex min-w-[80%] snap-start flex-col p-6 md:min-w-0">
                 <div className="flex items-center justify-between">
                   <span className="grid h-10 w-10 place-items-center rounded-full bg-pink-soft text-pink-deep"><s.icon size={17} /></span>
                   <span className="text-[11px] text-dim">{s.t}</span>
@@ -163,7 +175,7 @@ export default function Landing() {
       </section>
 
       {/* EVIDENCE */}
-      <section id="evidence" className="mx-auto grid max-w-[1200px] items-center gap-12 px-5 py-20 md:px-8 lg:grid-cols-2">
+      <section id="evidence" className="mx-auto grid max-w-[1200px] items-center gap-12 px-5 py-14 md:px-8 md:py-20 lg:grid-cols-2">
         <motion.div {...rise}>
           <div className="eyebrow">Evidence, not vibes</div>
           <h2 className="mt-4 text-[32px] leading-[40px] md:text-[36px] md:leading-[44px]">Every score shows its working.</h2>
@@ -196,7 +208,7 @@ export default function Landing() {
       </section>
 
       {/* PREP */}
-      <section className="mx-auto max-w-[1200px] px-5 py-20 md:px-8">
+      <section className="mx-auto max-w-[1200px] px-5 py-14 md:px-8 md:py-20">
         <motion.div {...rise} className="mx-auto max-w-2xl text-center">
           <div className="eyebrow">The full pack</div>
           <h2 className="mt-4 text-[36px] leading-[44px] md:text-[48px] md:leading-[56px]">From match to interview, <span className="serif-mint">prepared</span>.</h2>
@@ -216,7 +228,7 @@ export default function Landing() {
       </section>
 
       {/* OUTREACH */}
-      <section id="outreach" className="mx-auto max-w-[1200px] px-5 py-20 md:px-8">
+      <section id="outreach" className="mx-auto max-w-[1200px] px-5 py-14 md:px-8 md:py-20">
         <motion.div {...rise} className="grid items-center gap-10 rounded-[32px] bg-[#18181A] bg-[radial-gradient(70%_90%_at_0%_100%,#673DE6cc,transparent_70%)] p-8 text-white md:grid-cols-2 md:p-14">
           <div>
             <div className="eyebrow !text-[#9D99FF]">Outreach</div>
@@ -235,7 +247,7 @@ export default function Landing() {
       </section>
 
       {/* PRICING */}
-      <section id="pricing" className="mx-auto max-w-[1200px] px-5 py-20 md:px-8">
+      <section id="pricing" className="mx-auto max-w-[1200px] px-5 py-14 md:px-8 md:py-20">
         <motion.div {...rise} className="mx-auto max-w-2xl text-center">
           <div className="eyebrow">Pricing</div>
           <h2 className="mt-4 text-[36px] leading-[44px] md:text-[48px] md:leading-[56px]">Two plans. <span className="serif">Plain AED.</span></h2>
@@ -260,7 +272,7 @@ export default function Landing() {
       </section>
 
       {/* FAQ */}
-      <section id="faq" className="mx-auto max-w-[820px] px-5 py-20 md:px-8">
+      <section id="faq" className="mx-auto max-w-[820px] px-5 py-14 md:px-8 md:py-20">
         <motion.h2 {...rise} className="text-center text-[36px] leading-[44px] md:text-[48px] md:leading-[56px]">Fair questions</motion.h2>
         <div className="mt-10 grid gap-2">
           {faqs.map(([q, a]) => (

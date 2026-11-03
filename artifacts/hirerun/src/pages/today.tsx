@@ -65,10 +65,10 @@ export default function Today() {
 
   return (
     <div>
-      <div className="flex flex-col gap-4 pb-8 md:flex-row md:items-end md:justify-between hr-rise">
+      <div className="flex flex-col gap-4 pb-6 pt-1 md:flex-row md:items-end md:justify-between md:pb-8 hr-rise">
         <div>
           <div className="eyebrow mb-3">{gulfToday()}</div>
-          <h1 className="text-[30px] font-medium leading-[1.1] tracking-[-0.04em] md:text-[38px]" data-testid="text-greeting">
+          <h1 className="text-[28px] font-medium leading-[1.1] tracking-[-0.03em] md:text-[38px] md:tracking-[-0.04em]" data-testid="text-greeting">
             {greet}{s?.firstName ? `, ${s.firstName}` : ""}.
           </h1>
           <p className="mt-2 text-[13.5px] text-dim">

@@ -105,13 +105,13 @@ export default function Onboarding() {
 
   return (
     <div className="min-h-[100dvh]">
-      <header className="hr-glass sticky top-0 z-20 border-b border-white/5">
-        <div className="mx-auto flex h-16 max-w-[980px] items-center justify-between px-5">
+      <header className="hr-glass hr-safe-top sticky top-0 z-20 border-b border-[#DEDEE2]">
+        <div className="mx-auto flex h-14 max-w-[980px] items-center justify-between px-5 md:h-16">
           <Wordmark />
           <button className="hr-btn hr-btn-ghost hr-btn-sm" onClick={() => signOut({ redirectUrl: basePath || "/" })} data-testid="button-sign-out">Sign out</button>
         </div>
       </header>
-      <div className="mx-auto max-w-[980px] px-5 pb-32 pt-10">
+      <div className="mx-auto max-w-[980px] px-5 pb-32 pt-6 md:pt-10">
         <div className="flex items-center gap-2" data-testid="onboarding-steps">
           {STEPS.map((s, i) => (
             <div key={s} className="flex flex-1 flex-col gap-2">
@@ -129,7 +129,7 @@ export default function Onboarding() {
           <div className="mt-12 grid gap-4"><Skel className="h-8 w-1/2" /><Skel className="h-64" /></div>
         ) : (
           <AnimatePresence mode="wait">
-            <motion.div key={step} initial={{ opacity: 0, x: 18 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -18 }} transition={{ duration: 0.2 }} className="mt-12">
+            <motion.div key={step} initial={{ opacity: 0, x: 18 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -18 }} transition={{ duration: 0.2 }} className="mt-8 md:mt-12">
               {step === 0 && (
                 <>
                   <Intro title={<>Let us start with <span className="serif text-sand">you</span>.</>} sub="Five minutes now saves you hours of forms. Only write what is true; the agent will hold you to it." />
@@ -234,12 +234,12 @@ export default function Onboarding() {
 function Intro({ title, sub }: { title: ReactNode; sub: string }) {
   return (
     <div className="mb-8">
-      <h1 className="text-[32px] font-medium leading-[1.1] tracking-[-0.04em] md:text-[44px]">{title}</h1>
+      <h1 className="text-[28px] font-medium leading-[1.12] tracking-[-0.03em] md:text-[44px] md:tracking-[-0.04em]">{title}</h1>
       <p className="mt-3 max-w-xl text-[14px] text-dim">{sub}</p>
     </div>
   );
 }
 
 function Footer({ children }: { children: ReactNode }) {
-  return <div className="mt-8 flex items-center justify-between gap-3">{children}</div>;
+  return <div className="mt-8 flex items-center justify-between gap-3 max-md:sticky max-md:bottom-0 max-md:z-20 max-md:-mx-5 max-md:border-t max-md:border-[#DEDEE2] max-md:bg-[#F7F3EC]/92 max-md:px-5 max-md:pt-3 max-md:pb-[calc(env(safe-area-inset-bottom)+12px)] max-md:backdrop-blur-xl">{children}</div>;
 }

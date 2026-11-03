@@ -67,8 +67,8 @@ const clerkAppearance = {
   },
   elements: {
     rootBox: "w-full flex justify-center",
-    cardBox: "bg-white rounded-[20px] w-[440px] max-w-full overflow-hidden border border-[#DEDEE2] shadow-[0_24px_60px_-30px_rgba(24,24,26,0.3)]",
-    card: "!shadow-none !border-0 !bg-transparent !rounded-none px-8 pt-8",
+    cardBox: "bg-white rounded-[20px] w-[440px] max-w-full max-md:w-full overflow-hidden border border-[#DEDEE2] shadow-[0_24px_60px_-30px_rgba(24,24,26,0.3)]",
+    card: "!shadow-none !border-0 !bg-transparent !rounded-none px-6 pt-7 md:px-8 md:pt-8",
     footer: "!shadow-none !border-0 !bg-[#F5F5F6] !bg-none !rounded-none",
     headerTitle: "!text-[#18181A] !text-[24px] !font-normal !tracking-[-0.005em]",
     headerSubtitle: "!text-[#58585E] !text-[13px]",
@@ -96,10 +96,10 @@ const clerkAppearance = {
 
 function AuthFrame({ children }: { children: ReactNode }) {
   return (
-    <div className="relative flex min-h-[100dvh] flex-col items-center px-4 pb-12 pt-6">
-      <a href={basePath || "/"} className="mb-10 self-center md:mb-14" data-testid="link-auth-home"><Wordmark /></a>
-      <div className="hr-shell relative !rounded-[30px] !p-3">{children}</div>
-      <div className="mt-8 flex max-w-md flex-wrap items-center justify-center gap-2 text-center">
+    <div className="hr-safe-top relative flex min-h-[100dvh] flex-col items-center px-4 pb-[calc(env(safe-area-inset-bottom)+32px)] pt-4 md:pb-12 md:pt-6">
+      <a href={basePath || "/"} className="mb-6 mt-2 self-center md:mb-14 md:mt-0" data-testid="link-auth-home"><Wordmark /></a>
+      <div className="hr-shell relative w-full max-w-[464px] !rounded-[30px] !p-3 max-md:!border-0 max-md:!bg-transparent max-md:!p-0">{children}</div>
+      <div className="mt-6 flex md:mt-8 max-w-md flex-wrap items-center justify-center gap-2 text-center">
         {["Never invents experience", "Nothing sent without you", "Scans 09:00 and 18:00 GST"].map((t) => (
           <span key={t} className="hr-chip !bg-white !border !border-[#E9E9EC]">{t}</span>
         ))}
