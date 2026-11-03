@@ -123,7 +123,7 @@ export function ProfileFields({ value: d, onChange }: { value: ProfileDraft; onC
                 key={m}
                 data-testid={`toggle-workmode-${m}`}
                 onClick={() => toggleMode(m)}
-                className={cn("hr-btn hr-btn-sm hr-btn-outline", d.workModes.includes(m) && "!border-transparent !bg-pink")}
+                className={cn("hr-btn hr-btn-sm hr-btn-outline", d.workModes.includes(m) && "!border-transparent !bg-indigo !text-white")}
               >
                 {workModeLabel[m]}
               </button>
@@ -164,7 +164,7 @@ export function ProfileFields({ value: d, onChange }: { value: ProfileDraft; onC
             data-testid="input-minMatchScore"
             value={d.minMatchScore}
             onChange={(e) => set("minMatchScore", Number(e.target.value))}
-            className="w-full accent-[#B83A5E]"
+            className="w-full accent-[#4F4BE0]"
           />
         </Field>
         <Field label="Never match these titles" className="sm:col-span-2" hint="Whole titles or single words, e.g. Intern, Sales Executive, Night shift.">
@@ -183,7 +183,7 @@ export function ProfileFields({ value: d, onChange }: { value: ProfileDraft; onC
             </button>
           </div>
           {d.autoPrepareScore != null && (
-            <input type="range" min={50} max={100} step={1} value={d.autoPrepareScore} onChange={(e) => set("autoPrepareScore", Number(e.target.value))} className="mt-4 w-full accent-[#B83A5E]" data-testid="input-autoPrepareScore" />
+            <input type="range" min={50} max={100} step={1} value={d.autoPrepareScore} onChange={(e) => set("autoPrepareScore", Number(e.target.value))} className="mt-4 w-full accent-[#4F4BE0]" data-testid="input-autoPrepareScore" />
           )}
           <p className="mt-2 text-[12px] text-dim">80 is a sensible start: it matches the Apply now bucket. Nothing is ever submitted for you.</p>
         </div>

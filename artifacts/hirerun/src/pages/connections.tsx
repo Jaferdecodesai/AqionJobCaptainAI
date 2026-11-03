@@ -23,8 +23,8 @@ export default function Connections() {
             return (
               <motion.div key={x.key} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.04, type: "spring", stiffness: 320, damping: 30 }} className={`hr-card flex min-h-[210px] flex-col p-6 ${active ? "" : "opacity-[.82]"}`} data-testid={`card-connection-${x.key}`}>
                 <div className="flex items-center justify-between">
-                  <span className={`grid h-10 w-10 place-items-center rounded-xl ${active ? "bg-mint/12 text-mint" : "bg-[#F1F1EF] text-dim"}`}><Icon size={18} /></span>
-                  {active ? <Chip tone="#2D8460"><span className="h-1.5 w-1.5 rounded-full bg-mint" /> Active</Chip> : x.state === "available_soon" ? <Chip tone="#A86A12">Stage {x.stage} · soon</Chip> : <Chip><Lock size={10} /> Not in plan</Chip>}
+                  <span className={`grid h-10 w-10 place-items-center rounded-xl ${active ? "bg-mint/12 text-mint" : "bg-[#F0F1F5] text-dim"}`}><Icon size={18} /></span>
+                  {active ? <Chip tone="#1E9E6A"><span className="h-1.5 w-1.5 rounded-full bg-mint" /> Active</Chip> : x.state === "available_soon" ? <Chip tone="#B4740F">Stage {x.stage} · soon</Chip> : <Chip><Lock size={10} /> Not in plan</Chip>}
                 </div>
                 <h3 className="mt-5 text-[15px] font-medium">{x.name}</h3>
                 <p className="mt-1 text-[12.5px] text-dim">{x.description}</p>
@@ -34,7 +34,7 @@ export default function Connections() {
                     {x.dailyLimit != null ? <span className="mono"><span className="text-text">{x.usedToday}</span>/{x.dailyLimit} today</span> : <span className="mono">{x.usedToday} today</span>}
                   </div>
                   {x.dailyLimit != null && (
-                    <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#F1F1EF]"><motion.div className="h-full rounded-full bg-indigo" style={{ transformOrigin: "left" }} initial={{ scaleX: 0 }} animate={{ scaleX: pct }} /></div>
+                    <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#F0F1F5]"><motion.div className="h-full rounded-full bg-indigo" style={{ transformOrigin: "left" }} initial={{ scaleX: 0 }} animate={{ scaleX: pct }} /></div>
                   )}
                 </div>
               </motion.div>
@@ -65,7 +65,7 @@ export default function Connections() {
               </thead>
               <tbody>
                 {employers.map((x) => (
-                  <tr key={x.id} className="border-t border-line transition-colors hover:bg-[#F1F1EF]" data-testid={`row-employer-${x.id}`}>
+                  <tr key={x.id} className="border-t border-line transition-colors hover:bg-[#F0F1F5]" data-testid={`row-employer-${x.id}`}>
                     <td className="px-6 py-3 font-medium">{x.name}</td>
                     <td className="hidden px-3 py-3 text-dim sm:table-cell">{sourceLabel[x.source]}</td>
                     <td className="mono px-3 py-3 text-right">{x.uaeOpenings}</td>

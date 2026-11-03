@@ -104,7 +104,7 @@ function AnswerRow({ a }: { a: Answer }) {
             </div>
           </div>
           <div className="mt-3 text-[13.5px] font-medium">{a.question}</div>
-          <p className="mt-1.5 text-[13px] text-[#3A3836]">{a.answer}</p>
+          <p className="mt-1.5 text-[13px] text-[#2F3340]">{a.answer}</p>
           <div className="mt-3 text-[11px] text-dim">Used <span className="mono">{a.timesUsed}</span> times · updated {ago(a.updatedAt)}</div>
         </>
       )}

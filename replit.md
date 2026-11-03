@@ -42,7 +42,7 @@ A truthful AI job agent for UAE job seekers: it scans UAE employers' own career 
 ## Product
 
 - Stage 1 (live): sign-in, onboarding (targets, up to 3 CVs, answers bank, plan), job discovery, requirement-level AI matching, tailored CV + cover letter + ATS keyword check, form answers kit, interview prep, auto-prepare rule, hiring-post and freelance outreach, CV check, insights, approvals, questions, application tracker, connections overview.
-- Design: light theme inspired by n8n.io (user's request).
+- Design: light theme with dotted-grid background, using the original HireRun palette (indigo #6E6BFF, mint, sand accents), Geist + Instrument Serif italic accents + Geist Mono, and the original lightning-bolt logo. Landing hero copy is the original "A recruiter who works overnight, and never lies for you." (user's request).
 - Stage 2: auto-submission + Gmail send-only. Stage 3: Stripe plans (AED 50 / AED 100), Bayt/Naukrigulf/Indeed, LinkedIn assist extension, WhatsApp alerts.
 
 ## User preferences

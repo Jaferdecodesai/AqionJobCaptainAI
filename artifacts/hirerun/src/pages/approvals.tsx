@@ -53,11 +53,11 @@ export default function Approvals() {
               <button
                 key={b}
                 onClick={() => setBucket(active ? "all" : b)}
-                className={cn("hr-card flex items-center justify-between gap-2 px-4 py-3 text-left transition-all", active ? "!border-text shadow-[0_0_0_1px_#161616]" : "hover:border-[#CFCCC7]")}
+                className={cn("hr-card flex items-center justify-between gap-2 px-4 py-3 text-left transition-all", active ? "!border-text shadow-[0_0_0_1px_#0B0D12]" : "hover:border-[#CBCFDA]")}
                 data-testid={`button-bucket-${b}`}
               >
                 <span>
-                  <span className="mono block text-[10.5px] uppercase tracking-[0.05em]" style={{ color: meta.fg }}>{meta.label}</span>
+                  <span className="block text-[10.5px]" style={{ color: meta.fg }}>{meta.label}</span>
                   <span className="text-[11.5px] text-dim">score {meta.range}</span>
                 </span>
                 <span className="mono grid h-9 min-w-9 place-items-center rounded-full px-2 text-[15px]" style={{ background: meta.bg, color: meta.fg }}>{counts[b] ?? 0}</span>

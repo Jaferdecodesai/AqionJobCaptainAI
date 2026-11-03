@@ -11,11 +11,11 @@ export function TailoredCvView({ cv, candidate }: { cv: TailoredCv; candidate: M
         <p className="text-[12.5px] text-dim">Print or choose "Save as PDF" in the print dialog. Only the CV is printed.</p>
         <button className="hr-btn hr-btn-sm hr-btn-dark" onClick={() => window.print()} data-testid="button-print-cv"><Printer size={13} /> Print / save PDF</button>
       </div>
-      <article id="print-cv" className="rounded-[14px] border border-line bg-white p-6 text-[#161616] md:p-9" style={{ fontFamily: "Lexend, sans-serif" }} data-testid="tailored-cv">
-        <header className="border-b border-[#161616] pb-4">
-          <h2 className="text-[24px] leading-tight" style={{ fontFamily: "'Lexend Exa', Lexend, sans-serif" }}>{candidate.fullName ?? "Your name"}</h2>
+      <article id="print-cv" className="rounded-[14px] border border-line bg-white p-6 text-[#0B0D12] md:p-9" style={{ fontFamily: "Geist, sans-serif" }} data-testid="tailored-cv">
+        <header className="border-b border-[#0B0D12] pb-4">
+          <h2 className="text-[24px] leading-tight" style={{ fontFamily: "Geist, sans-serif", fontWeight: 600, letterSpacing: "-0.03em" }}>{candidate.fullName ?? "Your name"}</h2>
           <div className="mt-1 text-[14px] font-medium">{cv.headline}</div>
-          {contact.length > 0 && <div className="mt-1.5 text-[12px] text-[#4A4845]">{contact.join("  ·  ")}</div>}
+          {contact.length > 0 && <div className="mt-1.5 text-[12px] text-[#41465A]">{contact.join("  ·  ")}</div>}
         </header>
         {cv.summary && <CvSection title="Summary"><p className="text-[13px] leading-relaxed">{cv.summary}</p></CvSection>}
         {cv.skills.length > 0 && <CvSection title="Skills"><p className="text-[13px] leading-relaxed">{cv.skills.join(" · ")}</p></CvSection>}
@@ -26,7 +26,7 @@ export function TailoredCvView({ cv, candidate }: { cv: TailoredCv; candidate: M
                 <div key={i} style={{ breakInside: "avoid" }}>
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
                     <div className="text-[13.5px]"><span className="font-semibold">{x.title}</span> · {x.company}</div>
-                    <div className="text-[12px] text-[#4A4845]">{x.dates}</div>
+                    <div className="text-[12px] text-[#41465A]">{x.dates}</div>
                   </div>
                   <ul className="mt-1.5 grid list-disc gap-1 pl-5 text-[12.5px] leading-relaxed">{x.bullets.map((b, j) => <li key={j}>{b}</li>)}</ul>
                 </div>
@@ -38,7 +38,7 @@ export function TailoredCvView({ cv, candidate }: { cv: TailoredCv; candidate: M
           <CvSection title="Education">
             <div className="grid gap-1.5">
               {cv.education.map((e, i) => (
-                <div key={i} className="flex flex-wrap justify-between gap-2 text-[13px]"><span><span className="font-semibold">{e.degree}</span> · {e.school}</span><span className="text-[12px] text-[#4A4845]">{e.dates}</span></div>
+                <div key={i} className="flex flex-wrap justify-between gap-2 text-[13px]"><span><span className="font-semibold">{e.degree}</span> · {e.school}</span><span className="text-[12px] text-[#41465A]">{e.dates}</span></div>
               ))}
             </div>
           </CvSection>
@@ -53,7 +53,7 @@ export function TailoredCvView({ cv, candidate }: { cv: TailoredCv; candidate: M
 function CvSection({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="mt-5" style={{ breakInside: "avoid-page" }}>
-      <h3 className="mb-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#4A4845]" style={{ fontFamily: "'JetBrains Mono', monospace" }}>{title}</h3>
+      <h3 className="mb-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#41465A]" style={{ fontFamily: "Geist, sans-serif" }}>{title}</h3>
       {children}
     </section>
   );

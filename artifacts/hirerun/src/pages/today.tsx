@@ -22,7 +22,7 @@ const kindIcon: Record<ActivityItemKind, typeof Activity> = {
   run: Radar, match: CheckCheck, approval: Check, skip: X, question: CircleHelp, application: Send, cv: FileText, profile: UserRound,
 };
 const kindTone: Record<ActivityItemKind, string> = {
-  run: "#B83A5E", match: "#B83A5E", approval: "#2D8460", skip: "#8A8784", question: "#A86A12", application: "#2D8460", cv: "#B83A5E", profile: "#8A8784",
+  run: "#4F4BE0", match: "#4F4BE0", approval: "#1E9E6A", skip: "#868B9B", question: "#B4740F", application: "#1E9E6A", cv: "#4F4BE0", profile: "#868B9B",
 };
 
 const item = { hidden: { opacity: 0, y: 10 }, show: { opacity: 1, y: 0, transition: { type: "spring" as const, stiffness: 320, damping: 30 } } };
@@ -88,17 +88,17 @@ export default function Today() {
       ) : (
         <motion.div variants={{ show: { transition: { staggerChildren: 0.045 } } }} initial="hidden" animate="show" className="grid gap-4 md:grid-cols-3">
           {/* Hero: interviews */}
-          <motion.section variants={item} className="hr-card relative overflow-hidden p-7 md:col-span-2" style={{ background: "linear-gradient(118deg,#FFE4EA,#FFF5F7 58%,#D3E9DE)" }} data-testid="card-interviews">
-            <div className="pointer-events-none absolute -right-20 -top-20 h-72 w-72 rounded-full bg-[radial-gradient(closest-side,#FFBCCA55,transparent)]" />
-            <div className="flex items-center justify-between text-[13px] text-[#3A3836]">
+          <motion.section variants={item} className="hr-card relative overflow-hidden p-7 md:col-span-2" style={{ background: "linear-gradient(118deg,#ECEBFF,#F5F5FF 58%,#DCF5E9)" }} data-testid="card-interviews">
+            <div className="pointer-events-none absolute -right-20 -top-20 h-72 w-72 rounded-full bg-[radial-gradient(closest-side,#6E6BFF55,transparent)]" />
+            <div className="flex items-center justify-between text-[13px] text-[#2F3340]">
               <span>Interviews</span>
-              <span className="rounded-md border border-line px-2 py-0.5 text-[10px] tracking-wider text-pink-deep">THE NUMBER THAT MATTERS</span>
+              <span className="rounded-md border border-line px-2 py-0.5 text-[10px] tracking-wider text-sand">THE NUMBER THAT MATTERS</span>
             </div>
             <div className="mt-2 flex flex-wrap items-end gap-x-8 gap-y-2">
               <motion.span initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: "spring", stiffness: 260, damping: 20 }} className="serif text-[128px] leading-[0.95] text-sand md:text-[160px]" data-testid="text-interviews">
                 {s.interviews}
               </motion.span>
-              <div className="mb-6 max-w-[260px] text-[13px] text-[#3A3836]">
+              <div className="mb-6 max-w-[260px] text-[13px] text-[#2F3340]">
                 {s.interviews > 0 ? "Real conversations with UAE employers. Prepare well; your tracker has the details." : "None yet. The right conversations come from fewer, truer applications. Keep approving the good ones."}
               </div>
             </div>
@@ -110,7 +110,7 @@ export default function Today() {
 
           {/* Run */}
           <motion.section variants={item} className="hr-card flex flex-col p-6" data-testid="card-run">
-            <div className="flex items-center justify-between text-[13px] text-[#3A3836]"><span>{running ? "Run in progress" : "Next run"}</span><Clock3 size={15} className="text-dim" /></div>
+            <div className="flex items-center justify-between text-[13px] text-[#2F3340]"><span>{running ? "Run in progress" : "Next run"}</span><Clock3 size={15} className="text-dim" /></div>
             {running ? (
               <div className="mt-5 flex items-center gap-4">
                 <RunRing size={58} label={<Radar size={18} className="text-indigo-soft" />} />
@@ -126,16 +126,16 @@ export default function Today() {
               </>
             )}
             <div className="mt-auto flex items-center justify-between border-t border-line pt-4">
-              <span className="text-[11.5px] text-dim">Last: <span className="mono text-[#3A3836]">{s.lastRunAt ? gulfDateTime(s.lastRunAt) : "never"}</span></span>
+              <span className="text-[11.5px] text-dim">Last: <span className="mono text-[#2F3340]">{s.lastRunAt ? gulfDateTime(s.lastRunAt) : "never"}</span></span>
               <button className="hr-btn hr-btn-sm hr-btn-primary" onClick={run} disabled={running || startRun.isPending || s.agentPaused} data-testid="button-run-now">
                 <Play size={12} /> {startRun.isPending ? "Starting" : running ? "Running" : "Run now"}
               </button>
             </div>
           </motion.section>
 
-          <Stat variants href="/app/approvals" label="Awaiting your approval" value={s.newMatches} tone="#B83A5E" icon={CheckCheck} sub="Scored, truth-checked, prepared. Needs your green light." testId="card-new-matches" />
-          <Stat variants href="/app/pending" label="Questions for you" value={s.needsAnswer} tone="#A86A12" icon={CircleHelp} sub="Facts only you know. We would rather ask than assume." testId="card-needs-answer" />
-          <Stat variants href="/app/applications" label="Ready to submit" value={s.readyToSubmit} tone="#2D8460" icon={Send} sub="Approved. Apply on the company site, then mark it submitted." testId="card-ready" />
+          <Stat variants href="/app/approvals" label="Awaiting your approval" value={s.newMatches} tone="#4F4BE0" icon={CheckCheck} sub="Scored, truth-checked, prepared. Needs your green light." testId="card-new-matches" />
+          <Stat variants href="/app/pending" label="Questions for you" value={s.needsAnswer} tone="#B4740F" icon={CircleHelp} sub="Facts only you know. We would rather ask than assume." testId="card-needs-answer" />
+          <Stat variants href="/app/applications" label="Ready to submit" value={s.readyToSubmit} tone="#1E9E6A" icon={Send} sub="Approved. Apply on the company site, then mark it submitted." testId="card-ready" />
         </motion.div>
       )}
 
@@ -150,7 +150,7 @@ export default function Today() {
                 </div>
                 <div className="mt-4 grid gap-2 sm:grid-cols-2">
                   {s.setupChecklist.map((c) => (
-                    <Link key={c.key} href="/app/profile" className={cn("flex items-center gap-3 rounded-xl border px-3.5 py-3 text-[13px] transition-colors", c.done ? "border-line text-dim" : "border-pink-deep bg-[#F1F1EF] hover:border-indigo")} data-testid={`link-checklist-${c.key}`}>
+                    <Link key={c.key} href="/app/profile" className={cn("flex items-center gap-3 rounded-xl border px-3.5 py-3 text-[13px] transition-colors", c.done ? "border-line text-dim" : "border-pink-deep bg-[#F0F1F5] hover:border-indigo")} data-testid={`link-checklist-${c.key}`}>
                       <span className={cn("grid h-5 w-5 shrink-0 place-items-center rounded-full border", c.done ? "border-mint bg-mint/15 text-mint" : "border-pink-deep")}>{c.done && <Check size={11} />}</span>
                       <span className={cn(c.done && "line-through decoration-white/20")}>{c.label}</span>
                     </Link>
@@ -177,7 +177,7 @@ export default function Today() {
                     return (
                       <motion.div key={a.id} initial={{ opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.025 }} className="flex items-start gap-3 border-t border-line py-3.5 first:border-t-0" data-testid={`row-activity-${a.id}`}>
                         <span className="grid h-8 w-8 shrink-0 place-items-center rounded-[10px]" style={{ background: kindTone[a.kind] + "14", color: kindTone[a.kind] }}><Icon size={14} /></span>
-                        <p className="flex-1 pt-1 text-[13px] text-[#3A3836]">{a.message}</p>
+                        <p className="flex-1 pt-1 text-[13px] text-[#2F3340]">{a.message}</p>
                         <time className="mono whitespace-nowrap pt-1.5 text-[11px] text-dim" title={gulfDateTime(a.createdAt)}>{gulfTime(a.createdAt)}</time>
                       </motion.div>
                     );
@@ -197,9 +197,9 @@ export default function Today() {
               <div className="mt-5 grid gap-3">
                 {s.funnel.map((f, i) => (
                   <div key={f.stage}>
-                    <div className="mb-1.5 flex justify-between text-[12px]"><span className="text-[#3A3836]">{f.stage}</span><span className="mono">{f.count}</span></div>
-                    <div className="h-2 overflow-hidden rounded-full bg-[#F1F1EF]">
-                      <motion.div className="h-full rounded-full" style={{ background: ["#D9D9D9", "#FFBCCA", "#F49AAF", "#B83A5E", "#7FBFA0", "#2D8460"][i % 6], transformOrigin: "left" }} initial={{ scaleX: 0 }} animate={{ scaleX: Math.max(0.02, f.count / maxFunnel) }} transition={{ type: "spring", stiffness: 120, damping: 22, delay: i * 0.05 }} />
+                    <div className="mb-1.5 flex justify-between text-[12px]"><span className="text-[#2F3340]">{f.stage}</span><span className="mono">{f.count}</span></div>
+                    <div className="h-2 overflow-hidden rounded-full bg-[#F0F1F5]">
+                      <motion.div className="h-full rounded-full" style={{ background: ["#D7DAE3", "#6E6BFF", "#8C89FF", "#4F4BE0", "#7FBFA0", "#1E9E6A"][i % 6], transformOrigin: "left" }} initial={{ scaleX: 0 }} animate={{ scaleX: Math.max(0.02, f.count / maxFunnel) }} transition={{ type: "spring", stiffness: 120, damping: 22, delay: i * 0.05 }} />
                     </div>
                   </div>
                 ))}
@@ -250,7 +250,7 @@ function Stat({ href, label, value, tone, icon: Icon, sub, testId }: { variants?
   return (
     <motion.div variants={item}>
       <Link href={href} className="hr-card hr-hover flex h-full flex-col p-6" data-testid={testId}>
-        <div className="flex items-center justify-between text-[13px] text-[#3A3836]"><span>{label}</span><Icon size={15} style={{ color: tone }} /></div>
+        <div className="flex items-center justify-between text-[13px] text-[#2F3340]"><span>{label}</span><Icon size={15} style={{ color: tone }} /></div>
         <div className="mono mt-4 text-[40px] leading-none tracking-[-0.03em]" style={{ color: tone }}>{value.toString().padStart(2, "0")}</div>
         <p className="mt-3 max-w-[230px] text-[12px] text-dim">{sub}</p>
         <span className="mt-auto flex justify-end pt-4"><span className="grid h-8 w-8 place-items-center rounded-full border" style={{ borderColor: tone + "40", background: tone + "12", color: tone }}><ArrowUpRight size={14} /></span></span>

@@ -33,7 +33,7 @@ export default function Applications() {
   return (
     <div>
       <PageHeader eyebrow="Applications" title={<>Every role you <span className="serif text-sand">said yes</span> to.</>} sub="Track each one from ready to offer. Notes stay private to you." />
-      <div className="mb-6 flex items-start gap-3 rounded-[16px] border border-line bg-[#F1F1EF] p-4 text-[13px] text-pink-deep" data-testid="banner-submission">
+      <div className="mb-6 flex items-start gap-3 rounded-[16px] border border-line bg-[#F0F1F5] p-4 text-[13px] text-pink-deep" data-testid="banner-submission">
         <Info size={16} className="mt-0.5 shrink-0 text-indigo-soft" />
         <p>In this release you submit on the company's own site using the job link, then mark it <span className="text-text">Submitted</span> here. Automatic submission comes next, and will still only send what you approved.</p>
       </div>
@@ -107,7 +107,7 @@ function AppRow({ a, i }: { a: Application; i: number }) {
           </div>
         </div>
       ) : a.notes ? (
-        <p className="mt-3 border-t border-line pt-3 text-[12.5px] text-[#3A3836]">{a.notes}</p>
+        <p className="mt-3 border-t border-line pt-3 text-[12.5px] text-[#2F3340]">{a.notes}</p>
       ) : null}
     </motion.div>
   );

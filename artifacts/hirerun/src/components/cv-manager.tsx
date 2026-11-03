@@ -114,7 +114,7 @@ export function CvManager({ compact }: { compact?: boolean }) {
                 </button>
               </div>
               {upload.isPending && (
-                <div className="h-1 overflow-hidden rounded-full bg-[#E6E5E2] sm:col-span-2"><div className="hr-indet h-full w-full rounded-full bg-pink-deep" /></div>
+                <div className="h-1 overflow-hidden rounded-full bg-[#E4E6EE] sm:col-span-2"><div className="hr-indet h-full w-full rounded-full bg-pink-deep" /></div>
               )}
             </div>
           )}
@@ -152,13 +152,13 @@ function CvRow({ cv, compact }: { cv: Cv; compact?: boolean }) {
           ) : (
             <div className="flex flex-wrap items-center gap-2">
               <span className="font-display text-[15px]">{cv.label}</span>
-              {cv.isDefault && <Chip bg="#D3E9DE" tone="#1E5C42"><Star size={10} /> Default</Chip>}
+              {cv.isDefault && <Chip bg="#DCF5E9" tone="#136C48"><Star size={10} /> Default</Chip>}
               {cv.yearsExperience != null && <Chip><span className="mono">{cv.yearsExperience}</span> yrs</Chip>}
             </div>
           )}
           <div className="mt-1 text-[11.5px] text-dim">{cv.fileName} · <span className="mono">{cv.wordCount}</span> words · uploaded {ago(cv.createdAt)}</div>
-          {cv.summary && <p className="mt-3 text-[13px] leading-relaxed text-[#3A3836]">{cv.summary}</p>}
-          {cv.titles.length > 0 && <div className="mt-3 text-[12px] text-dim">Roles held: <span className="text-[#3A3836]">{cv.titles.join(" · ")}</span></div>}
+          {cv.summary && <p className="mt-3 text-[13px] leading-relaxed text-[#2F3340]">{cv.summary}</p>}
+          {cv.titles.length > 0 && <div className="mt-3 text-[12px] text-dim">Roles held: <span className="text-[#2F3340]">{cv.titles.join(" · ")}</span></div>}
           {cv.skills.length > 0 && (
             <div className="mt-3 flex flex-wrap gap-1.5">
               {cv.skills.slice(0, compact ? 10 : 24).map((s) => <span key={s} className="hr-chip">{s}</span>)}

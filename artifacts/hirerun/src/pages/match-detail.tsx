@@ -90,7 +90,7 @@ export default function MatchDetailPage() {
 
   return (
     <div>
-      <Link href="/app/approvals" className="mono no-print mb-5 inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.05em] text-dim hover:text-text" data-testid="link-back-approvals"><ArrowLeft size={13} /> Approvals</Link>
+      <Link href="/app/approvals" className="no-print mb-5 inline-flex items-center gap-1.5 text-[11px] text-dim hover:text-text" data-testid="link-back-approvals"><ArrowLeft size={13} /> Approvals</Link>
 
       <div className="hr-shell no-print hr-rise">
         <Card className="relative overflow-hidden p-5 md:p-8">
@@ -113,7 +113,7 @@ export default function MatchDetailPage() {
                 <Chip>{sourceLabel[m.job.source]}</Chip>
                 {m.cvLabel && <Chip>CV · {m.cvLabel}</Chip>}
                 <Chip>{m.scoredBy === "ai" ? "AI scored" : "Keyword scored"}</Chip>
-                <Chip testId="chip-match-status" bg={m.status === "approved" ? "#D3E9DE" : m.status === "needs_answer" ? "#FFE4EA" : undefined}>
+                <Chip testId="chip-match-status" bg={m.status === "approved" ? "#DCF5E9" : m.status === "needs_answer" ? "#ECEBFF" : undefined}>
                   {m.status === "needs_answer" ? "Needs your answer" : m.status[0].toUpperCase() + m.status.slice(1)}
                 </Chip>
               </div>
@@ -238,7 +238,7 @@ export default function MatchDetailPage() {
                 <span className="eyebrow">Job description</span>
                 <span className="text-[11.5px] text-dim">found {gulfDateTime(m.createdAt)} · <a href={m.job.url} target="_blank" rel="noreferrer" className="underline decoration-pink underline-offset-4 hover:text-pink-deep" data-testid="link-posting-inline">open original</a></span>
               </div>
-              <div className="max-w-3xl whitespace-pre-line text-[13.5px] leading-relaxed text-[#3A3836]" data-testid="text-description">{m.description || "No description provided by the employer."}</div>
+              <div className="max-w-3xl whitespace-pre-line text-[13.5px] leading-relaxed text-[#2F3340]" data-testid="text-description">{m.description || "No description provided by the employer."}</div>
             </Card>
           )}
         </motion.div>
@@ -268,7 +268,7 @@ function Panel({ icon, title, sub, action, children }: { icon: ReactNode; title:
 
 function Nothing({ body }: { body: string }) {
   return (
-    <div className="rounded-[16px] border border-dashed border-[#D6D3CE] px-6 py-12 text-center">
+    <div className="rounded-[16px] border border-dashed border-[#D2D6E0] px-6 py-12 text-center">
       <div className="font-display text-[18px]">Nothing prepared yet.</div>
       <p className="mx-auto mt-2 max-w-sm text-[13px] text-dim">{body}</p>
     </div>

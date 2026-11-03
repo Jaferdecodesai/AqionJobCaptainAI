@@ -1,25 +1,25 @@
 import { Link } from "wouter";
 import { motion } from "framer-motion";
-import { ArrowRight, Check, CircleHelp, FileCheck2, Megaphone, MessageSquareText, ScanSearch, ShieldCheck, Sparkles, X } from "lucide-react";
+import { ArrowRight, Check, CircleHelp, FileCheck2, Globe2, Megaphone, MessageSquareText, ScanSearch, ShieldCheck, Sparkles, X } from "lucide-react";
 import { LogoMark, ScoreRing, Wordmark } from "@/components/hr";
 
 const rise = { initial: { opacity: 0, y: 18 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true, margin: "-60px" }, transition: { type: "spring" as const, stiffness: 240, damping: 30 } };
 
 function Nav() {
   return (
-    <header className="fixed inset-x-0 top-0 z-40 px-3 pt-3 md:px-5">
-      <div className="hr-glass mx-auto flex h-[56px] max-w-[1200px] items-center justify-between rounded-full border border-[#E6E5E2] pl-4 pr-2 shadow-[0_6px_24px_-16px_rgba(22,22,22,.3)]">
-        <Wordmark size={26} />
-        <nav className="mono hidden items-center gap-6 text-[11.5px] uppercase tracking-[0.05em] text-[#5F5D5A] md:flex">
+    <header className="hr-glass fixed inset-x-0 top-0 z-40 border-b border-[#E2E5EC]">
+      <div className="mx-auto flex h-16 max-w-[1240px] items-center justify-between px-5 md:px-8">
+        <Wordmark />
+        <nav className="hidden items-center gap-7 text-[13px] text-dim md:flex">
           <a href="#how" className="hover:text-text">How it works</a>
-          <a href="#evidence" className="hover:text-text">Evidence</a>
+          <a href="#evidence" className="hover:text-text">The promise</a>
           <a href="#outreach" className="hover:text-text">Outreach</a>
           <a href="#pricing" className="hover:text-text">Pricing</a>
-          <a href="#faq" className="hover:text-text">FAQ</a>
+          <a href="#faq" className="hover:text-text">Questions</a>
         </nav>
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-2">
           <Link href="/sign-in" className="hr-btn hr-btn-ghost hr-btn-sm" data-testid="link-sign-in">Sign in</Link>
-          <Link href="/sign-up" className="hr-btn hr-btn-primary hr-btn-sm" data-testid="link-sign-up">Get started</Link>
+          <Link href="/sign-up" className="hr-btn hr-btn-primary hr-btn-sm" data-testid="link-sign-up">Start free setup</Link>
         </div>
       </div>
     </header>
@@ -28,44 +28,45 @@ function Nav() {
 
 function HeroPreview() {
   const rows = [
-    { c: "Fintech, Dubai", t: "Senior Product Analyst", s: 86, b: "Apply now", bg: "#D3E9DE", fg: "#1E5C42", m: "5/5" },
-    { c: "Ride-hailing, Dubai", t: "Growth Marketing Lead", s: 74, b: "Tailor first", bg: "#FFE4EA", fg: "#8E2C49", m: "4/5" },
-    { c: "Developer, Abu Dhabi", t: "Finance Business Partner", s: 58, b: "Stretch", bg: "#F6E9CF", fg: "#7A4E0E", m: "3/5" },
+    { c: "Tamara", t: "Senior Product Analyst", l: "Dubai · Hybrid", s: 86 },
+    { c: "Careem", t: "Growth Marketing Lead", l: "Dubai · On-site", s: 78 },
+    { c: "Aldar", t: "Finance Business Partner", l: "Abu Dhabi · On-site", s: 71 },
   ];
   return (
-    <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ type: "spring", stiffness: 140, damping: 24, delay: 0.25 }} className="hr-shell mx-auto mt-16 max-w-[960px] !rounded-[32px] !p-3">
-      <div className="grid gap-2 md:grid-cols-[1.4fr_1fr]">
-        <div className="hr-card p-5">
-          <div className="flex items-center justify-between">
-            <span className="eyebrow">Approvals · this morning</span>
-            <span className="hr-chip !bg-mint-soft !text-[#1E5C42]"><Check size={11} /> Scan done 09:06</span>
+    <motion.div initial={{ opacity: 0, y: 24, rotate: -1 }} animate={{ opacity: 1, y: 0, rotate: 0 }} transition={{ type: "spring", stiffness: 160, damping: 24, delay: 0.15 }} className="relative">
+      <div className="absolute -inset-10 rounded-[40px] bg-[radial-gradient(closest-side,#6E6BFF1F,transparent)]" />
+      <div className="hr-card relative overflow-hidden p-5 md:p-6">
+        <div className="flex items-center justify-between">
+          <div>
+            <div className="eyebrow">This morning · 09:00 GST</div>
+            <div className="mt-1 text-[15px] font-medium">While you slept</div>
           </div>
-          <div className="mt-4 grid gap-2">
-            {rows.map((r, i) => (
-              <motion.div key={r.t} initial={{ opacity: 0, x: 18 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.5 + i * 0.1, type: "spring", stiffness: 300, damping: 30 }} className="flex items-center gap-3 rounded-[14px] bg-[#F5F5F3] p-3">
-                <ScoreRing score={r.s} size={42} stroke={3} />
-                <div className="min-w-0 flex-1 text-left">
-                  <div className="truncate text-[13px] font-medium">{r.t}</div>
-                  <div className="mt-0.5 flex items-center gap-2 text-[11px] text-dim">
-                    <span className="hr-chip !py-0 !text-[9.5px]" style={{ background: r.bg, color: r.fg }}>{r.b}</span>
-                    <span className="truncate">{r.c} · {r.m} must</span>
-                  </div>
-                </div>
-                <span className="mono hidden rounded-full bg-pink px-3 py-1 text-[10px] uppercase sm:block">Approve</span>
-              </motion.div>
-            ))}
-          </div>
+          <span className="flex items-center gap-1.5 rounded-full border border-[#BFE8D3] bg-[#EAF8F1] px-2.5 py-1 text-[11px] text-[#136C48]"><Check size={12} /> Run complete</span>
         </div>
-        <div className="grid gap-2">
-          <div className="hr-card p-5 text-left">
-            <span className="eyebrow">Evidence · must-have</span>
-            <div className="mt-3 text-[13px] font-medium">SQL for product analytics</div>
-            <div className="mt-2 rounded-[10px] border-l-2 border-mint bg-[#F3F8F5] px-3 py-2 text-[12px] text-[#2E3A34]">"Built the weekly retention model in SQL and Looker for 3 markets."</div>
-          </div>
-          <div className="hr-card flex items-start gap-3 p-5 text-left">
-            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-pink-soft text-pink-deep"><CircleHelp size={15} /></span>
-            <div className="text-[12.5px]">The form asks for Arabic proficiency. Your CV does not say. <span className="font-medium text-pink-deep">What should I tell them?</span></div>
-          </div>
+        <div className="mt-5 grid grid-cols-3 gap-2 text-center">
+          {[["221", "roles scanned"], ["7", "worth your time"], ["2", "questions for you"]].map(([n, l]) => (
+            <div key={l} className="rounded-xl border border-line bg-[#F7F8FB] py-3">
+              <div className="mono text-[20px]">{n}</div>
+              <div className="text-[10.5px] text-dim">{l}</div>
+            </div>
+          ))}
+        </div>
+        <div className="mt-4 grid gap-2">
+          {rows.map((r, i) => (
+            <motion.div key={r.c} initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.35 + i * 0.08, type: "spring", stiffness: 300, damping: 30 }} className="flex items-center gap-3 rounded-[14px] border border-line bg-white p-3">
+              <ScoreRing score={r.s} size={40} stroke={3} />
+              <div className="min-w-0 flex-1">
+                <div className="truncate text-[13px] font-medium">{r.t}</div>
+                <div className="truncate text-[11px] text-dim">{r.c} · {r.l}</div>
+              </div>
+              <span className="hidden rounded-lg border border-line px-2 py-1 text-[11px] text-dim sm:block">Skip</span>
+              <span className="rounded-lg bg-indigo px-2.5 py-1 text-[11px] text-white">Approve</span>
+            </motion.div>
+          ))}
+        </div>
+        <div className="mt-4 flex items-start gap-2.5 rounded-[14px] border border-[#EBD9BD] bg-[#FBF5EC] p-3 text-[12px]">
+          <CircleHelp size={15} className="mt-0.5 shrink-0 text-sand" />
+          <span className="text-[#5E4A33]">Aldar asks for Arabic proficiency. Your CV does not say. <span className="font-medium text-sand">What should I tell them?</span></span>
         </div>
       </div>
     </motion.div>
@@ -93,20 +94,27 @@ export default function Landing() {
       <Nav />
 
       {/* HERO */}
-      <section className="relative mx-auto max-w-[1200px] px-5 pb-24 pt-36 text-center md:px-8 md:pt-44">
-        <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mono mb-8 inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-[11px] uppercase tracking-[0.05em] text-dim shadow-[0_0_0_1px_#E6E5E2]">
-          <span className="h-1.5 w-1.5 rounded-full bg-mint hr-pulse" /> Job hunting for the UAE · scans 09:00 and 18:00 GST
-        </motion.div>
-        <motion.h1 initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05, type: "spring", stiffness: 200, damping: 28 }} className="mx-auto max-w-[980px] text-[40px] leading-[1.05] md:text-[76px]">
-          Hunt fewer jobs. <span className="serif">Land the right one.</span>
-        </motion.h1>
-        <motion.p initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.12 }} className="mx-auto mt-8 max-w-[600px] text-[16px] leading-relaxed text-[#4A4845]">
-          HireHunt finds real UAE openings, checks every requirement against your CV, and prepares honest applications you approve over coffee. No invented experience. Ever.
-        </motion.p>
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.2 }} className="mt-10 flex flex-wrap items-center justify-center gap-3">
-          <Link href="/sign-up" className="hr-btn hr-btn-primary hr-btn-lg" data-testid="link-hero-sign-up">Start your hunt <ArrowRight size={15} /></Link>
-          <Link href="/sign-in" className="hr-btn hr-btn-outline hr-btn-lg" data-testid="link-hero-sign-in">I have an account</Link>
-        </motion.div>
+      <section className="relative mx-auto grid max-w-[1240px] items-center gap-14 px-5 pb-24 pt-32 md:px-8 md:pt-40 lg:grid-cols-[1.1fr_1fr]">
+        <div className="pointer-events-none absolute left-[-200px] top-[-100px] h-[600px] w-[600px] rounded-full bg-[radial-gradient(closest-side,#E8C9A033,transparent)]" />
+        <div className="relative">
+          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mb-6 inline-flex items-center gap-2 rounded-full border border-line bg-white px-3 py-1 text-[12px] text-dim">
+            <span className="h-1.5 w-1.5 rounded-full bg-mint" /> Scanning UAE career sites at 09:00 and 18:00 Gulf time
+          </motion.div>
+          <motion.h1 initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05, type: "spring", stiffness: 220, damping: 28 }} className="text-[46px] font-medium leading-[1.02] tracking-[-0.05em] md:text-[60px] 2xl:text-[72px]">
+            A recruiter who works <span className="serif text-sand">overnight</span>, and never lies for you.
+          </motion.h1>
+          <motion.p initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.12 }} className="mt-7 max-w-[520px] text-[16px] leading-relaxed text-[#41465A]">
+            HireHunt finds real openings at UAE companies, scores each one against your CV and prepares honest, tailored material. You wake up to a short list. Approve, skip, get on with your day.
+          </motion.p>
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.2 }} className="mt-9 flex flex-wrap items-center gap-3">
+            <Link href="/sign-up" className="hr-btn hr-btn-primary hr-btn-lg" data-testid="link-hero-sign-up">Start your job run <ArrowRight size={16} /></Link>
+            <Link href="/sign-in" className="hr-btn hr-btn-lg" data-testid="link-hero-sign-in">I have an account</Link>
+          </motion.div>
+          <div className="mt-8 flex items-center gap-5 text-[12px] text-dim">
+            <span className="flex items-center gap-1.5"><ShieldCheck size={14} className="text-mint" /> No invented experience</span>
+            <span className="flex items-center gap-1.5"><Globe2 size={14} className="text-indigo" /> Dubai · Abu Dhabi · Sharjah</span>
+          </div>
+        </div>
         <HeroPreview />
       </section>
 
@@ -114,11 +122,11 @@ export default function Landing() {
       <section className="mx-auto max-w-[1200px] px-5 pb-24 md:px-8">
         <div className="hr-shell !rounded-[32px] !p-3">
           <div className="grid gap-2 md:grid-cols-2">
-            <motion.div {...rise} className="rounded-[22px] bg-[#161616] p-8 text-paper md:p-10">
-              <div className="mono text-[11px] uppercase tracking-[0.08em] text-[#9A9792]">Mass-apply</div>
+            <motion.div {...rise} className="rounded-[22px] bg-[#0B0D12] p-8 text-paper md:p-10">
+              <div className="eyebrow !text-[#9499A8]">Mass-apply</div>
               <h2 className="mt-4 text-[26px] leading-tight md:text-[32px]">Hundreds of applications. A handful of replies.</h2>
-              <ul className="mt-6 grid gap-2.5 text-[14px] text-[#C9C7C3]">
-                {["The same CV sprayed at every listing", "Experience stretched to match keywords", "Recruiters learn to ignore the pattern"].map((t) => <li key={t} className="flex gap-2.5"><X size={15} className="mt-0.5 shrink-0 text-pink" />{t}</li>)}
+              <ul className="mt-6 grid gap-2.5 text-[14px] text-[#C5C9D4]">
+                {["The same CV sprayed at every listing", "Experience stretched to match keywords", "Recruiters learn to ignore the pattern"].map((t) => <li key={t} className="flex gap-2.5"><X size={15} className="mt-0.5 shrink-0 text-[#FF8A8E]" />{t}</li>)}
               </ul>
             </motion.div>
             <motion.div {...rise} className="hr-card p-8 md:p-10">
@@ -144,10 +152,10 @@ export default function Landing() {
               <motion.div key={s.h} {...rise} transition={{ ...rise.transition, delay: i * 0.07 }} className="hr-card flex flex-col p-6">
                 <div className="flex items-center justify-between">
                   <span className="grid h-10 w-10 place-items-center rounded-full bg-pink-soft text-pink-deep"><s.icon size={17} /></span>
-                  <span className="mono text-[11px] uppercase text-dim">{s.t}</span>
+                  <span className="text-[11px] text-dim">{s.t}</span>
                 </div>
                 <h3 className="mt-8 font-display text-[20px]">{s.h}</h3>
-                <p className="mt-2 text-[13.5px] leading-relaxed text-[#4A4845]">{s.b}</p>
+                <p className="mt-2 text-[13.5px] leading-relaxed text-[#41465A]">{s.b}</p>
               </motion.div>
             ))}
           </div>
@@ -159,9 +167,9 @@ export default function Landing() {
         <motion.div {...rise}>
           <div className="eyebrow">Evidence, not vibes</div>
           <h2 className="mt-4 text-[30px] leading-tight md:text-[42px]">Every score shows its working.</h2>
-          <p className="mt-5 max-w-md text-[15px] leading-relaxed text-[#4A4845]">Open any match and see each requirement marked met, partial or gap, with the exact line from your CV that proves it. Adjustments for location, seniority or visa are listed with their points.</p>
+          <p className="mt-5 max-w-md text-[15px] leading-relaxed text-[#41465A]">Open any match and see each requirement marked met, partial or gap, with the exact line from your CV that proves it. Adjustments for location, seniority or visa are listed with their points.</p>
           <div className="mt-6 flex flex-wrap gap-2">
-            {[["Apply now", "80+", "#D3E9DE", "#1E5C42"], ["Tailor first", "65-79", "#FFE4EA", "#8E2C49"], ["Stretch", "50-64", "#F6E9CF", "#7A4E0E"], ["Skip", "<50", "#E6E6E4", "#55524F"]].map(([l, r, bg, fg]) => (
+            {[["Apply now", "80+", "#DCF5E9", "#136C48"], ["Tailor first", "65-79", "#ECEBFF", "#3D39C4"], ["Stretch", "50-64", "#FBF0DC", "#7A4E0E"], ["Skip", "<50", "#E5E7EE", "#4E5365"]].map(([l, r, bg, fg]) => (
               <span key={l} className="hr-chip" style={{ background: bg, color: fg }}>{l} · {r}</span>
             ))}
           </div>
@@ -176,9 +184,9 @@ export default function Landing() {
               ["gap", "Nice", "IFRS 17", null],
             ].map(([st, ty, sk, ev]) => (
               <div key={sk} className="flex gap-3 border-t border-line py-3 first:border-t-0">
-                <span className="mt-0.5 h-5 w-5 shrink-0 rounded-full" style={{ background: st === "met" ? "#D3E9DE" : st === "partial" ? "#F6E9CF" : "#FFE4EA" }} />
+                <span className="mt-0.5 h-5 w-5 shrink-0 rounded-full" style={{ background: st === "met" ? "#DCF5E9" : st === "partial" ? "#FBF0DC" : "#ECEBFF" }} />
                 <div className="min-w-0 text-[13px]">
-                  <div><span className="font-medium">{sk}</span> <span className="mono text-[9.5px] uppercase text-dim">{ty}</span></div>
+                  <div><span className="font-medium">{sk}</span> <span className="text-[9.5px] text-dim">{ty}</span></div>
                   <div className="mt-0.5 text-[12px] text-dim">{ev ? `"${ev}"` : "No line in your CV shows this. HireHunt will not claim it."}</div>
                 </div>
               </div>
@@ -197,29 +205,29 @@ export default function Landing() {
           <motion.div {...rise} className="hr-card p-7">
             <FileCheck2 size={20} className="text-pink-deep" />
             <h3 className="mt-5 font-display text-[19px]">Tailored CV you can print</h3>
-            <p className="mt-2 text-[13.5px] text-[#4A4845]">Reordered and reworded for the role, with your contact block, ready to save as PDF. Plus a cover letter, ATS keyword check and form answers labelled by source.</p>
+            <p className="mt-2 text-[13.5px] text-[#41465A]">Reordered and reworded for the role, with your contact block, ready to save as PDF. Plus a cover letter, ATS keyword check and form answers labelled by source.</p>
           </motion.div>
           <motion.div {...rise} className="rounded-[18px] bg-mint-soft p-7">
-            <MessageSquareText size={20} className="text-[#1E5C42]" />
+            <MessageSquareText size={20} className="text-[#136C48]" />
             <h3 className="mt-5 font-display text-[19px]">Interview prep</h3>
-            <p className="mt-2 text-[13.5px] text-[#2E3A34]">A 30-second intro, talking points from your real work, likely questions and what to ask them.</p>
+            <p className="mt-2 text-[13.5px] text-[#23302A]">A 30-second intro, talking points from your real work, likely questions and what to ask them.</p>
           </motion.div>
         </div>
       </section>
 
       {/* OUTREACH */}
       <section id="outreach" className="mx-auto max-w-[1200px] px-5 py-20 md:px-8">
-        <motion.div {...rise} className="grid items-center gap-10 rounded-[32px] bg-[#161616] p-8 text-paper md:grid-cols-2 md:p-14">
+        <motion.div {...rise} className="grid items-center gap-10 rounded-[32px] bg-[#0B0D12] p-8 text-paper md:grid-cols-2 md:p-14">
           <div>
-            <div className="mono text-[11px] uppercase tracking-[0.08em] text-pink">Outreach</div>
+            <div className="eyebrow !text-[#B5B3FF]">Outreach</div>
             <h2 className="mt-4 text-[28px] leading-tight md:text-[40px]">For jobs that never reach a careers page.</h2>
-            <p className="mt-5 text-[14.5px] leading-relaxed text-[#C9C7C3]">Paste a "we are hiring" post and get a fit score out of 100 with a short email or DM. Paste a freelance job and get a 1 to 10 rating with client red flags. A proposal is written only at 7 or above.</p>
+            <p className="mt-5 text-[14.5px] leading-relaxed text-[#C5C9D4]">Paste a "we are hiring" post and get a fit score out of 100 with a short email or DM. Paste a freelance job and get a 1 to 10 rating with client red flags. A proposal is written only at 7 or above.</p>
           </div>
           <div className="grid gap-2">
             {[["Hiring post", "Fit 82/100 · email draft ready"], ["Freelance job", "Rated 5/10 · no proposal, two red flags"], ["Freelance job", "Rated 8/10 · proposal and call prep"]].map(([a, b]) => (
               <div key={b} className="flex items-center gap-3 rounded-[16px] bg-[#232323] p-4">
-                <span className="grid h-9 w-9 place-items-center rounded-full bg-pink text-text"><Megaphone size={15} /></span>
-                <div><div className="mono text-[10.5px] uppercase text-[#9A9792]">{a}</div><div className="text-[13.5px]">{b}</div></div>
+                <span className="grid h-9 w-9 place-items-center rounded-full bg-indigo text-white"><Megaphone size={15} /></span>
+                <div><div className="text-[10.5px] text-[#9499A8]">{a}</div><div className="text-[13.5px]">{b}</div></div>
               </div>
             ))}
           </div>
@@ -239,12 +247,12 @@ export default function Landing() {
               { name: "One portal", price: 50, b: "Pick LinkedIn, Indeed, Bayt or Naukrigulf.", f: ["20 applications a day, emails included", "Scans at 09:00 and 18:00 GST", "Tailored CV, kit and interview prep", "Outreach and CV check"], hi: false },
               { name: "All four", price: 100, b: "LinkedIn, Indeed, Bayt and Naukrigulf together.", f: ["20 applications a day on each portal", "Scans at 09:00 and 18:00 GST", "Tailored CV, kit and interview prep", "Outreach and CV check"], hi: true },
             ].map((p) => (
-              <motion.div key={p.name} {...rise} className={p.hi ? "rounded-[22px] bg-pink p-8" : "hr-card p-8"}>
-                <div className="mono text-[11px] uppercase tracking-[0.06em]">{p.name}</div>
-                <div className="mt-4 flex items-baseline gap-2"><span className="font-display text-[48px] leading-none">AED {p.price}</span><span className="text-[13px] text-[#4A4845]">/ month</span></div>
-                <p className="mt-3 text-[13.5px] text-[#4A4845]">{p.b}</p>
+              <motion.div key={p.name} {...rise} className={p.hi ? "rounded-[22px] bg-indigo p-8 text-white shadow-[0_20px_50px_-24px_#6E6BFF]" : "hr-card p-8"}>
+                <div className="text-[12px] font-medium">{p.name}</div>
+                <div className="mt-4 flex items-baseline gap-2"><span className="font-display text-[48px] leading-none">AED {p.price}</span><span className={p.hi ? "text-[13px] text-white/75" : "text-[13px] text-[#41465A]"}>/ month</span></div>
+                <p className={p.hi ? "mt-3 text-[13.5px] text-white/80" : "mt-3 text-[13.5px] text-[#41465A]"}>{p.b}</p>
                 <ul className="mt-6 grid gap-2 text-[13.5px]">{p.f.map((x) => <li key={x} className="flex gap-2"><Check size={15} className="mt-0.5 shrink-0" />{x}</li>)}</ul>
-                <Link href="/sign-up" className={p.hi ? "hr-btn hr-btn-dark mt-8 w-full" : "hr-btn hr-btn-primary mt-8 w-full"} data-testid={`link-pricing-${p.price}`}>Choose {p.name.toLowerCase()}</Link>
+                <Link href="/sign-up" className={p.hi ? "hr-btn mt-8 w-full !border-white !text-[#3D39C4]" : "hr-btn hr-btn-primary mt-8 w-full"} data-testid={`link-pricing-${p.price}`}>Choose {p.name.toLowerCase()}</Link>
               </motion.div>
             ))}
           </div>
@@ -256,9 +264,9 @@ export default function Landing() {
         <motion.h2 {...rise} className="text-center text-[30px] md:text-[40px]">Fair questions</motion.h2>
         <div className="mt-10 grid gap-2">
           {faqs.map(([q, a]) => (
-            <details key={q} className="group hr-card p-5 open:shadow-[0_0_0_1px_#161616]">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-[15px] font-medium">{q}<span className="mono grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#F1F1EF] transition-transform group-open:rotate-45">+</span></summary>
-              <p className="mt-3 text-[14px] leading-relaxed text-[#4A4845]">{a}</p>
+            <details key={q} className="group hr-card p-5 open:shadow-[0_0_0_1px_#0B0D12]">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-[15px] font-medium">{q}<span className="mono grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#F0F1F5] transition-transform group-open:rotate-45">+</span></summary>
+              <p className="mt-3 text-[14px] leading-relaxed text-[#41465A]">{a}</p>
             </details>
           ))}
         </div>
@@ -274,7 +282,7 @@ export default function Landing() {
             <Link href="/sign-up" className="hr-btn hr-btn-primary hr-btn-lg mt-8" data-testid="link-footer-sign-up">Start your hunt <ArrowRight size={15} /></Link>
           </div>
         </motion.div>
-        <footer className="mono mt-10 flex flex-wrap items-center justify-between gap-3 text-[11px] uppercase tracking-[0.05em] text-dim">
+        <footer className="mt-10 flex flex-wrap items-center justify-between gap-3 text-[11px] text-dim">
           <Wordmark size={22} />
           <span className="flex items-center gap-1.5"><ShieldCheck size={13} className="text-mint" /> Never invents experience</span>
           <span>Made for the UAE · GST UTC+4</span>

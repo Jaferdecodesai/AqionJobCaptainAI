@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils";
 
 export function OutreachScore({ o, size = 64 }: { o: Outreach; size?: number }) {
   if (o.scoreScale === 100) return <ScoreRing score={o.score} size={size} stroke={5} />;
-  const tone = o.score >= 7 ? "#2D8460" : o.score >= 5 ? "#A86A12" : "#8A8784";
+  const tone = o.score >= 7 ? "#1E9E6A" : o.score >= 5 ? "#B4740F" : "#868B9B";
   return (
     <div className="grid shrink-0 place-items-center rounded-full border-[5px]" style={{ width: size, height: size, borderColor: tone + "40", color: tone }}>
       <span className="mono text-[18px] leading-none">{o.score}<span className="text-[10px] text-dim">/10</span></span>
@@ -22,9 +22,9 @@ export function OutreachScore({ o, size = 64 }: { o: Outreach; size?: number }) 
 }
 
 const statusChip: Record<string, { bg: string; fg: string; label: string }> = {
-  draft: { bg: "#FFE4EA", fg: "#8E2C49", label: "Draft" },
-  sent: { bg: "#D3E9DE", fg: "#1E5C42", label: "Sent" },
-  skipped: { bg: "#E6E6E4", fg: "#55524F", label: "Skipped" },
+  draft: { bg: "#ECEBFF", fg: "#3D39C4", label: "Draft" },
+  sent: { bg: "#DCF5E9", fg: "#136C48", label: "Sent" },
+  skipped: { bg: "#E5E7EE", fg: "#4E5365", label: "Skipped" },
 };
 
 export function OutreachStatusChip({ status }: { status: string }) {
@@ -67,7 +67,7 @@ export function OutreachDetail({ o, onDeleted }: { o: Outreach; onDeleted?: () =
             <div className="flex flex-wrap items-center gap-1.5">
               <Chip>{isFreelance ? "Freelance job" : "Hiring post"}</Chip>
               <OutreachStatusChip status={o.status} />
-              <span className="mono text-[10.5px] uppercase text-dim">{ago(o.createdAt)}</span>
+              <span className="text-[10.5px] text-dim">{ago(o.createdAt)}</span>
             </div>
             <h2 className="mt-2 text-[19px] leading-snug" data-testid="text-outreach-role">{o.role}</h2>
             <div className="mt-1 flex flex-wrap gap-x-3 text-[12.5px] text-dim">
@@ -94,7 +94,7 @@ export function OutreachDetail({ o, onDeleted }: { o: Outreach; onDeleted?: () =
         <div className="hr-card p-5 md:p-6" data-testid="card-outreach-draft">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2 font-display text-[15px]"><span className="grid h-7 w-7 place-items-center rounded-full bg-pink-soft text-pink-deep"><ChannelIcon size={14} /></span>{o.channel === "email" ? "Email draft" : o.channel === "dm" ? "Direct message draft" : "Proposal draft"}</div>
-            <span className="mono text-[10.5px] uppercase text-dim">{message.trim().split(/\s+/).filter(Boolean).length} words</span>
+            <span className="text-[10.5px] text-dim">{message.trim().split(/\s+/).filter(Boolean).length} words</span>
           </div>
           <div className="grid gap-3">
             {(o.channel === "email" || subject) && (
@@ -103,7 +103,7 @@ export function OutreachDetail({ o, onDeleted }: { o: Outreach; onDeleted?: () =
             <Field label="Message"><textarea className="hr-input" rows={10} value={message} onChange={(e) => setMessage(e.target.value)} data-testid="input-outreach-message" /></Field>
           </div>
           {o.channel === "email" && (
-            <div className="mt-3 flex items-start gap-2 rounded-[12px] bg-mint-soft/60 p-3 text-[12.5px] text-[#1E5C42]" data-testid="text-attach-reminder">
+            <div className="mt-3 flex items-start gap-2 rounded-[12px] bg-mint-soft/60 p-3 text-[12.5px] text-[#136C48]" data-testid="text-attach-reminder">
               <Paperclip size={14} className="mt-0.5 shrink-0" /> Remember to attach your CV before you send. Email apps cannot attach it from a link.
             </div>
           )}
@@ -114,7 +114,7 @@ export function OutreachDetail({ o, onDeleted }: { o: Outreach; onDeleted?: () =
           </div>
         </div>
       ) : (
-        <div className="rounded-[18px] border border-dashed border-[#D6D3CE] bg-white/60 p-6 text-center" data-testid="text-outreach-no-draft">
+        <div className="rounded-[18px] border border-dashed border-[#D2D6E0] bg-white/60 p-6 text-center" data-testid="text-outreach-no-draft">
           <div className="font-display text-[16px]">No draft written.</div>
           <p className="mx-auto mt-1.5 max-w-md text-[13px] text-dim">
             {isFreelance ? "This job scored under 7 out of 10, so HireHunt did not write a proposal. Your time is better spent elsewhere." : "The fit is too weak to reach out honestly, so HireHunt did not write a message."}

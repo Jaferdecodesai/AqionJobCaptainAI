@@ -6,9 +6,9 @@ import { Card, Empty, ErrorState, PageHeader, ScoreRing, Skel } from "@/componen
 import { bucketMeta } from "@/lib/format";
 
 const statusMeta = {
-  met: { label: "On your CV", bg: "#D3E9DE", fg: "#1E5C42" },
-  partial: { label: "Partly shown", bg: "#F6E9CF", fg: "#7A4E0E" },
-  gap: { label: "Not on your CV", bg: "#FFE4EA", fg: "#8E2C49" },
+  met: { label: "On your CV", bg: "#DCF5E9", fg: "#136C48" },
+  partial: { label: "Partly shown", bg: "#FBF0DC", fg: "#7A4E0E" },
+  gap: { label: "Not on your CV", bg: "#ECEBFF", fg: "#3D39C4" },
 } as const;
 
 export default function InsightsPage() {
@@ -34,7 +34,7 @@ export default function InsightsPage() {
               </Card>
               <Card className="p-6">
                 <div className="eyebrow mb-4">By bucket</div>
-                <div className="flex h-3 overflow-hidden rounded-full bg-[#EDEDEB]">
+                <div className="flex h-3 overflow-hidden rounded-full bg-[#ECEEF3]">
                   {d.buckets.filter((b) => b.count > 0).map((b) => (
                     <div key={b.bucket} style={{ flexGrow: b.count, background: bucketMeta[b.bucket]?.fg }} />
                   ))}
@@ -59,7 +59,7 @@ export default function InsightsPage() {
                   return (
                     <div key={s.skill} className="grid grid-cols-[1fr_auto] items-center gap-3 md:grid-cols-[200px_1fr_auto]" data-testid={`row-skill-${i}`}>
                       <span className="truncate text-[13.5px] font-medium">{s.skill}</span>
-                      <div className="order-3 col-span-2 h-2 overflow-hidden rounded-full bg-[#EDEDEB] md:order-none md:col-span-1">
+                      <div className="order-3 col-span-2 h-2 overflow-hidden rounded-full bg-[#ECEEF3] md:order-none md:col-span-1">
                         <motion.div initial={{ scaleX: 0 }} animate={{ scaleX: s.demand / max }} transition={{ delay: i * 0.03, duration: 0.6 }} className="h-full origin-left rounded-full" style={{ background: m.fg }} />
                       </div>
                       <span className="flex items-center gap-2">
@@ -78,11 +78,11 @@ export default function InsightsPage() {
             {d.cvPerformance.length === 0 ? <p className="text-[13px] text-dim">Upload a CV to see its performance.</p> : (
               <div className="grid gap-3 md:grid-cols-2">
                 {d.cvPerformance.map((c) => (
-                  <div key={c.cvId} className="flex items-center gap-4 rounded-[16px] bg-[#F5F5F3] p-4" data-testid={`card-cv-performance-${c.cvId}`}>
+                  <div key={c.cvId} className="flex items-center gap-4 rounded-[16px] bg-[#F4F5F8] p-4" data-testid={`card-cv-performance-${c.cvId}`}>
                     {c.averageScore != null ? <ScoreRing score={c.averageScore} size={56} /> : <div className="mono grid h-14 w-14 place-items-center rounded-full bg-white text-dim">-</div>}
                     <div className="min-w-0 flex-1">
                       <div className="truncate font-medium">{c.label}</div>
-                      <div className="mono mt-1 grid grid-cols-4 gap-1 text-[10.5px] uppercase text-dim">
+                      <div className="mt-1 grid grid-cols-4 gap-1 text-[10.5px] text-dim">
                         {[["Matches", c.matches], ["Applied", c.applications], ["Interview", c.interviews], ["Offers", c.offers]].map(([l, v]) => (
                           <span key={l}><span className="block text-[15px] text-text">{v}</span>{l}</span>
                         ))}

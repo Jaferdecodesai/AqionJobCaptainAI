@@ -52,10 +52,10 @@ export function initials(name?: string | null): string {
 }
 
 export function scoreTone(score: number): string {
-  if (score >= 80) return "#2D8460";
-  if (score >= 65) return "#B83A5E";
-  if (score >= 50) return "#A86A12";
-  return "#8A8784";
+  if (score >= 80) return "#1E9E6A";
+  if (score >= 65) return "#4F4BE0";
+  if (score >= 50) return "#B4740F";
+  return "#868B9B";
 }
 
 export const workModeLabel: Record<string, string> = { onsite: "On-site", hybrid: "Hybrid", remote: "Remote" };
@@ -78,8 +78,8 @@ export const answerCategoryLabel: Record<string, string> = {
 export const aed = (n?: number | null) => (n == null ? "—" : `AED ${n.toLocaleString("en-US")}`);
 
 export const bucketMeta: Record<string, { label: string; short: string; range: string; bg: string; fg: string }> = {
-  apply_now: { label: "Apply now", short: "Apply", range: "80+", bg: "#D3E9DE", fg: "#1E5C42" },
-  tailor: { label: "Tailor first", short: "Tailor", range: "65-79", bg: "#FFE4EA", fg: "#8E2C49" },
-  stretch: { label: "Stretch", short: "Stretch", range: "50-64", bg: "#F6E9CF", fg: "#7A4E0E" },
-  skip: { label: "Skip", short: "Skip", range: "<50", bg: "#E6E6E4", fg: "#55524F" },
+  apply_now: { label: "Apply now", short: "Apply", range: "80+", bg: "#DCF5E9", fg: "#136C48" },
+  tailor: { label: "Tailor first", short: "Tailor", range: "65-79", bg: "#ECEBFF", fg: "#3D39C4" },
+  stretch: { label: "Stretch", short: "Stretch", range: "50-64", bg: "#FBF0DC", fg: "#7A4E0E" },
+  skip: { label: "Skip", short: "Skip", range: "<50", bg: "#E5E7EE", fg: "#4E5365" },
 };

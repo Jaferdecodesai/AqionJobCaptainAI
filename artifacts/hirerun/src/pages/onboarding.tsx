@@ -115,7 +115,7 @@ export default function Onboarding() {
         <div className="flex items-center gap-2" data-testid="onboarding-steps">
           {STEPS.map((s, i) => (
             <div key={s} className="flex flex-1 flex-col gap-2">
-              <div className="h-1 overflow-hidden rounded-full bg-[#F1F1EF]">
+              <div className="h-1 overflow-hidden rounded-full bg-[#F0F1F5]">
                 <motion.div className="h-full rounded-full bg-indigo" initial={false} animate={{ scaleX: i <= step ? 1 : 0 }} style={{ transformOrigin: "left" }} transition={{ type: "spring", stiffness: 300, damping: 34 }} />
               </div>
               <span className={cn("flex items-center gap-1.5 text-[11.5px]", i <= step ? "text-text" : "text-dim")}>

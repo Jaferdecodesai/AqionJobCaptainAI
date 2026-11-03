@@ -51,7 +51,7 @@ export default function ProfilePage() {
           {tab === "profile" && (
             <>
               <Card className="p-6 md:p-8"><ProfileFields value={draft} onChange={setDraft} /></Card>
-              <div className="hr-glass sticky bottom-24 z-10 mt-4 flex items-center justify-between gap-3 rounded-[16px] border border-line px-4 py-3 lg:bottom-4">
+              <div className="sticky bottom-24 z-10 mt-4 flex items-center justify-between gap-3 rounded-[16px] border border-line bg-white px-4 py-3 shadow-[0_12px_32px_-14px_rgba(11,13,18,.3)] lg:bottom-4">
                 <span className="text-[12.5px] text-dim">{savedFlash ? <span className="flex items-center gap-1.5 text-mint"><Check size={14} /> Saved</span> : dirty ? "You have unsaved changes." : "All changes saved."}</span>
                 <div className="flex gap-2">
                   <button className="hr-btn hr-btn-sm hr-btn-ghost" disabled={!dirty} onClick={() => setDraft(toDraft(p))} data-testid="button-reset-profile">Reset</button>
@@ -78,7 +78,7 @@ export default function ProfilePage() {
                 </div>
                 {p.plan === "single" && (
                   <div className="mt-5">
-                    <div className="mb-2 text-[12px] font-medium text-[#3A3836]">Your portal</div>
+                    <div className="mb-2 text-[12px] font-medium text-[#2F3340]">Your portal</div>
                     <div className="flex flex-wrap gap-2">
                       {(["indeed", "naukrigulf", "bayt"] as Portal[]).map((x) => (
                         <button key={x} className={cn("hr-btn hr-btn-sm", p.selectedPortal === x && "!border-indigo !bg-pink-soft !text-indigo-soft")} disabled={update.isPending} onClick={() => patch({ selectedPortal: x }, `Portal set to ${portalLabel[x]}`)} data-testid={`button-portal-${x}`}>{portalLabel[x]}</button>
@@ -90,7 +90,7 @@ export default function ProfilePage() {
               <Card className="flex flex-col p-6">
                 <h2 className="text-[15px] font-medium">Agent</h2>
                 <p className="mt-1 text-[12.5px] text-dim">Pause any time: on holiday, mid-offer, or just need a breather. Nothing already approved is lost.</p>
-                <div className={cn("mt-5 flex items-center gap-3 rounded-[14px] border p-4", p.agentPaused ? "border-amber bg-[#F6E9CF]" : "border-mint bg-mint-soft")}>
+                <div className={cn("mt-5 flex items-center gap-3 rounded-[14px] border p-4", p.agentPaused ? "border-amber bg-[#FBF0DC]" : "border-mint bg-mint-soft")}>
                   <span className={cn("h-2 w-2 rounded-full", p.agentPaused ? "bg-amber" : "bg-mint hr-pulse")} />
                   <span className="text-[13px]" data-testid="text-agent-state">{p.agentPaused ? "Paused. No scans are running." : "On. Scanning at 09:00 and 18:00 Gulf time."}</span>
                 </div>

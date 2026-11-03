@@ -15,7 +15,7 @@ export function MustHaves({ met, total }: { met: number; total: number }) {
     <span className="flex items-center gap-1.5" title={`${met} of ${total} must-haves met`} data-testid="text-must-haves">
       <span className="flex gap-[3px]">
         {Array.from({ length: Math.min(total, 10) }).map((_, i) => (
-          <span key={i} className={cn("h-2.5 w-1.5 rounded-full", i < met ? "bg-mint" : "bg-[#DDDBD7]")} />
+          <span key={i} className={cn("h-2.5 w-1.5 rounded-full", i < met ? "bg-mint" : "bg-[#D9DCE5]")} />
         ))}
       </span>
       <span className="mono text-[11px] text-dim">{met}/{total} must</span>
@@ -32,8 +32,8 @@ export function PrepFlags({ m }: { m: Match }) {
   if (!flags.length && !m.autoPrepared) return null;
   return (
     <div className="flex flex-wrap gap-1.5">
-      {m.autoPrepared && <Chip bg="#161616" tone="#FAFAFA" testId={`chip-autoprepared-${m.id}`}><WandSparkles size={10} /> Auto-prepared</Chip>}
-      {flags.map(({ label, icon: Icon }) => <Chip key={label} bg="#D3E9DE" tone="#1E5C42"><Icon size={10} /> {label}</Chip>)}
+      {m.autoPrepared && <Chip bg="#0B0D12" tone="#F7F8FB" testId={`chip-autoprepared-${m.id}`}><WandSparkles size={10} /> Auto-prepared</Chip>}
+      {flags.map(({ label, icon: Icon }) => <Chip key={label} bg="#DCF5E9" tone="#136C48"><Icon size={10} /> {label}</Chip>)}
     </div>
   );
 }
@@ -65,12 +65,12 @@ export function MatchCard({ m, index = 0 }: { m: Match; index?: number }) {
     >
       <AnimatePresence>
         {done === "approved" && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="absolute inset-0 z-10 flex items-center justify-center gap-3 bg-mint-soft/95 font-display text-[16px] text-[#1E5C42]">
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="absolute inset-0 z-10 flex items-center justify-center gap-3 bg-mint-soft/95 font-display text-[16px] text-[#136C48]">
             <CheckBurst /> Approved. In your tracker.
           </motion.div>
         )}
         {done === "skipped" && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mono absolute inset-0 z-10 grid place-items-center bg-[#EFEFED]/95 text-[12px] uppercase tracking-[0.06em] text-dim">
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="absolute inset-0 z-10 grid place-items-center bg-[#EEF0F5]/95 text-[12px] text-dim">
             Skipped · nothing sent
           </motion.div>
         )}
@@ -93,7 +93,7 @@ export function MatchCard({ m, index = 0 }: { m: Match; index?: number }) {
         </div>
         <ScoreRing score={m.score} size={54} />
       </div>
-      <p className="mt-4 text-[13.5px] leading-relaxed text-[#3A3836]">{m.verdict}</p>
+      <p className="mt-4 text-[13.5px] leading-relaxed text-[#2F3340]">{m.verdict}</p>
       {(m.strengths.length > 0 || m.gaps.length > 0) && (
         <div className="mt-4 grid gap-3 md:grid-cols-2">
           {m.strengths.length > 0 && (
@@ -119,7 +119,7 @@ export function MatchCard({ m, index = 0 }: { m: Match; index?: number }) {
             <button className="hr-btn hr-btn-sm hr-btn-primary" onClick={onApprove} disabled={busy} data-testid={`button-approve-${m.id}`}><Check size={13} /> {approve.isPending ? "Approving" : "Approve"}</button>
           </div>
         ) : m.status === "approved" ? (
-          <Chip bg="#D3E9DE" tone="#1E5C42"><Check size={11} /> Approved</Chip>
+          <Chip bg="#DCF5E9" tone="#136C48"><Check size={11} /> Approved</Chip>
         ) : (
           <button className="hr-btn hr-btn-sm" onClick={onApprove} disabled={busy} data-testid={`button-reconsider-${m.id}`}><Check size={13} /> Approve after all</button>
         )}
