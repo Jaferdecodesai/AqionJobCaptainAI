@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils";
 
 export function OutreachScore({ o, size = 64 }: { o: Outreach; size?: number }) {
   if (o.scoreScale === 100) return <ScoreRing score={o.score} size={size} stroke={5} />;
-  const tone = o.score >= 7 ? "#1E9E6A" : o.score >= 5 ? "#B4740F" : "#868B9B";
+  const tone = o.score >= 7 ? "#009E5B" : o.score >= 5 ? "#C46C00" : "#797980";
   return (
     <div className="grid shrink-0 place-items-center rounded-full border-[5px]" style={{ width: size, height: size, borderColor: tone + "40", color: tone }}>
       <span className="mono text-[18px] leading-none">{o.score}<span className="text-[10px] text-dim">/10</span></span>
@@ -22,9 +22,9 @@ export function OutreachScore({ o, size = 64 }: { o: Outreach; size?: number }) 
 }
 
 const statusChip: Record<string, { bg: string; fg: string; label: string }> = {
-  draft: { bg: "#FFEDE4", fg: "#9A3412", label: "Draft" },
-  sent: { bg: "#DCF5E9", fg: "#136C48", label: "Sent" },
-  skipped: { bg: "#E5E7EE", fg: "#4E5365", label: "Skipped" },
+  draft: { bg: "#E6E8FF", fg: "#331C74", label: "Draft" },
+  sent: { bg: "#DCF8E3", fg: "#007A49", label: "Sent" },
+  skipped: { bg: "#E9E9EC", fg: "#58585E", label: "Skipped" },
 };
 
 export function OutreachStatusChip({ status }: { status: string }) {
@@ -83,9 +83,9 @@ export function OutreachDetail({ o, onDeleted }: { o: Outreach; onDeleted?: () =
           {o.gaps.length > 0 && <ul className="grid gap-1.5 text-[12.5px] text-dim">{o.gaps.map((s) => <li key={s} className="flex gap-2"><span className="mt-[6px] h-1.5 w-1.5 shrink-0 rounded-full bg-amber" />{s}</li>)}</ul>}
         </div>
         {o.flags.length > 0 && (
-          <div className="mt-4 rounded-[14px] bg-[#FFF4E8] p-4" data-testid="list-outreach-flags">
+          <div className="mt-4 rounded-[14px] bg-[#FDF6E8] p-4" data-testid="list-outreach-flags">
             <div className="eyebrow mb-2 flex items-center gap-1.5 !text-amber"><AlertTriangle size={12} /> {isFreelance ? "Client red flags" : "Watch out for"}</div>
-            <ul className="grid gap-1 text-[12.5px] text-[#5A3E12]">{o.flags.map((f) => <li key={f}>· {f}</li>)}</ul>
+            <ul className="grid gap-1 text-[12.5px] text-[#6B2C00]">{o.flags.map((f) => <li key={f}>· {f}</li>)}</ul>
           </div>
         )}
       </div>
@@ -103,7 +103,7 @@ export function OutreachDetail({ o, onDeleted }: { o: Outreach; onDeleted?: () =
             <Field label="Message"><textarea className="hr-input" rows={10} value={message} onChange={(e) => setMessage(e.target.value)} data-testid="input-outreach-message" /></Field>
           </div>
           {o.channel === "email" && (
-            <div className="mt-3 flex items-start gap-2 rounded-[12px] bg-mint-soft/60 p-3 text-[12.5px] text-[#136C48]" data-testid="text-attach-reminder">
+            <div className="mt-3 flex items-start gap-2 rounded-[12px] bg-mint-soft/60 p-3 text-[12.5px] text-[#007A49]" data-testid="text-attach-reminder">
               <Paperclip size={14} className="mt-0.5 shrink-0" /> Remember to attach your CV before you send. Email apps cannot attach it from a link.
             </div>
           )}
@@ -114,7 +114,7 @@ export function OutreachDetail({ o, onDeleted }: { o: Outreach; onDeleted?: () =
           </div>
         </div>
       ) : (
-        <div className="rounded-[18px] border border-dashed border-[#D2D6E0] bg-white/60 p-6 text-center" data-testid="text-outreach-no-draft">
+        <div className="rounded-[18px] border border-dashed border-[#DEDEE2] bg-white/60 p-6 text-center" data-testid="text-outreach-no-draft">
           <div className="font-display text-[16px]">No draft written.</div>
           <p className="mx-auto mt-1.5 max-w-md text-[13px] text-dim">
             {isFreelance ? "This job scored under 7 out of 10, so HireHunt did not write a proposal. Your time is better spent elsewhere." : "The fit is too weak to reach out honestly, so HireHunt did not write a message."}

@@ -5,9 +5,9 @@ import { Card } from "@/components/hr";
 import { cn } from "@/lib/utils";
 
 const statusMeta = {
-  met: { label: "Met", bg: "#DCF5E9", fg: "#136C48", icon: Check },
-  partial: { label: "Partial", bg: "#FBF0DC", fg: "#7A4E0E", icon: Minus },
-  gap: { label: "Gap", bg: "#FFEDE4", fg: "#9A3412", icon: X },
+  met: { label: "Met", bg: "#DCF8E3", fg: "#007A49", icon: Check },
+  partial: { label: "Partial", bg: "#FFEEC8", fg: "#9B4600", icon: Minus },
+  gap: { label: "Gap", bg: "#E6E8FF", fg: "#331C74", icon: X },
 } as const;
 
 const credit = (r: Requirement) => (r.status === "met" ? 1 : r.status === "partial" ? 0.5 : 0);
@@ -22,19 +22,19 @@ function ReqRow({ r, i }: { r: Requirement; i: number }) {
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-1.5">
             <span className="text-[13.5px] font-medium">{r.skill}</span>
-            <span className={cn("rounded-full px-1.5 text-[9.5px]", r.type === "must" ? "bg-text text-paper" : "bg-[#E5E7EE] text-dim")}>{r.type === "must" ? "Must" : "Nice"}</span>
+            <span className={cn("rounded-full px-1.5 text-[9.5px]", r.type === "must" ? "bg-text text-white" : "bg-[#E9E9EC] text-dim")}>{r.type === "must" ? "Must" : "Nice"}</span>
           </div>
           <p className="mt-0.5 text-[12.5px] text-dim">{r.requirement}</p>
         </div>
       </div>
       <div className="pl-9 md:pl-0">
         {r.evidence ? (
-          <blockquote className="rounded-[12px] border-l-2 border-mint bg-[#F1FAF6] px-3 py-2 text-[12.5px] leading-relaxed text-[#23302A]">
+          <blockquote className="rounded-[12px] border-l-2 border-mint bg-[#F1F9F3] px-3 py-2 text-[12.5px] leading-relaxed text-[#003D24]">
             <span className="mr-1.5 text-[9.5px] text-mint">From your CV</span>
             {r.evidence}
           </blockquote>
         ) : (
-          <p className="rounded-[12px] bg-[#F4F5F8] px-3 py-2 text-[12.5px] text-dim">No line in your CV shows this. HireHunt will not claim it.</p>
+          <p className="rounded-[12px] bg-[#F5F5F6] px-3 py-2 text-[12.5px] text-dim">No line in your CV shows this. HireHunt will not claim it.</p>
         )}
       </div>
     </motion.li>
@@ -46,7 +46,7 @@ export function ScoreBreakdown({ m }: { m: MatchDetail }) {
     return (
       <Card className="p-6" data-testid="card-score-breakdown">
         <div className="eyebrow mb-3">How the score was computed</div>
-        <div className="flex gap-3 rounded-[14px] bg-[#F4F5F8] p-4 text-[13px] text-[#2F3340]" data-testid="text-no-requirements">
+        <div className="flex gap-3 rounded-[14px] bg-[#F5F5F6] p-4 text-[13px] text-[#36363B]" data-testid="text-no-requirements">
           <Info size={16} className="mt-0.5 shrink-0 text-dim" />
           <p>This match was scored before requirement-by-requirement evidence existed, so there is no line-by-line breakdown. The score and the strengths and gaps below still stand. New scans include the full evidence.</p>
         </div>
@@ -70,10 +70,10 @@ export function ScoreBreakdown({ m }: { m: MatchDetail }) {
       </div>
       <div className="mt-5 grid grid-cols-2 gap-2 md:grid-cols-4">
         {[
-          { l: "Must-haves", v: `${Math.round(mustPct * 70)}`, s: `of 70 · ${m.mustHavesMet}/${m.mustHavesTotal || musts.length} met`, bg: "#F4F5F8" },
-          { l: "Nice-to-haves", v: `${Math.round(nicePct * 30)}`, s: `of 30 · ${nices.length} listed`, bg: "#F4F5F8" },
-          { l: "Adjustments", v: `${adj > 0 ? "+" : ""}${adj}`, s: `${m.adjustments.length} applied`, bg: "#F4F5F8" },
-          { l: "Final", v: `${Math.round(m.score)}`, s: `base ${base}`, bg: "#FFEDE4" },
+          { l: "Must-haves", v: `${Math.round(mustPct * 70)}`, s: `of 70 · ${m.mustHavesMet}/${m.mustHavesTotal || musts.length} met`, bg: "#F5F5F6" },
+          { l: "Nice-to-haves", v: `${Math.round(nicePct * 30)}`, s: `of 30 · ${nices.length} listed`, bg: "#F5F5F6" },
+          { l: "Adjustments", v: `${adj > 0 ? "+" : ""}${adj}`, s: `${m.adjustments.length} applied`, bg: "#F5F5F6" },
+          { l: "Final", v: `${Math.round(m.score)}`, s: `base ${base}`, bg: "#E6E8FF" },
         ].map((x) => (
           <div key={x.l} className="rounded-[14px] p-3.5" style={{ background: x.bg }}>
             <div className="text-[10px] text-dim">{x.l}</div>
@@ -84,7 +84,7 @@ export function ScoreBreakdown({ m }: { m: MatchDetail }) {
       </div>
       <ul className="mt-5">{[...musts, ...nices].map((r, i) => <ReqRow key={`${r.skill}-${i}`} r={r} i={i} />)}</ul>
       {m.adjustments.length > 0 && (
-        <div className="mt-4 rounded-[14px] bg-[#F4F5F8] p-4" data-testid="list-adjustments">
+        <div className="mt-4 rounded-[14px] bg-[#F5F5F6] p-4" data-testid="list-adjustments">
           <div className="eyebrow mb-2">Adjustments</div>
           <ul className="grid gap-1.5">
             {m.adjustments.map((a, i) => (

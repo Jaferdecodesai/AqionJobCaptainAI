@@ -10,12 +10,12 @@ import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 
 const STATUS: Record<ApplicationStatus, { label: string; tone: string }> = {
-  ready: { label: "Ready", tone: "#FFB08F" },
-  submitted: { label: "Submitted", tone: "#8FB8FF" },
-  interview: { label: "Interview", tone: "#E8C9A0" },
-  offer: { label: "Offer", tone: "#3DDC97" },
-  rejected: { label: "Rejected", tone: "#FF7A7A" },
-  withdrawn: { label: "Withdrawn", tone: "#9398A8" },
+  ready: { label: "Ready", tone: "#9D99FF" },
+  submitted: { label: "Submitted", tone: "#83A7FF" },
+  interview: { label: "Interview", tone: "#9D99FF" },
+  offer: { label: "Offer", tone: "#3CCB7F" },
+  rejected: { label: "Rejected", tone: "#FF8381" },
+  withdrawn: { label: "Withdrawn", tone: "#9D9EA4" },
 };
 
 type Filter = "all" | "active" | "closed";
@@ -33,7 +33,7 @@ export default function Applications() {
   return (
     <div>
       <PageHeader eyebrow="Applications" title={<>Every role you <span className="serif text-sand">said yes</span> to.</>} sub="Track each one from ready to offer. Notes stay private to you." />
-      <div className="mb-6 flex items-start gap-3 rounded-[16px] border border-line bg-[#F0F1F5] p-4 text-[13px] text-pink-deep" data-testid="banner-submission">
+      <div className="mb-6 flex items-start gap-3 rounded-[16px] border border-line bg-[#F5F5F6] p-4 text-[13px] text-pink-deep" data-testid="banner-submission">
         <Info size={16} className="mt-0.5 shrink-0 text-indigo-soft" />
         <p>In this release you submit on the company's own site using the job link, then mark it <span className="text-text">Submitted</span> here. Automatic submission comes next, and will still only send what you approved.</p>
       </div>
@@ -107,7 +107,7 @@ function AppRow({ a, i }: { a: Application; i: number }) {
           </div>
         </div>
       ) : a.notes ? (
-        <p className="mt-3 border-t border-line pt-3 text-[12.5px] text-[#2F3340]">{a.notes}</p>
+        <p className="mt-3 border-t border-line pt-3 text-[12.5px] text-[#36363B]">{a.notes}</p>
       ) : null}
     </motion.div>
   );

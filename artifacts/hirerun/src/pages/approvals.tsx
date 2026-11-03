@@ -53,7 +53,7 @@ export default function Approvals() {
               <button
                 key={b}
                 onClick={() => setBucket(active ? "all" : b)}
-                className={cn("hr-card flex items-center justify-between gap-2 px-4 py-3 text-left transition-all", active ? "!border-text shadow-[0_0_0_1px_#0B0D12]" : "hover:border-[#CBCFDA]")}
+                className={cn("hr-card flex items-center justify-between gap-2 px-4 py-3 text-left transition-all", active ? "!border-text shadow-[0_0_0_1px_#18181A]" : "hover:border-[#C6C6CC]")}
                 data-testid={`button-bucket-${b}`}
               >
                 <span>

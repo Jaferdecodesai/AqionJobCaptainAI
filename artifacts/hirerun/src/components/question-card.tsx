@@ -49,7 +49,7 @@ export function QuestionCard({ q, showJob = true }: { q: PendingQuestion; showJo
       </div>
       <p className="mt-2 pl-[27px] text-[12px] text-dim">{q.why}</p>
       {answered ? (
-        <div className="mt-5 rounded-xl bg-[#F4F5F8] p-4 text-[13px] text-[#2F3340]">
+        <div className="mt-5 rounded-xl bg-[#F5F5F6] p-4 text-[13px] text-[#36363B]">
           <div className="eyebrow mb-1.5 !text-mint">Your answer</div>
           {q.answer}
         </div>
@@ -60,7 +60,7 @@ export function QuestionCard({ q, showJob = true }: { q: PendingQuestion; showJo
           <textarea className="hr-input mt-5" rows={3} value={answer} onChange={(e) => setAnswer(e.target.value)} placeholder="Answer in your own words. Only what is true." data-testid={`input-question-answer-${q.id}`} />
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
             <label className="flex cursor-pointer items-center gap-2 text-[12px] text-dim">
-              <input type="checkbox" checked={save} onChange={(e) => setSave(e.target.checked)} className="h-4 w-4 accent-[#1E9E6A]" data-testid={`checkbox-save-bank-${q.id}`} />
+              <input type="checkbox" checked={save} onChange={(e) => setSave(e.target.checked)} className="h-4 w-4 accent-[#009E5B]" data-testid={`checkbox-save-bank-${q.id}`} />
               Save to answers bank for next time
             </label>
             <div className="flex items-center gap-3">

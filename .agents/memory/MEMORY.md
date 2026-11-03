@@ -1,4 +1,4 @@
 - [HireRun pricing](hirerun-pricing.md) — user-set plans: AED 50 one portal at 20/day incl. emails; AED 100 all four portals at 20/day each.
 - [HireHunt hosting](hirerun-hosting.md) — Replit Autoscale, Cloudflare DNS grey cloud; pitch deck removed by user, do not restore.
 - [HireHunt skills source](hirehunt-skills.md) — agent behaviour follows the user's HireHunt-AI GitHub skills; check there before changing rubrics.
-- [HireHunt visual direction](hirehunt-design.md) — light dotted grid, bright orange #FF5A1F accent, Geist/Instrument Serif, lightning logo, auto-apply hero.
+- [HireHunt visual direction](hirehunt-design.md) — Hostinger type/colour system (DM Sans, purple #673DE6) on beige dotted grid; lightning logo; auto-apply hero.

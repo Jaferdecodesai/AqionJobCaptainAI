@@ -72,7 +72,7 @@ export default function OutreachPage() {
             {(Object.keys(kinds) as OutreachKind[]).map((k) => {
               const Icon = kinds[k].icon;
               return (
-                <button key={k} type="button" onClick={() => setKind(k)} disabled={create.isPending} className={cn("flex items-start gap-3 rounded-[16px] p-4 text-left transition-colors", kind === k ? "bg-pink-soft shadow-[0_0_0_1.5px_#0B0D12]" : "bg-[#F4F5F8] hover:bg-[#ECEEF3]")} data-testid={`button-kind-${k}`}>
+                <button key={k} type="button" onClick={() => setKind(k)} disabled={create.isPending} className={cn("flex items-start gap-3 rounded-[16px] p-4 text-left transition-colors", kind === k ? "bg-pink-soft shadow-[0_0_0_1.5px_#18181A]" : "bg-[#F5F5F6] hover:bg-[#E9E9EC]")} data-testid={`button-kind-${k}`}>
                   <span className={cn("grid h-9 w-9 shrink-0 place-items-center rounded-full", kind === k ? "bg-indigo text-white" : "bg-white text-dim")}><Icon size={16} /></span>
                   <span>
                     <span className="font-display block text-[14.5px]">{kinds[k].title}</span>
@@ -122,7 +122,7 @@ export default function OutreachPage() {
                     animate={{ opacity: 1, y: 0, transition: { delay: Math.min(i, 8) * 0.03 } }}
                     exit={{ opacity: 0, scale: 0.97 }}
                     onClick={() => setSelected(o.id)}
-                    className={cn("hr-card flex items-center gap-3 p-3.5 text-left transition-shadow", current?.id === o.id ? "shadow-[0_0_0_1.5px_#0B0D12]" : "hover:border-[#CBCFDA]")}
+                    className={cn("hr-card flex items-center gap-3 p-3.5 text-left transition-shadow", current?.id === o.id ? "shadow-[0_0_0_1.5px_#18181A]" : "hover:border-[#C6C6CC]")}
                     data-testid={`row-outreach-${o.id}`}
                   >
                     <OutreachScore o={o} size={44} />
@@ -139,7 +139,7 @@ export default function OutreachPage() {
               {current ? (
                 <OutreachDetail o={current} onDeleted={() => setSelected(null)} />
               ) : (
-                <div className="grid h-full min-h-[240px] place-items-center rounded-[18px] border border-dashed border-[#D2D6E0] p-8 text-center text-[13px] text-dim" data-testid="text-outreach-pick">
+                <div className="grid h-full min-h-[240px] place-items-center rounded-[18px] border border-dashed border-[#DEDEE2] p-8 text-center text-[13px] text-dim" data-testid="text-outreach-pick">
                   Pick an item on the left to see its score, draft and prep.
                 </div>
               )}

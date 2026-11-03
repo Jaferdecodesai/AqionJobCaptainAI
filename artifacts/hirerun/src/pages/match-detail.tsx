@@ -113,7 +113,7 @@ export default function MatchDetailPage() {
                 <Chip>{sourceLabel[m.job.source]}</Chip>
                 {m.cvLabel && <Chip>CV · {m.cvLabel}</Chip>}
                 <Chip>{m.scoredBy === "ai" ? "AI scored" : "Keyword scored"}</Chip>
-                <Chip testId="chip-match-status" bg={m.status === "approved" ? "#DCF5E9" : m.status === "needs_answer" ? "#FFEDE4" : undefined}>
+                <Chip testId="chip-match-status" bg={m.status === "approved" ? "#DCF8E3" : m.status === "needs_answer" ? "#E6E8FF" : undefined}>
                   {m.status === "needs_answer" ? "Needs your answer" : m.status[0].toUpperCase() + m.status.slice(1)}
                 </Chip>
               </div>
@@ -238,7 +238,7 @@ export default function MatchDetailPage() {
                 <span className="eyebrow">Job description</span>
                 <span className="text-[11.5px] text-dim">found {gulfDateTime(m.createdAt)} · <a href={m.job.url} target="_blank" rel="noreferrer" className="underline decoration-pink underline-offset-4 hover:text-pink-deep" data-testid="link-posting-inline">open original</a></span>
               </div>
-              <div className="max-w-3xl whitespace-pre-line text-[13.5px] leading-relaxed text-[#2F3340]" data-testid="text-description">{m.description || "No description provided by the employer."}</div>
+              <div className="max-w-3xl whitespace-pre-line text-[13.5px] leading-relaxed text-[#36363B]" data-testid="text-description">{m.description || "No description provided by the employer."}</div>
             </Card>
           )}
         </motion.div>
@@ -268,7 +268,7 @@ function Panel({ icon, title, sub, action, children }: { icon: ReactNode; title:
 
 function Nothing({ body }: { body: string }) {
   return (
-    <div className="rounded-[16px] border border-dashed border-[#D2D6E0] px-6 py-12 text-center">
+    <div className="rounded-[16px] border border-dashed border-[#DEDEE2] px-6 py-12 text-center">
       <div className="font-display text-[18px]">Nothing prepared yet.</div>
       <p className="mx-auto mt-2 max-w-sm text-[13px] text-dim">{body}</p>
     </div>

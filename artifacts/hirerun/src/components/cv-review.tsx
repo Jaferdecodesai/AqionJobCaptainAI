@@ -29,7 +29,7 @@ export function CvReviewPanel({ cv, defaultOpen = false }: { cv: Cv; defaultOpen
     });
 
   return (
-    <div className="mt-4 rounded-[16px] bg-[#F4F5F8] p-4" data-testid={`panel-cv-review-${cv.id}`}>
+    <div className="mt-4 rounded-[16px] bg-[#F5F5F6] p-4" data-testid={`panel-cv-review-${cv.id}`}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2 text-[13px]">
           <ScanSearch size={15} className="text-pink-deep" />
@@ -73,10 +73,10 @@ export function CvReviewPanel({ cv, defaultOpen = false }: { cv: Cv; defaultOpen
               </div>
             </div>
             {r.missingSkills.length > 0 && (
-              <div className="rounded-[14px] border border-dashed border-[#D2D6E0] bg-white p-4">
+              <div className="rounded-[14px] border border-dashed border-[#DEDEE2] bg-white p-4">
                 <div className="eyebrow mb-1">In demand, not on this CV</div>
                 <p className="mb-3 text-[12.5px] text-dim">Add only if true. If you have it, say where you used it.</p>
-                <div className="flex flex-wrap gap-1.5">{r.missingSkills.map((s) => <span key={s} className="hr-chip !bg-[#FBF0DC] !text-[#7A4E0E]">{s}</span>)}</div>
+                <div className="flex flex-wrap gap-1.5">{r.missingSkills.map((s) => <span key={s} className="hr-chip !bg-[#FFEEC8] !text-[#9B4600]">{s}</span>)}</div>
               </div>
             )}
           </motion.div>

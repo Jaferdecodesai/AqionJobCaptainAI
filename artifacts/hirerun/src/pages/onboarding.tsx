@@ -115,7 +115,7 @@ export default function Onboarding() {
         <div className="flex items-center gap-2" data-testid="onboarding-steps">
           {STEPS.map((s, i) => (
             <div key={s} className="flex flex-1 flex-col gap-2">
-              <div className="h-1 overflow-hidden rounded-full bg-[#F0F1F5]">
+              <div className="h-1 overflow-hidden rounded-full bg-[#F5F5F6]">
                 <motion.div className="h-full rounded-full bg-indigo" initial={false} animate={{ scaleX: i <= step ? 1 : 0 }} style={{ transformOrigin: "left" }} transition={{ type: "spring", stiffness: 300, damping: 34 }} />
               </div>
               <span className={cn("flex items-center gap-1.5 text-[11.5px]", i <= step ? "text-text" : "text-dim")}>
@@ -192,7 +192,7 @@ export default function Onboarding() {
                       <button key={p.v} type="button" onClick={() => setPlan(p.v)} data-testid={`button-plan-${p.v}`} className={cn("hr-card hr-hover p-6 text-left", plan === p.v && "!border-indigo bg-pink-soft")}>
                         <div className="flex items-center justify-between">
                           <span className="text-[15px] font-medium">{p.name}</span>
-                          <span className={cn("grid h-5 w-5 place-items-center rounded-full border", plan === p.v ? "border-text bg-text text-paper" : "border-line")}>{plan === p.v && <Check size={12} />}</span>
+                          <span className={cn("grid h-5 w-5 place-items-center rounded-full border", plan === p.v ? "border-text bg-text text-white" : "border-line")}>{plan === p.v && <Check size={12} />}</span>
                         </div>
                         <div className="mt-4 flex items-baseline gap-1.5"><span className="text-[12px] text-dim">AED</span><span className="mono text-[40px] leading-none">{p.price}</span><span className="text-[12px] text-dim">/ month</span></div>
                         <p className="mt-3 text-[13px] text-dim">{p.body}</p>
