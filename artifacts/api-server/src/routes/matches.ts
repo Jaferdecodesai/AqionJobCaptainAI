@@ -2,8 +2,8 @@ import { Router, type IRouter } from "express";
 import {
   db,
   answersTable,
-  applicationsTable,
   cvsTable,
+  usersTable,
   jobsTable,
   matchesTable,
   questionsTable,
@@ -13,6 +13,10 @@ import {
   AnswerQuestionBody,
   AnswerQuestionParams,
   AnswerQuestionResponse,
+  BuildApplicationKitParams,
+  BuildApplicationKitResponse,
+  PrepareInterviewParams,
+  PrepareInterviewResponse,
   ApproveMatchParams,
   ApproveMatchResponse,
   GetMatchParams,
@@ -32,23 +36,27 @@ import {
   serializeMatch,
   serializeQuestion,
 } from "../lib/serialize";
-import { tailorForJob } from "../lib/ai";
 import { logActivity } from "../lib/activity";
+import {
+  approve,
+  loadMatch,
+  NoCvError,
+  runInterviewPrep,
+  runKit,
+  runTailor,
+  type LoadedMatch,
+} from "../lib/prepare";
+import type { User } from "@workspace/db";
+import type { Request, Response } from "express";
 
 const router: IRouter = Router();
 
-async function loadMatch(userId: number, id: number) {
-  const [row] = await db
-    .select({ m: matchesTable, j: jobsTable, cvLabel: cvsTable.label })
-    .from(matchesTable)
-    .innerJoin(jobsTable, eq(jobsTable.id, matchesTable.jobId))
-    .leftJoin(cvsTable, eq(cvsTable.id, matchesTable.cvId))
-    .where(and(eq(matchesTable.id, id), eq(matchesTable.userId, userId)));
-  return row ?? null;
-}
-
 async function matchDetail(userId: number, id: number) {
   const row = await loadMatch(userId, id);
+  const [u] = await db
+    .select({ fullName: usersTable.fullName, email: usersTable.email, phone: usersTable.phone, city: usersTable.city })
+    .from(usersTable)
+    .where(eq(usersTable.id, userId));
   if (!row) return null;
   const qs = await db
     .select()
@@ -64,6 +72,18 @@ async function matchDetail(userId: number, id: number) {
     openQuestions: qs
       .filter((q) => q.status === "open")
       .map((q) => serializeQuestion(q, row.j.company, row.j.title)),
+    requirements: row.m.requirements,
+    adjustments: row.m.adjustments,
+    tailoredCv: row.m.tailoredCv ?? null,
+    keywords: row.m.keywords,
+    formAnswers: row.m.formAnswers,
+    interviewPrep: row.m.interviewPrep ?? null,
+    candidate: {
+      fullName: u?.fullName ?? null,
+      email: u?.email ?? null,
+      phone: u?.phone ?? null,
+      city: u?.city ?? null,
+    },
   };
 }
 
@@ -97,37 +117,49 @@ router.get("/matches/:id", async (req, res) => {
   res.json(GetMatchResponse.parse(detail));
 });
 
-router.post("/matches/:id/tailor", async (req, res) => {
-  const { id } = TailorMatchParams.parse(req.params);
+/** Shared wrapper for the AI preparation endpoints. */
+async function prepareEndpoint(
+  req: Request,
+  res: Response,
+  id: number,
+  work: (user: User, row: LoadedMatch) => Promise<void>,
+  activity: (row: LoadedMatch) => string,
+) {
   const user = req.user!;
   const row = await loadMatch(user.id, id);
   if (!row) {
     res.status(404).json({ error: "Match not found" });
-    return;
+    return null;
   }
-  const cvs = await db
-    .select()
-    .from(cvsTable)
-    .where(eq(cvsTable.userId, user.id))
-    .orderBy(desc(cvsTable.isDefault));
-  const cv = cvs.find((c) => c.id === row.m.cvId) ?? cvs[0];
-  if (!cv) {
-    res.status(400).json({ error: "Upload a CV first." });
-    return;
+  try {
+    await work(user, row);
+  } catch (err) {
+    if (err instanceof NoCvError) {
+      res.status(400).json({ error: err.message });
+      return null;
+    }
+    throw err;
   }
-  const answers = await db.select().from(answersTable).where(eq(answersTable.userId, user.id));
-  const t = await tailorForJob(user, cv, answers, row.j);
-  await db
-    .update(matchesTable)
-    .set({
-      tailoredSummary: t.summary || null,
-      tailoredHighlights: t.highlights,
-      coverNote: t.coverNote || null,
-      cvId: cv.id,
-    })
-    .where(eq(matchesTable.id, id));
-  await logActivity(user.id, "match", `Wrote a tailored version for ${row.j.title} at ${row.j.company}`);
-  res.json(TailorMatchResponse.parse(await matchDetail(user.id, id)));
+  await logActivity(user.id, "match", activity(row));
+  return matchDetail(user.id, id);
+}
+
+router.post("/matches/:id/tailor", async (req, res) => {
+  const { id } = TailorMatchParams.parse(req.params);
+  const out = await prepareEndpoint(req, res, id, runTailor, (r) => `Tailored your CV and cover letter for ${r.j.title} at ${r.j.company}`);
+  if (out) res.json(TailorMatchResponse.parse(out));
+});
+
+router.post("/matches/:id/kit", async (req, res) => {
+  const { id } = BuildApplicationKitParams.parse(req.params);
+  const out = await prepareEndpoint(req, res, id, runKit, (r) => `Prepared form answers for ${r.j.title} at ${r.j.company}`);
+  if (out) res.json(BuildApplicationKitResponse.parse(out));
+});
+
+router.post("/matches/:id/interview-prep", async (req, res) => {
+  const { id } = PrepareInterviewParams.parse(req.params);
+  const out = await prepareEndpoint(req, res, id, runInterviewPrep, (r) => `Wrote interview prep for ${r.j.title} at ${r.j.company}`);
+  if (out) res.json(PrepareInterviewResponse.parse(out));
 });
 
 router.post("/matches/:id/approve", async (req, res) => {
@@ -138,21 +170,9 @@ router.post("/matches/:id/approve", async (req, res) => {
     res.status(404).json({ error: "Match not found" });
     return;
   }
-  const [updated] = await db
-    .update(matchesTable)
-    .set({ status: "approved", skipReason: null })
-    .where(eq(matchesTable.id, id))
-    .returning();
-  await db
-    .insert(applicationsTable)
-    .values({ userId, matchId: id, status: "ready", channel: "company_site" })
-    .onConflictDoNothing();
-  const [app] = await db
-    .select()
-    .from(applicationsTable)
-    .where(eq(applicationsTable.matchId, id));
+  const { updated, app } = await approve(userId, id);
   await logActivity(userId, "approval", `Approved ${row.j.title} at ${row.j.company}`);
-  res.json(ApproveMatchResponse.parse(serializeApplication(app, updated, row.j)));
+  res.json(ApproveMatchResponse.parse(serializeApplication(app, updated, row.j, row.cvLabel ?? null)));
 });
 
 router.post("/matches/:id/skip", async (req, res) => {

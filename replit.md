@@ -1,4 +1,6 @@
-# HireRun
+# HireHunt
+
+(Renamed from HireRun in Nov 2026. Folder, package and DB-schema file names still say hirerun on purpose.)
 
 A truthful AI job agent for UAE job seekers: it scans UAE employers' own career sites twice a day, scores each opening against the user's CV, and prepares honest tailored material for the user to approve.
 
@@ -21,7 +23,7 @@ A truthful AI job agent for UAE job seekers: it scans UAE employers' own career 
 ## Where things live
 
 - API contract: `lib/api-spec/openapi.yaml`; DB schema: `lib/db/src/schema/hirerun.ts`
-- Agent: `artifacts/api-server/src/lib/` — `sources.ts` (Greenhouse/Lever/Ashby fetchers + UAE filter), `employers.ts` (seed list), `agent.ts` (runs), `ai.ts` (prompts), `schedule.ts` (09:00/18:00 Gulf time)
+- Agent: `artifacts/api-server/src/lib/` — `sources.ts` (Greenhouse/Lever/Ashby fetchers + UAE filter), `employers.ts` (seed list), `agent.ts` (runs), `ai.ts` (prompts and scoring rubric), `prepare.ts` (tailor / form answers / interview prep / auto-prepare), `insights.ts` (skill demand and CV performance), `schedule.ts` (09:00/18:00 Gulf time)
 - Web pages: `artifacts/hirerun/src/pages/`
 
 ## Architecture decisions
@@ -30,11 +32,17 @@ A truthful AI job agent for UAE job seekers: it scans UAE employers' own career 
 - The scheduler runs in-process (1-minute tick, idempotent per user+slot). Missed slots are caught up when the user next opens the dashboard, so the app still works if the server slept.
 - At most 25 jobs are AI-scored per user per run, picked by a cheap keyword prefilter.
 - CV files are never stored; only extracted text.
+- Match scoring follows the HireHunt-AI job-resume-match-scoring skill: the AI only judges evidence per requirement (must/nice, met/partial/gap); the score is computed in code (70% must + 30% nice, then -20 level above, -10 overqualified, +10 stated interest, -20 per preference conflict). Buckets: 80+ apply now, 65-79 tailor, 50-64 stretch, under 50 skip.
+- Cover letters follow the cover-letter-tailoring skill (max 3 paragraphs, under 250 words, banned filler words are checked in code with one rewrite pass).
+- Form answers follow linkedin-easy-apply-prep: max 300 chars, "No info" instead of guessing visa, salary or legal answers.
+- Outreach follows linkedin-two-track-apply (email if the post has an address, else DM) and upwork-proposal-writer (1-10 score, proposal under 150 words only at 7+). Both work only from text the user pastes; no LinkedIn or Upwork scraping.
+- Auto-prepare never submits: matches at or above the user's threshold get tailored CV, cover letter and form answers and are queued as ready (max 5 per run). There is no ATS/portal API access for real auto-submission.
 - AI questions are limited to hard eligibility facts (location, licence, language, right to work), never experience gaps. Answering one answers identical open questions too.
 
 ## Product
 
-- Stage 1 (live): sign-in, onboarding (targets, up to 3 CVs, answers bank, plan), job discovery, AI matching, tailoring, approvals, questions, application tracker, connections overview.
+- Stage 1 (live): sign-in, onboarding (targets, up to 3 CVs, answers bank, plan), job discovery, requirement-level AI matching, tailored CV + cover letter + ATS keyword check, form answers kit, interview prep, auto-prepare rule, hiring-post and freelance outreach, CV check, insights, approvals, questions, application tracker, connections overview.
+- Design: light theme inspired by n8n.io (user's request).
 - Stage 2: auto-submission + Gmail send-only. Stage 3: Stripe plans (AED 50 / AED 100), Bayt/Naukrigulf/Indeed, LinkedIn assist extension, WhatsApp alerts.
 
 ## User preferences

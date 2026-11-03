@@ -14,7 +14,7 @@ declare global {
 }
 
 /** Requires a Clerk session and loads (or creates on first visit) the local
- * HireRun user row for it. */
+ * HireHunt user row for it. */
 export async function requireUser(req: Request, res: Response, next: NextFunction) {
   const auth = getAuth(req);
   const clerkUserId = (auth?.sessionClaims?.userId as string | undefined) || auth?.userId;

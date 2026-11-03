@@ -63,7 +63,7 @@ router.get("/connections", async (req, res) => {
     {
       key: "gmail",
       name: "Gmail (send only)",
-      description: "Send applications to hiring contacts from your own address. HireRun never reads your inbox.",
+      description: "Send applications to hiring contacts from your own address. HireHunt never reads your inbox.",
       state: "available_soon",
       stage: 2,
       mode: "auto",
@@ -103,7 +103,7 @@ router.get("/connections", async (req, res) => {
     {
       key: "linkedin",
       name: "LinkedIn",
-      description: "Assist mode in your own browser through the HireRun extension. Included in All Portals.",
+      description: "Assist mode in your own browser through the HireHunt extension. Included in All Portals.",
       state: user.plan === "all" ? "available_soon" : "not_in_plan",
       stage: 3,
       mode: "assist",

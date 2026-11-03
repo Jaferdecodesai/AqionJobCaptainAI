@@ -3,6 +3,8 @@ import { db, cvsTable } from "@workspace/db";
 import { and, asc, eq, ne } from "drizzle-orm";
 import {
   DeleteCvParams,
+  ReviewCvParams,
+  ReviewCvResponse,
   ListCvsResponse,
   UpdateCvBody,
   UpdateCvParams,
@@ -12,7 +14,8 @@ import {
 } from "@workspace/api-zod";
 import { serializeCv } from "../lib/serialize";
 import { CvParseError, extractCvText } from "../lib/cvParse";
-import { analyzeCv } from "../lib/ai";
+import { analyzeCv, reviewCv } from "../lib/ai";
+import { computeInsights } from "../lib/insights";
 import { logActivity } from "../lib/activity";
 
 const MAX_CVS = 3;
@@ -98,6 +101,28 @@ router.patch("/cvs/:id", async (req, res) => {
     .where(eq(cvsTable.id, id))
     .returning();
   res.json(UpdateCvResponse.parse(serializeCv(row)));
+});
+
+router.post("/cvs/:id/review", async (req, res) => {
+  const { id } = ReviewCvParams.parse(req.params);
+  const user = req.user!;
+  const [cv] = await db
+    .select()
+    .from(cvsTable)
+    .where(and(eq(cvsTable.id, id), eq(cvsTable.userId, user.id)));
+  if (!cv) {
+    res.status(404).json({ error: "CV not found" });
+    return;
+  }
+  const insights = await computeInsights(user.id);
+  const review = await reviewCv(user, cv, insights.topSkills.slice(0, 15).map((s) => s.skill));
+  const [row] = await db
+    .update(cvsTable)
+    .set({ review, reviewedAt: new Date() })
+    .where(eq(cvsTable.id, id))
+    .returning();
+  await logActivity(user.id, "cv", `Checked your CV "${row.label}": ${review.score}/100`);
+  res.json(ReviewCvResponse.parse(serializeCv(row)));
 });
 
 router.delete("/cvs/:id", async (req, res) => {

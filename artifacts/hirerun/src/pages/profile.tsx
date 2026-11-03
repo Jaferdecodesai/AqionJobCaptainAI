@@ -69,7 +69,7 @@ export default function ProfilePage() {
                 <p className="mt-1 text-[12.5px] text-dim">Payments and portals roll out in stages. You will not be charged until your portals are live.</p>
                 <div className="mt-5 grid gap-3 sm:grid-cols-2">
                   {([["single", "One portal", "50", "Indeed, Naukrigulf or Bayt · 20/day incl. emails"], ["all", "All portals", "100", "All four incl. LinkedIn · 20/day each"]] as [Plan, string, string, string][]).map(([v, n, price, d]) => (
-                    <button key={v} type="button" disabled={update.isPending} onClick={() => p.plan !== v && patch({ plan: v, selectedPortal: v === "single" ? p.selectedPortal && p.selectedPortal !== "linkedin" ? p.selectedPortal : "bayt" : null }, `Plan changed to ${n}`)} className={cn("hr-card hr-hover p-5 text-left", p.plan === v && "!border-indigo bg-[#1A1A2E]")} data-testid={`button-plan-${v}`}>
+                    <button key={v} type="button" disabled={update.isPending} onClick={() => p.plan !== v && patch({ plan: v, selectedPortal: v === "single" ? p.selectedPortal && p.selectedPortal !== "linkedin" ? p.selectedPortal : "bayt" : null }, `Plan changed to ${n}`)} className={cn("hr-card hr-hover p-5 text-left", p.plan === v && "!border-indigo bg-pink-soft")} data-testid={`button-plan-${v}`}>
                       <div className="flex items-center justify-between"><span className="text-[14px] font-medium">{n}</span>{p.plan === v && <Check size={15} className="text-indigo-soft" />}</div>
                       <div className="mt-3 flex items-baseline gap-1"><span className="text-[11px] text-dim">AED</span><span className="mono text-[30px] leading-none">{price}</span><span className="text-[11px] text-dim">/mo</span></div>
                       <p className="mt-2 text-[12px] text-dim">{d}</p>
@@ -78,10 +78,10 @@ export default function ProfilePage() {
                 </div>
                 {p.plan === "single" && (
                   <div className="mt-5">
-                    <div className="mb-2 text-[12px] font-medium text-[#C3C7D4]">Your portal</div>
+                    <div className="mb-2 text-[12px] font-medium text-[#3A3836]">Your portal</div>
                     <div className="flex flex-wrap gap-2">
                       {(["indeed", "naukrigulf", "bayt"] as Portal[]).map((x) => (
-                        <button key={x} className={cn("hr-btn hr-btn-sm", p.selectedPortal === x && "!border-indigo !bg-[#232239] !text-indigo-soft")} disabled={update.isPending} onClick={() => patch({ selectedPortal: x }, `Portal set to ${portalLabel[x]}`)} data-testid={`button-portal-${x}`}>{portalLabel[x]}</button>
+                        <button key={x} className={cn("hr-btn hr-btn-sm", p.selectedPortal === x && "!border-indigo !bg-pink-soft !text-indigo-soft")} disabled={update.isPending} onClick={() => patch({ selectedPortal: x }, `Portal set to ${portalLabel[x]}`)} data-testid={`button-portal-${x}`}>{portalLabel[x]}</button>
                       ))}
                     </div>
                   </div>
@@ -90,7 +90,7 @@ export default function ProfilePage() {
               <Card className="flex flex-col p-6">
                 <h2 className="text-[15px] font-medium">Agent</h2>
                 <p className="mt-1 text-[12.5px] text-dim">Pause any time: on holiday, mid-offer, or just need a breather. Nothing already approved is lost.</p>
-                <div className={cn("mt-5 flex items-center gap-3 rounded-[14px] border p-4", p.agentPaused ? "border-[#4A3D30] bg-[#1E1A15]" : "border-[#244236] bg-[#121D19]")}>
+                <div className={cn("mt-5 flex items-center gap-3 rounded-[14px] border p-4", p.agentPaused ? "border-amber bg-[#F6E9CF]" : "border-mint bg-mint-soft")}>
                   <span className={cn("h-2 w-2 rounded-full", p.agentPaused ? "bg-amber" : "bg-mint hr-pulse")} />
                   <span className="text-[13px]" data-testid="text-agent-state">{p.agentPaused ? "Paused. No scans are running." : "On. Scanning at 09:00 and 18:00 Gulf time."}</span>
                 </div>

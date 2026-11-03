@@ -44,12 +44,12 @@ export function QuestionCard({ q, showJob = true }: { q: PendingQuestion; showJo
         </div>
       )}
       <div className="mt-5 flex gap-2.5">
-        <CircleHelp size={17} className="mt-0.5 shrink-0 text-sand" />
-        <div className="text-[16px] font-medium leading-snug tracking-[-0.01em]">{q.question}</div>
+        <CircleHelp size={17} className="mt-0.5 shrink-0 text-pink-deep" />
+        <div className="font-display text-[16px] leading-snug tracking-[-0.01em]">{q.question}</div>
       </div>
       <p className="mt-2 pl-[27px] text-[12px] text-dim">{q.why}</p>
       {answered ? (
-        <div className="mt-5 rounded-xl border border-line bg-[#10121A] p-4 text-[13px] text-[#C3C7D4]">
+        <div className="mt-5 rounded-xl bg-[#F5F5F3] p-4 text-[13px] text-[#3A3836]">
           <div className="eyebrow mb-1.5 !text-mint">Your answer</div>
           {q.answer}
         </div>
@@ -60,7 +60,7 @@ export function QuestionCard({ q, showJob = true }: { q: PendingQuestion; showJo
           <textarea className="hr-input mt-5" rows={3} value={answer} onChange={(e) => setAnswer(e.target.value)} placeholder="Answer in your own words. Only what is true." data-testid={`input-question-answer-${q.id}`} />
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
             <label className="flex cursor-pointer items-center gap-2 text-[12px] text-dim">
-              <input type="checkbox" checked={save} onChange={(e) => setSave(e.target.checked)} className="h-4 w-4 accent-[#3DDC97]" data-testid={`checkbox-save-bank-${q.id}`} />
+              <input type="checkbox" checked={save} onChange={(e) => setSave(e.target.checked)} className="h-4 w-4 accent-[#2D8460]" data-testid={`checkbox-save-bank-${q.id}`} />
               Save to answers bank for next time
             </label>
             <div className="flex items-center gap-3">

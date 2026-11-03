@@ -18,6 +18,7 @@ import { scoreJob } from "./ai";
 import { refreshEmployers } from "./employers";
 import { logActivity } from "./activity";
 import { logger } from "./logger";
+import { autoPrepare } from "./prepare";
 
 /** Max jobs the AI scores per run, per user. Keeps cost and time bounded. */
 const MAX_SCORED_PER_RUN = 25;
@@ -57,6 +58,8 @@ export function relevance(user: User, cvs: CvRow[], job: JobRow): number {
   const skills = new Set(cvs.flatMap((c) => c.skills.map((s) => s.toLowerCase())));
   for (const s of skills) if (s.length > 2 && desc.includes(s)) score += 1;
   if (user.excludedCompanies.some((c) => c && job.company.toLowerCase().includes(c.toLowerCase())))
+    return -1;
+  if (user.excludedTitles.some((t) => t && job.title.toLowerCase().includes(t.toLowerCase())))
     return -1;
   if (user.targetLocations.length) {
     const loc = job.location.toLowerCase();
@@ -125,6 +128,7 @@ async function executeRun(userId: number, runId: number): Promise<void> {
       .map((c) => c.job);
 
     let failures = 0;
+    const passedIds: number[] = [];
     await batchProcess(
       candidates,
       async (job) => {
@@ -142,6 +146,8 @@ async function executeRun(userId: number, runId: number): Promise<void> {
               verdict: s.verdict,
               strengths: s.strengths,
               gaps: s.gaps,
+              requirements: s.requirements,
+              adjustments: s.adjustments,
               status,
               scoredBy: "ai",
               skipReason: passes ? null : `Below your minimum score of ${user.minMatchScore}`,
@@ -151,6 +157,7 @@ async function executeRun(userId: number, runId: number): Promise<void> {
           if (!m) return;
           if (passes) {
             newMatches++;
+            if (!s.questions.length) passedIds.push(m.id);
             if (s.questions.length) {
               await db.insert(questionsTable).values(
                 s.questions.map((q) => ({
@@ -170,6 +177,8 @@ async function executeRun(userId: number, runId: number): Promise<void> {
       { concurrency: 3, retries: 3 },
     );
 
+    const prepared = await autoPrepare(user, passedIds);
+
     const failNote =
       failures && failures === candidates.length
         ? `Scoring failed for all ${failures} jobs`
@@ -188,7 +197,7 @@ async function executeRun(userId: number, runId: number): Promise<void> {
       userId,
       "run",
       candidates.length
-        ? `Scanned ${jobsScanned} UAE openings, scored ${candidates.length - failures} new ones, ${newMatches} passed your bar`
+        ? `Scanned ${jobsScanned} UAE openings, scored ${candidates.length - failures} new ones, ${newMatches} passed your bar${prepared ? `, ${prepared} prepared automatically` : ""}`
         : `Scanned ${jobsScanned} UAE openings. Nothing new that fits your targets this time`,
     );
   } catch (err) {

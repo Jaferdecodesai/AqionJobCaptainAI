@@ -29,6 +29,7 @@ router.put("/profile", async (req, res) => {
       targetTitles: clean(body.targetTitles),
       targetLocations: clean(body.targetLocations),
       excludedCompanies: clean(body.excludedCompanies),
+      excludedTitles: clean(body.excludedTitles),
     })
     .where(eq(usersTable.id, req.user!.id))
     .returning();

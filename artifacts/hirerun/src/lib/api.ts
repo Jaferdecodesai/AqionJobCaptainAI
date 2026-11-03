@@ -10,9 +10,11 @@ import {
   getListCvsQueryKey,
   getGetProfileQueryKey,
   getListRunsQueryKey,
+  getListOutreachQueryKey,
+  getGetInsightsQueryKey,
 } from "@workspace/api-client-react";
 
-export type Area = "matches" | "summary" | "activity" | "applications" | "questions" | "answers" | "cvs" | "profile" | "runs" | "match";
+export type Area = "matches" | "summary" | "activity" | "applications" | "questions" | "answers" | "cvs" | "profile" | "runs" | "outreach" | "insights" | "match";
 
 const keyFor: Record<Exclude<Area, "match">, () => QueryKey> = {
   matches: () => getListMatchesQueryKey(),
@@ -24,6 +26,8 @@ const keyFor: Record<Exclude<Area, "match">, () => QueryKey> = {
   cvs: () => getListCvsQueryKey(),
   profile: () => getGetProfileQueryKey(),
   runs: () => getListRunsQueryKey(),
+  outreach: () => getListOutreachQueryKey(),
+  insights: () => getGetInsightsQueryKey(),
 };
 
 /** Invalidate one or more data areas after a mutation. "match" covers every match detail. */

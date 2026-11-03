@@ -2,7 +2,6 @@ import { useEffect, useRef, type ComponentType, type ReactNode } from "react";
 import { QueryClient, QueryClientProvider, useQueryClient } from "@tanstack/react-query";
 import { ClerkProvider, SignIn, SignUp, Show, useClerk } from "@clerk/react";
 import { publishableKeyFromHost } from "@clerk/react/internal";
-import { dark } from "@clerk/themes";
 import { Redirect, Route, Switch, useLocation, Router as WouterRouter } from "wouter";
 import { useGetProfile } from "@workspace/api-client-react";
 import { ErrorBoundary } from "@/components/error-boundary";
@@ -10,7 +9,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/not-found";
 import { AppShell } from "@/components/app-shell";
-import { LogoMark, Skel } from "@/components/hr";
+import { LogoMark, Skel, Wordmark } from "@/components/hr";
 import Landing from "@/pages/landing";
 import Onboarding from "@/pages/onboarding";
 import Today from "@/pages/today";
@@ -20,7 +19,8 @@ import Pending from "@/pages/pending";
 import Applications from "@/pages/applications";
 import Connections from "@/pages/connections";
 import ProfilePage from "@/pages/profile";
-import { PitchDeckViewer, PublicPitchPage } from "@/pages/pitch";
+import Outreach from "@/pages/outreach";
+import Insights from "@/pages/insights";
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: 15_000, retry: 1, refetchOnWindowFocus: true } } });
 
@@ -44,7 +44,6 @@ if (!clerkPubKey) {
 }
 
 const clerkAppearance = {
-  theme: dark,
   cssLayerName: "clerk",
   options: {
     logoPlacement: "inside" as const,
@@ -53,41 +52,43 @@ const clerkAppearance = {
     socialButtonsVariant: "blockButton" as const,
   },
   variables: {
-    colorPrimary: "#6E6BFF",
-    colorForeground: "#ECEEF3",
-    colorMutedForeground: "#A3A8B8",
-    colorDanger: "#FF7A7A",
-    colorBackground: "#151821",
-    colorInput: "#0F1118",
-    colorInputForeground: "#ECEEF3",
-    colorNeutral: "#ECEEF3",
-    fontFamily: "Geist, ui-sans-serif, system-ui, sans-serif",
+    colorPrimary: "#FFBCCA",
+    colorPrimaryForeground: "#161616",
+    colorForeground: "#161616",
+    colorMutedForeground: "#6B6966",
+    colorDanger: "#C8402F",
+    colorSuccess: "#2D8460",
+    colorBackground: "#FFFFFF",
+    colorInput: "#FFFFFF",
+    colorInputForeground: "#161616",
+    colorNeutral: "#161616",
+    fontFamily: "Lexend, ui-sans-serif, system-ui, sans-serif",
     borderRadius: "12px",
   },
   elements: {
     rootBox: "w-full flex justify-center",
-    cardBox: "bg-[#151821] rounded-[24px] w-[440px] max-w-full overflow-hidden border border-[#262A36] shadow-[0_30px_80px_-30px_rgba(0,0,0,0.8)]",
+    cardBox: "bg-white rounded-[22px] w-[440px] max-w-full overflow-hidden border border-[#E6E5E2] shadow-[0_24px_60px_-30px_rgba(22,22,22,0.35)]",
     card: "!shadow-none !border-0 !bg-transparent !rounded-none px-8 pt-8",
-    footer: "!shadow-none !border-0 !bg-transparent !rounded-none",
-    headerTitle: "!text-[#ECEEF3] !text-[22px] !font-medium !tracking-[-0.02em]",
-    headerSubtitle: "!text-[#A3A8B8] !text-[13px]",
-    socialButtonsBlockButtonText: "!text-[#ECEEF3] !font-medium",
-    formFieldLabel: "!text-[#C3C7D4] !text-[12px] !font-medium",
-    footerActionLink: "!text-[#B5B3FF] !font-medium",
-    footerActionText: "!text-[#A3A8B8]",
-    dividerText: "!text-[#8A90A2]",
-    identityPreviewEditButton: "!text-[#B5B3FF]",
-    formFieldSuccessText: "!text-[#3DDC97]",
-    alertText: "!text-[#ECEEF3]",
+    footer: "!shadow-none !border-0 !bg-[#F3F3F1] !bg-none !rounded-none",
+    headerTitle: "!text-[#161616] !text-[21px] !font-medium !tracking-[-0.03em] ![font-family:'Lexend_Exa',Lexend,sans-serif]",
+    headerSubtitle: "!text-[#6B6966] !text-[13px]",
+    socialButtonsBlockButtonText: "!text-[#161616] !font-medium",
+    formFieldLabel: "!text-[#4A4845] !text-[11px] !font-medium !uppercase !tracking-[0.06em] ![font-family:'JetBrains_Mono',monospace]",
+    footerActionLink: "!text-[#B83A5E] !font-medium",
+    footerActionText: "!text-[#6B6966]",
+    dividerText: "!text-[#8A8784]",
+    identityPreviewEditButton: "!text-[#B83A5E]",
+    formFieldSuccessText: "!text-[#2D8460]",
+    alertText: "!text-[#161616]",
     logoBox: "!h-11 flex justify-center",
     logoImage: "!h-11 !w-11",
-    socialButtonsBlockButton: "!bg-[#1A1D27] !border !border-[#2E3242] !rounded-[12px] !h-11",
-    formButtonPrimary: "!bg-[#6E6BFF] !text-[#F7F6FF] !rounded-[12px] !h-11 !text-[14px] !font-medium !shadow-none !border !border-[#8582FF]",
-    formFieldInput: "!bg-[#0F1118] !border !border-[#2E3242] !text-[#ECEEF3] !rounded-[12px] !h-11",
-    footerAction: "!bg-[#11131A] !border-t !border-[#262A36] !py-4 justify-center",
-    dividerLine: "!bg-[#262A36]",
-    alert: "!bg-[#2A1C1F] !border !border-[#5A3036] !rounded-[12px]",
-    otpCodeFieldInput: "!bg-[#0F1118] !border !border-[#2E3242] !text-[#ECEEF3]",
+    socialButtonsBlockButton: "!bg-white !border !border-[#DEDCD8] !rounded-full !h-11",
+    formButtonPrimary: "!bg-[#FFBCCA] !text-[#161616] !rounded-full !h-11 !text-[12px] !font-medium !uppercase !tracking-[0.06em] ![font-family:'JetBrains_Mono',monospace] !shadow-none !border-0",
+    formFieldInput: "!bg-white !border !border-[#DEDCD8] !text-[#161616] !rounded-[12px] !h-11",
+    footerAction: "!bg-transparent !py-4 justify-center",
+    dividerLine: "!bg-[#E6E5E2]",
+    alert: "!bg-[#FFF1EE] !border !border-[#F3C9C0] !rounded-[12px]",
+    otpCodeFieldInput: "!bg-white !border !border-[#DEDCD8] !text-[#161616]",
     formFieldRow: "!mb-1",
     main: "!gap-5",
   },
@@ -95,13 +96,15 @@ const clerkAppearance = {
 
 function AuthFrame({ children }: { children: ReactNode }) {
   return (
-    <div className="relative flex min-h-[100dvh] flex-col items-center justify-center overflow-hidden bg-background px-4 py-12">
-      <div className="pointer-events-none absolute -top-40 left-1/2 h-[520px] w-[820px] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,#6E6BFF22,transparent)]" />
-      <div className="pointer-events-none absolute bottom-[-200px] right-[-120px] h-[460px] w-[460px] rounded-full bg-[radial-gradient(closest-side,#E8C9A014,transparent)]" />
-      <div className="relative">{children}</div>
-      <p className="relative mt-8 max-w-sm text-center text-[12px] text-dim">
-        <span className="serif text-[15px] text-sand">Your experience, never invented.</span> HireRun only writes what your CV or you can back up.
-      </p>
+    <div className="relative flex min-h-[100dvh] flex-col items-center px-4 pb-12 pt-6">
+      <a href={basePath || "/"} className="mb-10 self-center md:mb-14" data-testid="link-auth-home"><Wordmark /></a>
+      <div className="hr-shell relative !rounded-[30px] !p-3">{children}</div>
+      <div className="mt-8 flex max-w-md flex-wrap items-center justify-center gap-2 text-center">
+        {["Never invents experience", "Nothing sent without you", "Scans 09:00 and 18:00 GST"].map((t) => (
+          <span key={t} className="hr-chip !bg-white !border !border-[#E6E5E2]">{t}</span>
+        ))}
+      </div>
+      <p className="mt-4 max-w-sm text-center text-[12.5px] text-dim">HireHunt only writes what your CV or you can back up.</p>
     </div>
   );
 }
@@ -220,21 +223,8 @@ const PendingRoute = protect(Pending);
 const ApplicationsRoute = protect(Applications);
 const ConnectionsRoute = protect(Connections);
 const ProfileRoute = protect(ProfilePage);
-
-function PitchRoute() {
-  return (
-    <>
-      <Show when="signed-in">
-        <AppShell>
-          <PitchDeckViewer />
-        </AppShell>
-      </Show>
-      <Show when="signed-out">
-        <PublicPitchPage />
-      </Show>
-    </>
-  );
-}
+const OutreachRoute = protect(Outreach);
+const InsightsRoute = protect(Insights);
 
 function RoutedErrorBoundary({ children }: { children: ReactNode }) {
   const [location] = useLocation();
@@ -255,13 +245,13 @@ function ClerkProviderWithRoutes() {
         signIn: {
           start: {
             title: "Welcome back",
-            subtitle: "Your agent kept working while you were away",
+            subtitle: "HireHunt kept working while you were away",
           },
         },
         signUp: {
           start: {
-            title: "Start your job run",
-            subtitle: "Set up your truthful UAE job agent in five minutes",
+            title: "Start your hunt",
+            subtitle: "Set up HireHunt, your truthful UAE job agent, in five minutes",
           },
         },
       }}
@@ -282,9 +272,10 @@ function ClerkProviderWithRoutes() {
               <Route path="/app/matches/:id" component={MatchRoute} />
               <Route path="/app/pending" component={PendingRoute} />
               <Route path="/app/applications" component={ApplicationsRoute} />
+              <Route path="/app/outreach" component={OutreachRoute} />
+              <Route path="/app/insights" component={InsightsRoute} />
               <Route path="/app/connections" component={ConnectionsRoute} />
               <Route path="/app/profile" component={ProfileRoute} />
-              <Route path="/pitch" component={PitchRoute} />
               <Route component={NotFound} />
             </Switch>
           </RoutedErrorBoundary>

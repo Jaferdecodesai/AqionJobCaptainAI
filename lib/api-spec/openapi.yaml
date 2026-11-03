@@ -3,7 +3,7 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: HireRun API — truthful AI job agent for UAE job seekers
+  description: HireHunt API — truthful AI job agent for UAE job seekers
 servers:
   - url: /api
     description: Base API path
@@ -30,6 +30,10 @@ tags:
     description: Dashboard summary and activity
   - name: runs
     description: Agent runs (scheduled 09:00 and 18:00 Gulf time)
+  - name: outreach
+    description: Hiring posts (email or DM drafts) and freelance jobs (proposals)
+  - name: insights
+    description: In-demand skills and CV performance
 paths:
   /healthz:
     get:
@@ -138,6 +142,21 @@ paths:
       responses:
         "204":
           description: Deleted
+
+  /cvs/{id}/review:
+    parameters:
+      - $ref: "#/components/parameters/IdParam"
+    post:
+      operationId: reviewCv
+      tags: [cvs]
+      summary: AI CV check (ATS readiness and clarity) with concrete, truthful fixes
+      responses:
+        "200":
+          description: CV with review
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Cv"
 
   /answers:
     get:
@@ -248,6 +267,34 @@ paths:
       responses:
         "200":
           description: Match detail with tailored material
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MatchDetail"
+  /matches/{id}/kit:
+    parameters:
+      - $ref: "#/components/parameters/IdParam"
+    post:
+      operationId: buildApplicationKit
+      tags: [matches]
+      summary: Prepare answers to common application form questions from the answers bank and CV
+      responses:
+        "200":
+          description: Match detail with form answers
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MatchDetail"
+  /matches/{id}/interview-prep:
+    parameters:
+      - $ref: "#/components/parameters/IdParam"
+    post:
+      operationId: prepareInterview
+      tags: [matches]
+      summary: Interview prep for this job (intro, likely questions with answer pointers, questions to ask)
+      responses:
+        "200":
+          description: Match detail with interview prep
           content:
             application/json:
               schema:
@@ -363,6 +410,84 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Application"
+
+  /outreach:
+    get:
+      operationId: listOutreach
+      tags: [outreach]
+      summary: List hiring posts and freelance jobs the user has analysed
+      responses:
+        "200":
+          description: Outreach items, newest first
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Outreach"
+    post:
+      operationId: createOutreach
+      tags: [outreach]
+      summary: Analyse a pasted hiring post or freelance job; score it and draft an email, DM or proposal
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OutreachInput"
+      responses:
+        "201":
+          description: Analysed item
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Outreach"
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /outreach/{id}:
+    parameters:
+      - $ref: "#/components/parameters/IdParam"
+    patch:
+      operationId: updateOutreach
+      tags: [outreach]
+      summary: Edit the draft or mark it sent or skipped
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OutreachUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Outreach"
+    delete:
+      operationId: deleteOutreach
+      tags: [outreach]
+      summary: Delete an outreach item
+      responses:
+        "204":
+          description: Deleted
+
+  /insights:
+    get:
+      operationId: getInsights
+      tags: [insights]
+      summary: Skills employers ask for across your scored jobs, and how each CV performs
+      responses:
+        "200":
+          description: Insights
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Insights"
 
   /connections:
     get:
@@ -519,6 +644,8 @@ components:
         visaStatus: { oneOf: [{ $ref: "#/components/schemas/VisaStatus" }, { type: "null" }] }
         noticePeriodDays: { type: [integer, "null"] }
         excludedCompanies: { type: array, items: { type: string } }
+        excludedTitles: { type: array, items: { type: string }, description: Job titles (or words in titles) to never match }
+        autoPrepareScore: { type: [integer, "null"], description: Matches at or above this score are prepared automatically and queued as ready to apply. Null means off. }
         minMatchScore: { type: integer, description: Matches below this score are hidden (0-100) }
         plan: { $ref: "#/components/schemas/Plan" }
         selectedPortal: { oneOf: [{ $ref: "#/components/schemas/Portal" }, { type: "null" }] }
@@ -541,6 +668,8 @@ components:
         - visaStatus
         - noticePeriodDays
         - excludedCompanies
+        - excludedTitles
+        - autoPrepareScore
         - minMatchScore
         - plan
         - selectedPortal
@@ -563,6 +692,8 @@ components:
         visaStatus: { oneOf: [{ $ref: "#/components/schemas/VisaStatus" }, { type: "null" }] }
         noticePeriodDays: { type: [integer, "null"] }
         excludedCompanies: { type: array, items: { type: string } }
+        excludedTitles: { type: array, items: { type: string } }
+        autoPrepareScore: { type: [integer, "null"], minimum: 50, maximum: 100 }
         minMatchScore: { type: integer, minimum: 0, maximum: 100 }
         plan: { $ref: "#/components/schemas/Plan" }
         selectedPortal: { oneOf: [{ $ref: "#/components/schemas/Portal" }, { type: "null" }] }
@@ -582,8 +713,26 @@ components:
         yearsExperience: { type: [number, "null"] }
         wordCount: { type: integer }
         textPreview: { type: string, description: First ~600 characters of extracted text }
+        review: { oneOf: [{ $ref: "#/components/schemas/CvReview" }, { type: "null" }] }
+        reviewedAt: { type: [string, "null"], format: date-time }
         createdAt: { type: string, format: date-time }
-      required: [id, label, fileName, isDefault, summary, skills, titles, yearsExperience, wordCount, textPreview, createdAt]
+      required: [id, label, fileName, isDefault, summary, skills, titles, yearsExperience, wordCount, textPreview, review, reviewedAt, createdAt]
+    CvReview:
+      type: object
+      properties:
+        score: { type: integer, description: 0-100 ATS readiness and clarity }
+        verdict: { type: string }
+        strengths: { type: array, items: { type: string } }
+        fixes:
+          type: array
+          items:
+            type: object
+            properties:
+              issue: { type: string }
+              fix: { type: string }
+            required: [issue, fix]
+        missingSkills: { type: array, items: { type: string }, description: Skills employers often ask for that this CV does not show. Add only if you really have them. }
+      required: [score, verdict, strengths, fixes, missingSkills]
     CvUpload:
       type: object
       properties:
@@ -652,9 +801,90 @@ components:
         cvId: { type: [integer, "null"] }
         cvLabel: { type: [string, "null"] }
         scoredBy: { type: string, enum: [ai, keywords] }
+        bucket: { $ref: "#/components/schemas/MatchBucket" }
+        mustHavesMet: { type: integer }
+        mustHavesTotal: { type: integer }
         hasTailoring: { type: boolean }
+        hasKit: { type: boolean }
+        hasInterviewPrep: { type: boolean }
+        autoPrepared: { type: boolean }
         createdAt: { type: string, format: date-time }
-      required: [id, job, score, verdict, strengths, gaps, status, cvId, cvLabel, scoredBy, hasTailoring, createdAt]
+      required: [id, job, score, verdict, strengths, gaps, status, cvId, cvLabel, scoredBy, bucket, mustHavesMet, mustHavesTotal, hasTailoring, hasKit, hasInterviewPrep, autoPrepared, createdAt]
+    MatchBucket:
+      type: string
+      enum: [apply_now, tailor, stretch, skip]
+      description: 80+ apply now, 65-79 apply with tailoring, 50-64 stretch, under 50 skip
+    Requirement:
+      type: object
+      properties:
+        skill: { type: string, description: Short canonical skill name }
+        requirement: { type: string }
+        type: { type: string, enum: [must, nice] }
+        status: { type: string, enum: [met, partial, gap] }
+        evidence: { type: [string, "null"], description: CV line that meets it }
+      required: [skill, requirement, type, status, evidence]
+    ScoreAdjustment:
+      type: object
+      properties:
+        points: { type: integer }
+        reason: { type: string }
+      required: [points, reason]
+    TailoredCv:
+      type: object
+      properties:
+        headline: { type: string }
+        summary: { type: string }
+        skills: { type: array, items: { type: string } }
+        experience:
+          type: array
+          items:
+            type: object
+            properties:
+              title: { type: string }
+              company: { type: string }
+              dates: { type: string }
+              bullets: { type: array, items: { type: string } }
+            required: [title, company, dates, bullets]
+        education:
+          type: array
+          items:
+            type: object
+            properties:
+              degree: { type: string }
+              school: { type: string }
+              dates: { type: string }
+            required: [degree, school, dates]
+        certifications: { type: array, items: { type: string } }
+        languages: { type: array, items: { type: string } }
+      required: [headline, summary, skills, experience, education, certifications, languages]
+    KeywordCheck:
+      type: object
+      properties:
+        keyword: { type: string }
+        inCv: { type: boolean }
+      required: [keyword, inCv]
+    FormAnswer:
+      type: object
+      properties:
+        question: { type: string }
+        answer: { type: string }
+        source: { type: string, enum: [answers_bank, cv, profile, no_info] }
+      required: [question, answer, source]
+    InterviewPrep:
+      type: object
+      properties:
+        intro: { type: string, description: 30-second introduction }
+        talkingPoints: { type: array, items: { type: string } }
+        likelyQuestions:
+          type: array
+          items:
+            type: object
+            properties:
+              question: { type: string }
+              pointer: { type: string }
+            required: [question, pointer]
+        questionsToAsk: { type: array, items: { type: string } }
+      required: [intro, talkingPoints, likelyQuestions, questionsToAsk]
     MatchDetail:
       allOf:
         - $ref: "#/components/schemas/Match"
@@ -665,7 +895,22 @@ components:
             tailoredHighlights: { type: array, items: { type: string } }
             coverNote: { type: [string, "null"] }
             openQuestions: { type: array, items: { $ref: "#/components/schemas/PendingQuestion" } }
-          required: [description, tailoredSummary, tailoredHighlights, coverNote, openQuestions]
+            requirements: { type: array, items: { $ref: "#/components/schemas/Requirement" } }
+            adjustments: { type: array, items: { $ref: "#/components/schemas/ScoreAdjustment" } }
+            tailoredCv: { oneOf: [{ $ref: "#/components/schemas/TailoredCv" }, { type: "null" }] }
+            keywords: { type: array, items: { $ref: "#/components/schemas/KeywordCheck" } }
+            formAnswers: { type: array, items: { $ref: "#/components/schemas/FormAnswer" } }
+            interviewPrep: { oneOf: [{ $ref: "#/components/schemas/InterviewPrep" }, { type: "null" }] }
+            candidate:
+              type: object
+              description: Contact block for the tailored CV header
+              properties:
+                fullName: { type: [string, "null"] }
+                email: { type: [string, "null"] }
+                phone: { type: [string, "null"] }
+                city: { type: [string, "null"] }
+              required: [fullName, email, phone, city]
+          required: [description, tailoredSummary, tailoredHighlights, coverNote, openQuestions, requirements, adjustments, tailoredCv, keywords, formAnswers, interviewPrep, candidate]
     SkipInput:
       type: object
       properties:
@@ -701,18 +946,95 @@ components:
         matchId: { type: integer }
         job: { $ref: "#/components/schemas/Job" }
         score: { type: integer }
+        cvLabel: { type: [string, "null"], description: CV version used }
         status: { $ref: "#/components/schemas/ApplicationStatus" }
         channel: { type: string, enum: [company_site, email, indeed, naukrigulf, bayt, linkedin] }
         notes: { type: [string, "null"] }
         submittedAt: { type: [string, "null"], format: date-time }
         updatedAt: { type: string, format: date-time }
         createdAt: { type: string, format: date-time }
-      required: [id, matchId, job, score, status, channel, notes, submittedAt, updatedAt, createdAt]
+      required: [id, matchId, job, score, cvLabel, status, channel, notes, submittedAt, updatedAt, createdAt]
     ApplicationUpdate:
       type: object
       properties:
         status: { $ref: "#/components/schemas/ApplicationStatus" }
         notes: { type: [string, "null"] }
+
+    OutreachKind:
+      type: string
+      enum: [hiring_post, freelance]
+    Outreach:
+      type: object
+      properties:
+        id: { type: integer }
+        kind: { $ref: "#/components/schemas/OutreachKind" }
+        url: { type: [string, "null"] }
+        company: { type: [string, "null"] }
+        role: { type: string }
+        contactEmail: { type: [string, "null"] }
+        score: { type: integer }
+        scoreScale: { type: integer, description: 100 for hiring posts, 10 for freelance jobs }
+        verdict: { type: string }
+        strengths: { type: array, items: { type: string } }
+        gaps: { type: array, items: { type: string } }
+        flags: { type: array, items: { type: string }, description: Client or post risk flags }
+        channel: { type: string, enum: [email, dm, proposal, none], description: none when the fit is too weak to draft }
+        subject: { type: [string, "null"] }
+        message: { type: [string, "null"] }
+        prep: { oneOf: [{ $ref: "#/components/schemas/InterviewPrep" }, { type: "null" }] }
+        status: { type: string, enum: [draft, sent, skipped] }
+        sourceText: { type: string }
+        createdAt: { type: string, format: date-time }
+      required: [id, kind, url, company, role, contactEmail, score, scoreScale, verdict, strengths, gaps, flags, channel, subject, message, prep, status, sourceText, createdAt]
+    OutreachInput:
+      type: object
+      properties:
+        kind: { $ref: "#/components/schemas/OutreachKind" }
+        text: { type: string, minLength: 40, maxLength: 20000 }
+        url: { type: [string, "null"] }
+      required: [kind, text]
+    OutreachUpdate:
+      type: object
+      properties:
+        status: { type: string, enum: [draft, sent, skipped] }
+        subject: { type: [string, "null"] }
+        message: { type: [string, "null"] }
+    Insights:
+      type: object
+      properties:
+        jobsAnalyzed: { type: integer }
+        topSkills:
+          type: array
+          items:
+            type: object
+            properties:
+              skill: { type: string }
+              demand: { type: integer, description: Number of scored jobs asking for it }
+              mustHave: { type: integer, description: How many of those list it as a must-have }
+              status: { type: string, enum: [met, partial, gap] }
+            required: [skill, demand, mustHave, status]
+        cvPerformance:
+          type: array
+          items:
+            type: object
+            properties:
+              cvId: { type: integer }
+              label: { type: string }
+              matches: { type: integer }
+              averageScore: { type: [integer, "null"] }
+              applications: { type: integer }
+              interviews: { type: integer }
+              offers: { type: integer }
+            required: [cvId, label, matches, averageScore, applications, interviews, offers]
+        buckets:
+          type: array
+          items:
+            type: object
+            properties:
+              bucket: { $ref: "#/components/schemas/MatchBucket" }
+              count: { type: integer }
+            required: [bucket, count]
+      required: [jobsAnalyzed, topSkills, cvPerformance, buckets]
 
     Connection:
       type: object

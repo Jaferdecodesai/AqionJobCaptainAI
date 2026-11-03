@@ -6,6 +6,7 @@ import {
   boolean,
   timestamp,
   real,
+  jsonb,
   uniqueIndex,
   index,
 } from "drizzle-orm/pg-core";
@@ -27,6 +28,10 @@ export const usersTable = pgTable("users", {
   visaStatus: text("visa_status"),
   noticePeriodDays: integer("notice_period_days"),
   excludedCompanies: text("excluded_companies").array().notNull().default([]),
+  excludedTitles: text("excluded_titles").array().notNull().default([]),
+  /** Matches at or above this score are prepared automatically (tailored CV,
+   * cover letter, form answers) and queued as ready to apply. Null = off. */
+  autoPrepareScore: integer("auto_prepare_score"),
   minMatchScore: integer("min_match_score").notNull().default(60),
   plan: text("plan").notNull().default("single"),
   selectedPortal: text("selected_portal"),
@@ -50,6 +55,8 @@ export const cvsTable = pgTable(
     skills: text("skills").array().notNull().default([]),
     titles: text("titles").array().notNull().default([]),
     yearsExperience: real("years_experience"),
+    review: jsonb("review").$type<CvReview>(),
+    reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index("cvs_user_idx").on(t.userId)],
@@ -130,6 +137,13 @@ export const matchesTable = pgTable(
     tailoredHighlights: text("tailored_highlights").array().notNull().default([]),
     coverNote: text("cover_note"),
     skipReason: text("skip_reason"),
+    requirements: jsonb("requirements").$type<Requirement[]>().notNull().default([]),
+    adjustments: jsonb("adjustments").$type<ScoreAdjustment[]>().notNull().default([]),
+    tailoredCv: jsonb("tailored_cv").$type<TailoredCv>(),
+    keywords: jsonb("keywords").$type<KeywordCheck[]>().notNull().default([]),
+    formAnswers: jsonb("form_answers").$type<FormAnswer[]>().notNull().default([]),
+    interviewPrep: jsonb("interview_prep").$type<InterviewPrep>(),
+    autoPrepared: boolean("auto_prepared").notNull().default(false),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [uniqueIndex("matches_user_job_idx").on(t.userId, t.jobId)],
@@ -207,7 +221,81 @@ export const runsTable = pgTable(
   ],
 );
 
+/** Hiring posts (email/DM outreach) and freelance jobs (proposals) pasted by the user. */
+export const outreachTable = pgTable(
+  "outreach",
+  {
+    id: serial("id").primaryKey(),
+    userId: integer("user_id")
+      .notNull()
+      .references(() => usersTable.id, { onDelete: "cascade" }),
+    kind: text("kind").notNull(),
+    sourceText: text("source_text").notNull(),
+    url: text("url"),
+    company: text("company"),
+    role: text("role").notNull(),
+    contactEmail: text("contact_email"),
+    score: integer("score").notNull(),
+    scoreScale: integer("score_scale").notNull(),
+    verdict: text("verdict").notNull(),
+    strengths: text("strengths").array().notNull().default([]),
+    gaps: text("gaps").array().notNull().default([]),
+    flags: text("flags").array().notNull().default([]),
+    channel: text("channel").notNull(),
+    subject: text("subject"),
+    message: text("message"),
+    prep: jsonb("prep").$type<InterviewPrep>(),
+    status: text("status").notNull().default("draft"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("outreach_user_idx").on(t.userId, t.createdAt)],
+);
+
+export interface Requirement {
+  skill: string;
+  requirement: string;
+  type: "must" | "nice";
+  status: "met" | "partial" | "gap";
+  evidence: string | null;
+}
+export interface ScoreAdjustment {
+  points: number;
+  reason: string;
+}
+export interface TailoredCv {
+  headline: string;
+  summary: string;
+  skills: string[];
+  experience: { title: string; company: string; dates: string; bullets: string[] }[];
+  education: { degree: string; school: string; dates: string }[];
+  certifications: string[];
+  languages: string[];
+}
+export interface KeywordCheck {
+  keyword: string;
+  inCv: boolean;
+}
+export interface FormAnswer {
+  question: string;
+  answer: string;
+  source: "answers_bank" | "cv" | "profile" | "no_info";
+}
+export interface InterviewPrep {
+  intro: string;
+  talkingPoints: string[];
+  likelyQuestions: { question: string; pointer: string }[];
+  questionsToAsk: string[];
+}
+export interface CvReview {
+  score: number;
+  verdict: string;
+  strengths: string[];
+  fixes: { issue: string; fix: string }[];
+  missingSkills: string[];
+}
+
 export type User = typeof usersTable.$inferSelect;
+export type OutreachRow = typeof outreachTable.$inferSelect;
 export type CvRow = typeof cvsTable.$inferSelect;
 export type AnswerRow = typeof answersTable.$inferSelect;
 export type EmployerRow = typeof employersTable.$inferSelect;

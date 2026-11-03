@@ -65,9 +65,11 @@ id = "ybg9LnbPMgjfZvIWICSIf"
 uri = "file://.local/outputs/HireRun-Investor-Pitch.pdf"
 type = "pdf"
 title = "HireRun Investor Pitch.pdf"
+logical_id = "992b0343-78cc-4325-a3be-5d1bc1080bd9"
 
 [[outputs]]
 id = "6trlDWEm8G3vi_OukfOcv"
 uri = "file://.local/outputs/HireRun-Investor-Pitch.pptx"
 type = "slides"
 title = "HireRun Investor Pitch.pptx"
+logical_id = "13648dc4-7e88-423a-a6de-d89eeec588a2"

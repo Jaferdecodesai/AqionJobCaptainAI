@@ -80,7 +80,7 @@ function normaliseWorkMode(v: unknown): FetchedJob["workMode"] {
 
 async function getJson(url: string): Promise<unknown> {
   const res = await fetch(url, {
-    headers: { "User-Agent": "HireRun/1.0 (+job discovery)" },
+    headers: { "User-Agent": "HireHunt/1.0 (+job discovery)" },
     signal: AbortSignal.timeout(20000),
   });
   if (!res.ok) throw new Error(`${res.status} from ${new URL(url).host}`);

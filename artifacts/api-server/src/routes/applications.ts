@@ -1,5 +1,5 @@
 import { Router, type IRouter } from "express";
-import { db, applicationsTable, jobsTable, matchesTable } from "@workspace/db";
+import { db, applicationsTable, cvsTable, jobsTable, matchesTable } from "@workspace/db";
 import { and, desc, eq } from "drizzle-orm";
 import {
   ListApplicationsResponse,
@@ -23,13 +23,14 @@ const STATUS_WORDS: Record<string, string> = {
 
 router.get("/applications", async (req, res) => {
   const rows = await db
-    .select({ a: applicationsTable, m: matchesTable, j: jobsTable })
+    .select({ a: applicationsTable, m: matchesTable, j: jobsTable, cvLabel: cvsTable.label })
     .from(applicationsTable)
     .innerJoin(matchesTable, eq(matchesTable.id, applicationsTable.matchId))
     .innerJoin(jobsTable, eq(jobsTable.id, matchesTable.jobId))
+    .leftJoin(cvsTable, eq(cvsTable.id, matchesTable.cvId))
     .where(eq(applicationsTable.userId, req.user!.id))
     .orderBy(desc(applicationsTable.updatedAt));
-  res.json(ListApplicationsResponse.parse(rows.map((r) => serializeApplication(r.a, r.m, r.j))));
+  res.json(ListApplicationsResponse.parse(rows.map((r) => serializeApplication(r.a, r.m, r.j, r.cvLabel ?? null))));
 });
 
 router.patch("/applications/:id", async (req, res) => {
@@ -66,9 +67,10 @@ router.patch("/applications/:id", async (req, res) => {
     .where(eq(applicationsTable.id, id))
     .returning();
   const [row] = await db
-    .select({ m: matchesTable, j: jobsTable })
+    .select({ m: matchesTable, j: jobsTable, cvLabel: cvsTable.label })
     .from(matchesTable)
     .innerJoin(jobsTable, eq(jobsTable.id, matchesTable.jobId))
+    .leftJoin(cvsTable, eq(cvsTable.id, matchesTable.cvId))
     .where(eq(matchesTable.id, a.matchId));
   if (status && status !== existing.status) {
     await logActivity(
@@ -77,7 +79,7 @@ router.patch("/applications/:id", async (req, res) => {
       `Marked ${row.j.title} at ${row.j.company} ${STATUS_WORDS[status] ?? status}`,
     );
   }
-  res.json(UpdateApplicationResponse.parse(serializeApplication(a, row.m, row.j)));
+  res.json(UpdateApplicationResponse.parse(serializeApplication(a, row.m, row.j, row.cvLabel ?? null)));
 });
 
 export default router;

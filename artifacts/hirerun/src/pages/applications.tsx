@@ -33,7 +33,7 @@ export default function Applications() {
   return (
     <div>
       <PageHeader eyebrow="Applications" title={<>Every role you <span className="serif text-sand">said yes</span> to.</>} sub="Track each one from ready to offer. Notes stay private to you." />
-      <div className="mb-6 flex items-start gap-3 rounded-[16px] border border-[#333247] bg-[#191A2A] p-4 text-[13px] text-[#C5C4DE]" data-testid="banner-submission">
+      <div className="mb-6 flex items-start gap-3 rounded-[16px] border border-line bg-[#F1F1EF] p-4 text-[13px] text-pink-deep" data-testid="banner-submission">
         <Info size={16} className="mt-0.5 shrink-0 text-indigo-soft" />
         <p>In this release you submit on the company's own site using the job link, then mark it <span className="text-text">Submitted</span> here. Automatic submission comes next, and will still only send what you approved.</p>
       </div>
@@ -66,7 +66,7 @@ function AppRow({ a, i }: { a: Application; i: number }) {
   const st = STATUS[a.status];
   const save = (data: { status?: ApplicationStatus; notes?: string | null }, msg?: string) =>
     update.mutate({ id: a.id, data }, {
-      onSuccess: () => { refresh("applications", "summary", "activity"); if (msg) toast({ title: msg }); },
+      onSuccess: () => { refresh("applications", "summary", "activity", "insights"); if (msg) toast({ title: msg }); },
       onError: (e) => toast({ title: "Could not update", description: errMsg(e) }),
     });
 
@@ -76,7 +76,7 @@ function AppRow({ a, i }: { a: Application; i: number }) {
         <CompanyBadge name={a.job.company} />
         <div className="min-w-0 flex-1">
           <Link href={`/app/matches/${a.matchId}`} className="block truncate text-[15px] font-medium hover:text-indigo-soft">{a.job.title}</Link>
-          <div className="mt-0.5 truncate text-[12px] text-dim">{a.job.company} · {a.job.location} · via {channelLabel[a.channel]}</div>
+          <div className="mt-0.5 truncate text-[12px] text-dim">{a.job.company} · {a.job.location} · via {channelLabel[a.channel]}{a.cvLabel ? <> · CV <span className="text-text">{a.cvLabel}</span></> : null}</div>
           <div className="mt-1 text-[11px] text-dim">{a.submittedAt ? `Submitted ${gulfDateTime(a.submittedAt)}` : `Approved ${ago(a.createdAt)}`} · updated {ago(a.updatedAt)}</div>
         </div>
         <ScoreRing score={a.score} size={42} stroke={3} />
@@ -107,7 +107,7 @@ function AppRow({ a, i }: { a: Application; i: number }) {
           </div>
         </div>
       ) : a.notes ? (
-        <p className="mt-3 border-t border-line pt-3 text-[12.5px] text-[#BFC3D0]">{a.notes}</p>
+        <p className="mt-3 border-t border-line pt-3 text-[12.5px] text-[#3A3836]">{a.notes}</p>
       ) : null}
     </motion.div>
   );

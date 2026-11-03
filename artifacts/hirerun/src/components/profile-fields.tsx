@@ -18,6 +18,8 @@ export type ProfileDraft = {
   visaStatus: VisaStatus | "";
   noticePeriodDays: string;
   excludedCompanies: string[];
+  excludedTitles: string[];
+  autoPrepareScore: number | null;
   minMatchScore: number;
 };
 
@@ -36,6 +38,8 @@ export function toDraft(p?: Profile | null): ProfileDraft {
     visaStatus: p?.visaStatus ?? "",
     noticePeriodDays: p?.noticePeriodDays != null ? String(p.noticePeriodDays) : "",
     excludedCompanies: p?.excludedCompanies ?? [],
+    excludedTitles: p?.excludedTitles ?? [],
+    autoPrepareScore: p?.autoPrepareScore ?? null,
     minMatchScore: p?.minMatchScore ?? 60,
   };
 }
@@ -58,6 +62,8 @@ export function fromDraft(d: ProfileDraft): ProfileInput {
     visaStatus: d.visaStatus || null,
     noticePeriodDays: num(d.noticePeriodDays),
     excludedCompanies: d.excludedCompanies,
+    excludedTitles: d.excludedTitles,
+    autoPrepareScore: d.autoPrepareScore == null ? null : Math.round(d.autoPrepareScore),
     minMatchScore: Math.round(d.minMatchScore),
   };
 }
@@ -66,7 +72,7 @@ function Section({ title, sub, children }: { title: string; sub: string; childre
   return (
     <div className="grid gap-6 border-t border-line py-8 first:border-t-0 first:pt-0 md:grid-cols-[220px_1fr]">
       <div>
-        <div className="text-[14px] font-medium">{title}</div>
+        <div className="font-display text-[15px]">{title}</div>
         <p className="mt-1 text-[12px] text-dim">{sub}</p>
       </div>
       <div className="grid gap-4 sm:grid-cols-2">{children}</div>
@@ -117,7 +123,7 @@ export function ProfileFields({ value: d, onChange }: { value: ProfileDraft; onC
                 key={m}
                 data-testid={`toggle-workmode-${m}`}
                 onClick={() => toggleMode(m)}
-                className={cn("hr-btn hr-btn-sm", d.workModes.includes(m) && "!border-indigo !bg-[#232239] !text-indigo-soft")}
+                className={cn("hr-btn hr-btn-sm hr-btn-outline", d.workModes.includes(m) && "!border-transparent !bg-pink")}
               >
                 {workModeLabel[m]}
               </button>
@@ -158,9 +164,29 @@ export function ProfileFields({ value: d, onChange }: { value: ProfileDraft; onC
             data-testid="input-minMatchScore"
             value={d.minMatchScore}
             onChange={(e) => set("minMatchScore", Number(e.target.value))}
-            className="w-full accent-[#6E6BFF]"
+            className="w-full accent-[#B83A5E]"
           />
         </Field>
+        <Field label="Never match these titles" className="sm:col-span-2" hint="Whole titles or single words, e.g. Intern, Sales Executive, Night shift.">
+          <TagInput testId="input-excludedTitles" value={d.excludedTitles} onChange={(v) => set("excludedTitles", v)} placeholder="Job title or word" />
+        </Field>
+      </Section>
+
+      <Section title="Auto-prepare rule" sub="Strong matches get their full pack ready before you look. You still press submit.">
+        <div className="sm:col-span-2">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <span className="text-[13.5px]" data-testid="text-autoprepare">
+              {d.autoPrepareScore == null ? "Off. Nothing is prepared until you ask." : <>Matches scoring <span className="mono font-medium">{d.autoPrepareScore}+</span> get a tailored CV, cover letter and form answers, queued as ready to apply.</>}
+            </span>
+            <button type="button" className={cn("hr-btn hr-btn-sm", d.autoPrepareScore == null ? "hr-btn-mint" : "hr-btn-outline")} onClick={() => set("autoPrepareScore", d.autoPrepareScore == null ? 80 : null)} data-testid="button-toggle-autoprepare">
+              {d.autoPrepareScore == null ? "Turn on" : "Turn off"}
+            </button>
+          </div>
+          {d.autoPrepareScore != null && (
+            <input type="range" min={50} max={100} step={1} value={d.autoPrepareScore} onChange={(e) => set("autoPrepareScore", Number(e.target.value))} className="mt-4 w-full accent-[#B83A5E]" data-testid="input-autoPrepareScore" />
+          )}
+          <p className="mt-2 text-[12px] text-dim">80 is a sensible start: it matches the Apply now bucket. Nothing is ever submitted for you.</p>
+        </div>
       </Section>
     </div>
   );
