@@ -22,7 +22,7 @@ const kindIcon: Record<ActivityItemKind, typeof Activity> = {
   run: Radar, match: CheckCheck, approval: Check, skip: X, question: CircleHelp, application: Send, cv: FileText, profile: UserRound,
 };
 const kindTone: Record<ActivityItemKind, string> = {
-  run: "#18181A", match: "#18181A", approval: "#009E5B", skip: "#797980", question: "#C46C00", application: "#009E5B", cv: "#18181A", profile: "#797980",
+  run: "#673DE6", match: "#673DE6", approval: "#009E5B", skip: "#797980", question: "#C46C00", application: "#009E5B", cv: "#673DE6", profile: "#797980",
 };
 
 const item = { hidden: { opacity: 0, y: 10 }, show: { opacity: 1, y: 0, transition: { type: "spring" as const, stiffness: 320, damping: 30 } } };
@@ -88,8 +88,8 @@ export default function Today() {
       ) : (
         <motion.div variants={{ show: { transition: { staggerChildren: 0.045 } } }} initial="hidden" animate="show" className="grid gap-4 md:grid-cols-3">
           {/* Hero: interviews */}
-          <motion.section variants={item} className="hr-card relative overflow-hidden p-7 md:col-span-2" style={{ background: "linear-gradient(118deg,#E9E9EC,#F5F5F6 58%,#DCF8E3)" }} data-testid="card-interviews">
-            <div className="pointer-events-none absolute -right-20 -top-20 h-72 w-72 rounded-full bg-[radial-gradient(closest-side,#18181A55,transparent)]" />
+          <motion.section variants={item} className="hr-card relative overflow-hidden p-7 md:col-span-2" style={{ background: "linear-gradient(118deg,#E6E8FF,#F5F6FF 58%,#DCF8E3)" }} data-testid="card-interviews">
+            <div className="pointer-events-none absolute -right-20 -top-20 h-72 w-72 rounded-full bg-[radial-gradient(closest-side,#673DE655,transparent)]" />
             <div className="flex items-center justify-between text-[13px] text-[#36363B]">
               <span>Interviews</span>
               <span className="rounded-md border border-line px-2 py-0.5 text-[10px] tracking-wider text-sand">THE NUMBER THAT MATTERS</span>
@@ -133,7 +133,7 @@ export default function Today() {
             </div>
           </motion.section>
 
-          <Stat variants href="/app/approvals" label="Awaiting your approval" value={s.newMatches} tone="#18181A" icon={CheckCheck} sub="Scored, truth-checked, prepared. Needs your green light." testId="card-new-matches" />
+          <Stat variants href="/app/approvals" label="Awaiting your approval" value={s.newMatches} tone="#673DE6" icon={CheckCheck} sub="Scored, truth-checked, prepared. Needs your green light." testId="card-new-matches" />
           <Stat variants href="/app/pending" label="Questions for you" value={s.needsAnswer} tone="#C46C00" icon={CircleHelp} sub="Facts only you know. We would rather ask than assume." testId="card-needs-answer" />
           <Stat variants href="/app/applications" label="Ready to submit" value={s.readyToSubmit} tone="#009E5B" icon={Send} sub="Approved. Apply on the company site, then mark it submitted." testId="card-ready" />
         </motion.div>
@@ -199,7 +199,7 @@ export default function Today() {
                   <div key={f.stage}>
                     <div className="mb-1.5 flex justify-between text-[12px]"><span className="text-[#36363B]">{f.stage}</span><span className="mono">{f.count}</span></div>
                     <div className="h-2 overflow-hidden rounded-full bg-[#F5F5F6]">
-                      <motion.div className="h-full rounded-full" style={{ background: ["#DEDEE2", "#18181A", "#9D9EA4", "#18181A", "#7CE5A2", "#009E5B"][i % 6], transformOrigin: "left" }} initial={{ scaleX: 0 }} animate={{ scaleX: Math.max(0.02, f.count / maxFunnel) }} transition={{ type: "spring", stiffness: 120, damping: 22, delay: i * 0.05 }} />
+                      <motion.div className="h-full rounded-full" style={{ background: ["#DEDEE2", "#673DE6", "#9D99FF", "#673DE6", "#7CE5A2", "#009E5B"][i % 6], transformOrigin: "left" }} initial={{ scaleX: 0 }} animate={{ scaleX: Math.max(0.02, f.count / maxFunnel) }} transition={{ type: "spring", stiffness: 120, damping: 22, delay: i * 0.05 }} />
                     </div>
                   </div>
                 ))}

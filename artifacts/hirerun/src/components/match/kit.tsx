@@ -41,8 +41,8 @@ export function KeywordCheckList({ keywords }: { keywords: KeywordCheck[] }) {
 const sourceMeta = {
   answers_bank: { label: "Answers bank", icon: BookOpen, bg: "#DCF8E3", fg: "#007A49" },
   cv: { label: "Your CV", icon: FileText, bg: "#E9E9EC", fg: "#222225" },
-  profile: { label: "Profile", icon: UserRound, bg: "#E9E9EC", fg: "#18181A" },
-  no_info: { label: "No info", icon: AlertTriangle, bg: "#E9E9EC", fg: "#18181A" },
+  profile: { label: "Profile", icon: UserRound, bg: "#E6E8FF", fg: "#331C74" },
+  no_info: { label: "No info", icon: AlertTriangle, bg: "#E6E8FF", fg: "#331C74" },
 } as const;
 
 export function FormAnswers({ answers }: { answers: FormAnswer[] }) {
@@ -67,7 +67,7 @@ export function FormAnswers({ answers }: { answers: FormAnswer[] }) {
                 <span className="inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[10px]" style={{ background: s.bg, color: s.fg }}><Icon size={10} /> {s.label}</span>
               </div>
               {none ? (
-                <p className="mt-1.5 text-[12.5px] text-[#18181A]">HireHunt has no truthful answer for this. Answer it yourself on the form{a.answer ? `: ${a.answer}` : "."}</p>
+                <p className="mt-1.5 text-[12.5px] text-[#331C74]">HireHunt has no truthful answer for this. Answer it yourself on the form{a.answer ? `: ${a.answer}` : "."}</p>
               ) : (
                 <div className="mt-1.5 flex items-end justify-between gap-2">
                   <p className="text-[13px] leading-relaxed text-[#36363B]">{a.answer}</p>

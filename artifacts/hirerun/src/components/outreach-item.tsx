@@ -22,7 +22,7 @@ export function OutreachScore({ o, size = 64 }: { o: Outreach; size?: number }) 
 }
 
 const statusChip: Record<string, { bg: string; fg: string; label: string }> = {
-  draft: { bg: "#E9E9EC", fg: "#18181A", label: "Draft" },
+  draft: { bg: "#E6E8FF", fg: "#331C74", label: "Draft" },
   sent: { bg: "#DCF8E3", fg: "#007A49", label: "Sent" },
   skipped: { bg: "#E9E9EC", fg: "#58585E", label: "Skipped" },
 };
