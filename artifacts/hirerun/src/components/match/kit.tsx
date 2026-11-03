@@ -42,7 +42,7 @@ const sourceMeta = {
   answers_bank: { label: "Answers bank", icon: BookOpen, bg: "#DCF5E9", fg: "#136C48" },
   cv: { label: "Your CV", icon: FileText, bg: "#E5E7EE", fg: "#262A36" },
   profile: { label: "Profile", icon: UserRound, bg: "#E4E6F2", fg: "#3A4170" },
-  no_info: { label: "No info", icon: AlertTriangle, bg: "#ECEBFF", fg: "#3D39C4" },
+  no_info: { label: "No info", icon: AlertTriangle, bg: "#FFEDE4", fg: "#9A3412" },
 } as const;
 
 export function FormAnswers({ answers }: { answers: FormAnswer[] }) {
@@ -67,7 +67,7 @@ export function FormAnswers({ answers }: { answers: FormAnswer[] }) {
                 <span className="inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[10px]" style={{ background: s.bg, color: s.fg }}><Icon size={10} /> {s.label}</span>
               </div>
               {none ? (
-                <p className="mt-1.5 text-[12.5px] text-[#3D39C4]">HireHunt has no truthful answer for this. Answer it yourself on the form{a.answer ? `: ${a.answer}` : "."}</p>
+                <p className="mt-1.5 text-[12.5px] text-[#9A3412]">HireHunt has no truthful answer for this. Answer it yourself on the form{a.answer ? `: ${a.answer}` : "."}</p>
               ) : (
                 <div className="mt-1.5 flex items-end justify-between gap-2">
                   <p className="text-[13px] leading-relaxed text-[#2F3340]">{a.answer}</p>

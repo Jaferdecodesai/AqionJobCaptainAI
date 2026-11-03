@@ -113,7 +113,7 @@ export default function MatchDetailPage() {
                 <Chip>{sourceLabel[m.job.source]}</Chip>
                 {m.cvLabel && <Chip>CV · {m.cvLabel}</Chip>}
                 <Chip>{m.scoredBy === "ai" ? "AI scored" : "Keyword scored"}</Chip>
-                <Chip testId="chip-match-status" bg={m.status === "approved" ? "#DCF5E9" : m.status === "needs_answer" ? "#ECEBFF" : undefined}>
+                <Chip testId="chip-match-status" bg={m.status === "approved" ? "#DCF5E9" : m.status === "needs_answer" ? "#FFEDE4" : undefined}>
                   {m.status === "needs_answer" ? "Needs your answer" : m.status[0].toUpperCase() + m.status.slice(1)}
                 </Chip>
               </div>

@@ -8,7 +8,7 @@ export function LogoMark({ size = 28, className }: { size?: number; className?: 
   return (
     <svg width={size} height={size} viewBox="0 0 64 64" fill="none" className={className} aria-hidden>
       <g transform="rotate(-13 32 32)">
-        <path d="M17 48 30 15h12l-6.5 14.5H50L36.5 50h-11l7.5-12.5h-8L20 48Z" fill="#6E6BFF" />
+        <path d="M17 48 30 15h12l-6.5 14.5H50L36.5 50h-11l7.5-12.5h-8L20 48Z" fill="#FF5A1F" />
         <circle cx="47" cy="17" r="3.5" fill="#E8C9A0" />
       </g>
     </svg>
@@ -99,7 +99,7 @@ export function RunRing({ size = 44, label }: { size?: number; label?: ReactNode
     <div className="relative grid shrink-0 place-items-center" style={{ width: size, height: size }}>
       <svg width={size} height={size} className="absolute inset-0 hr-spin">
         <circle cx={size / 2} cy={size / 2} r={r} stroke="#EBEDF2" strokeWidth={3} fill="none" />
-        <circle cx={size / 2} cy={size / 2} r={r} stroke="#4F4BE0" strokeWidth={3} strokeLinecap="round" fill="none" strokeDasharray={`${c * 0.3} ${c}`} />
+        <circle cx={size / 2} cy={size / 2} r={r} stroke="#E04A10" strokeWidth={3} strokeLinecap="round" fill="none" strokeDasharray={`${c * 0.3} ${c}`} />
       </svg>
       {label}
     </div>
@@ -205,9 +205,9 @@ export function TagInput({ value, onChange, placeholder, suggestions, testId }: 
     <div>
       <div className="hr-input flex min-h-[44px] flex-wrap items-center gap-1.5 !py-2">
         {value.map((t) => (
-          <span key={t} className="inline-flex items-center gap-1 rounded-full bg-pink-soft py-0.5 pl-2.5 pr-1 text-[12.5px] text-[#3D39C4]">
+          <span key={t} className="inline-flex items-center gap-1 rounded-full bg-pink-soft py-0.5 pl-2.5 pr-1 text-[12.5px] text-[#9A3412]">
             {t}
-            <button type="button" aria-label={`Remove ${t}`} className="grid h-4 w-4 place-items-center rounded-full hover:bg-[#DCDBFF]" onClick={() => onChange(value.filter((x) => x !== t))}>
+            <button type="button" aria-label={`Remove ${t}`} className="grid h-4 w-4 place-items-center rounded-full hover:bg-[#FFD9C7]" onClick={() => onChange(value.filter((x) => x !== t))}>
               <X size={10} />
             </button>
           </span>
@@ -330,7 +330,7 @@ export function CopyButton({ text, label = "Copy", testId, onCopied }: { text: s
 
 export function CompanyBadge({ name, size = 40 }: { name: string; size?: number }) {
   const palette = [
-    ["#ECEBFF", "#3D39C4"],
+    ["#FFEDE4", "#9A3412"],
     ["#DCF5E9", "#136C48"],
     ["#E5E7EE", "#262A36"],
     ["#FBF0DC", "#7A4E0E"],

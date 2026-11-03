@@ -34,7 +34,7 @@ function HeroPreview() {
   ];
   return (
     <motion.div initial={{ opacity: 0, y: 24, rotate: -1 }} animate={{ opacity: 1, y: 0, rotate: 0 }} transition={{ type: "spring", stiffness: 160, damping: 24, delay: 0.15 }} className="relative">
-      <div className="absolute -inset-10 rounded-[40px] bg-[radial-gradient(closest-side,#6E6BFF1F,transparent)]" />
+      <div className="absolute -inset-10 rounded-[40px] bg-[radial-gradient(closest-side,#FF5A1F1F,transparent)]" />
       <div className="hr-card relative overflow-hidden p-5 md:p-6">
         <div className="flex items-center justify-between">
           <div>
@@ -101,10 +101,10 @@ export default function Landing() {
             <span className="h-1.5 w-1.5 rounded-full bg-mint" /> Scanning UAE career sites at 09:00 and 18:00 Gulf time
           </motion.div>
           <motion.h1 initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05, type: "spring", stiffness: 220, damping: 28 }} className="text-[46px] font-medium leading-[1.02] tracking-[-0.05em] md:text-[60px] 2xl:text-[72px]">
-            A recruiter who works <span className="serif text-sand">overnight</span>, and never lies for you.
+            The AI agent that applies to jobs <span className="serif text-sand">on your behalf</span>.
           </motion.h1>
           <motion.p initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.12 }} className="mt-7 max-w-[520px] text-[16px] leading-relaxed text-[#41465A]">
-            HireHunt finds real openings at UAE companies, scores each one against your CV and prepares honest, tailored material. You wake up to a short list. Approve, skip, get on with your day.
+            HireHunt finds real openings at UAE companies listed on LinkedIn, Naukrigulf, Indeed.ae and Bayt, scores each one against your CV and prepares honest, tailored material from your personal email and your LinkedIn profile. You wake up to a short list. Approve, skip and get on with your day, or simply let HireHunt automate the whole process.
           </motion.p>
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.2 }} className="mt-9 flex flex-wrap items-center gap-3">
             <Link href="/sign-up" className="hr-btn hr-btn-primary hr-btn-lg" data-testid="link-hero-sign-up">Start your job run <ArrowRight size={16} /></Link>
@@ -169,7 +169,7 @@ export default function Landing() {
           <h2 className="mt-4 text-[30px] leading-tight md:text-[42px]">Every score shows its working.</h2>
           <p className="mt-5 max-w-md text-[15px] leading-relaxed text-[#41465A]">Open any match and see each requirement marked met, partial or gap, with the exact line from your CV that proves it. Adjustments for location, seniority or visa are listed with their points.</p>
           <div className="mt-6 flex flex-wrap gap-2">
-            {[["Apply now", "80+", "#DCF5E9", "#136C48"], ["Tailor first", "65-79", "#ECEBFF", "#3D39C4"], ["Stretch", "50-64", "#FBF0DC", "#7A4E0E"], ["Skip", "<50", "#E5E7EE", "#4E5365"]].map(([l, r, bg, fg]) => (
+            {[["Apply now", "80+", "#DCF5E9", "#136C48"], ["Tailor first", "65-79", "#FFEDE4", "#9A3412"], ["Stretch", "50-64", "#FBF0DC", "#7A4E0E"], ["Skip", "<50", "#E5E7EE", "#4E5365"]].map(([l, r, bg, fg]) => (
               <span key={l} className="hr-chip" style={{ background: bg, color: fg }}>{l} · {r}</span>
             ))}
           </div>
@@ -184,7 +184,7 @@ export default function Landing() {
               ["gap", "Nice", "IFRS 17", null],
             ].map(([st, ty, sk, ev]) => (
               <div key={sk} className="flex gap-3 border-t border-line py-3 first:border-t-0">
-                <span className="mt-0.5 h-5 w-5 shrink-0 rounded-full" style={{ background: st === "met" ? "#DCF5E9" : st === "partial" ? "#FBF0DC" : "#ECEBFF" }} />
+                <span className="mt-0.5 h-5 w-5 shrink-0 rounded-full" style={{ background: st === "met" ? "#DCF5E9" : st === "partial" ? "#FBF0DC" : "#FFEDE4" }} />
                 <div className="min-w-0 text-[13px]">
                   <div><span className="font-medium">{sk}</span> <span className="text-[9.5px] text-dim">{ty}</span></div>
                   <div className="mt-0.5 text-[12px] text-dim">{ev ? `"${ev}"` : "No line in your CV shows this. HireHunt will not claim it."}</div>
@@ -219,7 +219,7 @@ export default function Landing() {
       <section id="outreach" className="mx-auto max-w-[1200px] px-5 py-20 md:px-8">
         <motion.div {...rise} className="grid items-center gap-10 rounded-[32px] bg-[#0B0D12] p-8 text-paper md:grid-cols-2 md:p-14">
           <div>
-            <div className="eyebrow !text-[#B5B3FF]">Outreach</div>
+            <div className="eyebrow !text-[#FFB08F]">Outreach</div>
             <h2 className="mt-4 text-[28px] leading-tight md:text-[40px]">For jobs that never reach a careers page.</h2>
             <p className="mt-5 text-[14.5px] leading-relaxed text-[#C5C9D4]">Paste a "we are hiring" post and get a fit score out of 100 with a short email or DM. Paste a freelance job and get a 1 to 10 rating with client red flags. A proposal is written only at 7 or above.</p>
           </div>
@@ -247,12 +247,12 @@ export default function Landing() {
               { name: "One portal", price: 50, b: "Pick LinkedIn, Indeed, Bayt or Naukrigulf.", f: ["20 applications a day, emails included", "Scans at 09:00 and 18:00 GST", "Tailored CV, kit and interview prep", "Outreach and CV check"], hi: false },
               { name: "All four", price: 100, b: "LinkedIn, Indeed, Bayt and Naukrigulf together.", f: ["20 applications a day on each portal", "Scans at 09:00 and 18:00 GST", "Tailored CV, kit and interview prep", "Outreach and CV check"], hi: true },
             ].map((p) => (
-              <motion.div key={p.name} {...rise} className={p.hi ? "rounded-[22px] bg-indigo p-8 text-white shadow-[0_20px_50px_-24px_#6E6BFF]" : "hr-card p-8"}>
+              <motion.div key={p.name} {...rise} className={p.hi ? "rounded-[22px] bg-indigo p-8 text-white shadow-[0_20px_50px_-24px_#FF5A1F]" : "hr-card p-8"}>
                 <div className="text-[12px] font-medium">{p.name}</div>
                 <div className="mt-4 flex items-baseline gap-2"><span className="font-display text-[48px] leading-none">AED {p.price}</span><span className={p.hi ? "text-[13px] text-white/75" : "text-[13px] text-[#41465A]"}>/ month</span></div>
                 <p className={p.hi ? "mt-3 text-[13.5px] text-white/80" : "mt-3 text-[13.5px] text-[#41465A]"}>{p.b}</p>
                 <ul className="mt-6 grid gap-2 text-[13.5px]">{p.f.map((x) => <li key={x} className="flex gap-2"><Check size={15} className="mt-0.5 shrink-0" />{x}</li>)}</ul>
-                <Link href="/sign-up" className={p.hi ? "hr-btn mt-8 w-full !border-white !text-[#3D39C4]" : "hr-btn hr-btn-primary mt-8 w-full"} data-testid={`link-pricing-${p.price}`}>Choose {p.name.toLowerCase()}</Link>
+                <Link href="/sign-up" className={p.hi ? "hr-btn mt-8 w-full !border-white !text-[#9A3412]" : "hr-btn hr-btn-primary mt-8 w-full"} data-testid={`link-pricing-${p.price}`}>Choose {p.name.toLowerCase()}</Link>
               </motion.div>
             ))}
           </div>

@@ -75,13 +75,13 @@
   --color-line: #E2E5EC;
   --color-text: #0B0D12;
   --color-dim: #5B6070;
-  --color-pink: #6E6BFF;
-  --color-pink-soft: #ECEBFF;
-  --color-pink-deep: #4F4BE0;
+  --color-pink: #FF5A1F;
+  --color-pink-soft: #FFEDE4;
+  --color-pink-deep: #E04A10;
   --color-mint-soft: #DCF5E9;
   --color-gray-pill: #D7DAE3;
-  --color-indigo: #6E6BFF;
-  --color-indigo-soft: #5B58F0;
+  --color-indigo: #FF5A1F;
+  --color-indigo-soft: #C2410C;
   --color-mint: #1E9E6A;
   --color-amber: #B4740F;
   --color-sand: #A8763E;
@@ -103,27 +103,27 @@
   --sidebar: 225 22% 96%;
   --sidebar-foreground: 225 24% 6%;
   --sidebar-border: 222 20% 91%;
-  --sidebar-primary: 241 100% 71%;
+  --sidebar-primary: 15 100% 56%;
   --sidebar-primary-foreground: 0 0% 100%;
-  --sidebar-accent: 243 100% 96%;
-  --sidebar-accent-foreground: 242 71% 59%;
-  --sidebar-ring: 241 100% 71%;
+  --sidebar-accent: 20 100% 95%;
+  --sidebar-accent-foreground: 21 88% 40%;
+  --sidebar-ring: 15 100% 56%;
   --popover: 0 0% 100%;
   --popover-foreground: 225 24% 6%;
   --popover-border: 222 20% 89%;
-  --primary: 241 100% 71%;
+  --primary: 15 100% 56%;
   --primary-foreground: 0 0% 100%;
   --secondary: 225 22% 95%;
   --secondary-foreground: 225 24% 6%;
   --muted: 225 22% 95%;
   --muted-foreground: 226 10% 40%;
-  --accent: 243 100% 96%;
-  --accent-foreground: 242 71% 59%;
+  --accent: 20 100% 95%;
+  --accent-foreground: 21 88% 40%;
   --destructive: 358 75% 59%;
   --destructive-foreground: 0 0% 100%;
   --input: 222 18% 87%;
-  --ring: 241 100% 71%;
-  --chart-1: 241 100% 71%;
+  --ring: 15 100% 56%;
+  --chart-1: 15 100% 56%;
   --chart-2: 154 68% 37%;
   --chart-3: 36 85% 38%;
   --chart-4: 32 46% 45%;
@@ -273,7 +273,7 @@ body { font-feature-settings: "ss01", "cv11"; letter-spacing: -0.005em;
   background-image: radial-gradient(circle at 1px 1px, rgba(11,13,18,.12) 1px, transparent 0);
   background-size: 22px 22px; background-attachment: fixed; }
 #root { position: relative; z-index: 1; }
-::selection { background: #6E6BFF33; color: #0B0D12; }
+::selection { background: #FF5A1F33; color: #0B0D12; }
 
 .font-display, h1, h2 { font-family: var(--app-font-display); font-weight: 500; letter-spacing: -0.04em; }
 .mono { font-family: var(--app-font-mono); font-variant-numeric: tabular-nums; }
@@ -290,7 +290,7 @@ body { font-feature-settings: "ss01", "cv11"; letter-spacing: -0.005em;
 
 .hr-input { width: 100%; background: #FFFFFF; border: 1px solid #DADDE6; border-radius: 12px; padding: 10px 13px; color: #0B0D12; font-size: 14px; transition: border-color .18s, box-shadow .18s; outline: none; }
 .hr-input::placeholder { color: #9499A8; }
-.hr-input:focus { border-color: #6E6BFF; box-shadow: 0 0 0 3px #6E6BFF26; }
+.hr-input:focus { border-color: #FF5A1F; box-shadow: 0 0 0 3px #FF5A1F26; }
 select.hr-input { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%235B6070' stroke-width='1.6'%3E%3Cpath d='m3 4.5 3 3 3-3'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; padding-right: 34px; }
 textarea.hr-input { resize: vertical; line-height: 1.55; }
 
@@ -298,9 +298,9 @@ textarea.hr-input { resize: vertical; line-height: 1.55; }
 .hr-btn:hover:not(:disabled) { background: #F4F5F9; border-color: #CDD1DB; }
 .hr-btn:active:not(:disabled) { transform: scale(.97); }
 .hr-btn:disabled { opacity: .45; cursor: not-allowed; }
-.hr-btn:focus-visible { outline: 2px solid #6E6BFF; outline-offset: 2px; }
-.hr-btn-primary { background: #6E6BFF; border-color: #6E6BFF; color: #FFFFFF; box-shadow: 0 6px 20px -8px #6E6BFFAA; }
-.hr-btn-primary:hover:not(:disabled) { background: #5F5CF5; border-color: #5F5CF5; }
+.hr-btn:focus-visible { outline: 2px solid #FF5A1F; outline-offset: 2px; }
+.hr-btn-primary { background: #FF5A1F; border-color: #FF5A1F; color: #FFFFFF; box-shadow: 0 6px 20px -8px #FF5A1FAA; }
+.hr-btn-primary:hover:not(:disabled) { background: #EE4A10; border-color: #EE4A10; }
 .hr-btn-mint { background: #1E9E6A; border-color: #1E9E6A; color: #FFFFFF; }
 .hr-btn-mint:hover:not(:disabled) { background: #188A5C; border-color: #188A5C; }
 .hr-btn-dark { background: #0B0D12; border-color: #0B0D12; color: #F7F8FB; }
@@ -331,10 +331,10 @@ textarea.hr-input { resize: vertical; line-height: 1.55; }
 
 /* Clerk pseudo states */
 .cl-formFieldInput::placeholder { color: #9499A8 !important; opacity: 1; }
-.cl-formFieldInput:focus { border-color: #6E6BFF !important; box-shadow: 0 0 0 3px #6E6BFF26 !important; }
-.cl-formButtonPrimary:hover { background: #5F5CF5 !important; }
+.cl-formFieldInput:focus { border-color: #FF5A1F !important; box-shadow: 0 0 0 3px #FF5A1F26 !important; }
+.cl-formButtonPrimary:hover { background: #EE4A10 !important; }
 .cl-socialButtonsBlockButton:hover { background: #F4F5F9 !important; }
-.cl-footerActionLink:hover { color: #3D39C4 !important; }
+.cl-footerActionLink:hover { color: #9A3412 !important; }
 
 /* Print: only the tailored CV */
 @media print {

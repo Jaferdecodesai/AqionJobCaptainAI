@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 const statusMeta = {
   met: { label: "Met", bg: "#DCF5E9", fg: "#136C48", icon: Check },
   partial: { label: "Partial", bg: "#FBF0DC", fg: "#7A4E0E", icon: Minus },
-  gap: { label: "Gap", bg: "#ECEBFF", fg: "#3D39C4", icon: X },
+  gap: { label: "Gap", bg: "#FFEDE4", fg: "#9A3412", icon: X },
 } as const;
 
 const credit = (r: Requirement) => (r.status === "met" ? 1 : r.status === "partial" ? 0.5 : 0);
@@ -73,7 +73,7 @@ export function ScoreBreakdown({ m }: { m: MatchDetail }) {
           { l: "Must-haves", v: `${Math.round(mustPct * 70)}`, s: `of 70 · ${m.mustHavesMet}/${m.mustHavesTotal || musts.length} met`, bg: "#F4F5F8" },
           { l: "Nice-to-haves", v: `${Math.round(nicePct * 30)}`, s: `of 30 · ${nices.length} listed`, bg: "#F4F5F8" },
           { l: "Adjustments", v: `${adj > 0 ? "+" : ""}${adj}`, s: `${m.adjustments.length} applied`, bg: "#F4F5F8" },
-          { l: "Final", v: `${Math.round(m.score)}`, s: `base ${base}`, bg: "#ECEBFF" },
+          { l: "Final", v: `${Math.round(m.score)}`, s: `base ${base}`, bg: "#FFEDE4" },
         ].map((x) => (
           <div key={x.l} className="rounded-[14px] p-3.5" style={{ background: x.bg }}>
             <div className="text-[10px] text-dim">{x.l}</div>

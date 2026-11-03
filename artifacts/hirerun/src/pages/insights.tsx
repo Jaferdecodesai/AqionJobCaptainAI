@@ -8,7 +8,7 @@ import { bucketMeta } from "@/lib/format";
 const statusMeta = {
   met: { label: "On your CV", bg: "#DCF5E9", fg: "#136C48" },
   partial: { label: "Partly shown", bg: "#FBF0DC", fg: "#7A4E0E" },
-  gap: { label: "Not on your CV", bg: "#ECEBFF", fg: "#3D39C4" },
+  gap: { label: "Not on your CV", bg: "#FFEDE4", fg: "#9A3412" },
 } as const;
 
 export default function InsightsPage() {
