@@ -1,5 +1,6 @@
 import express, { type Express, type NextFunction, type Request, type Response } from "express";
 import cors from "cors";
+import helmet from "helmet";
 import pinoHttp from "pino-http";
 import { clerkMiddleware } from "@clerk/express";
 import { publishableKeyFromHost } from "@clerk/shared/keys";
@@ -10,8 +11,13 @@ import {
 } from "./middlewares/clerkProxyMiddleware";
 import router from "./routes";
 import { logger } from "./lib/logger";
+import { apiLimiter } from "./middlewares/rateLimits";
 
 const app: Express = express();
+
+// Behind Replit's proxy: needed so rate limits see the real client IP.
+app.set("trust proxy", 1);
+app.disable("x-powered-by");
 
 app.use(
   pinoHttp({
@@ -35,7 +41,44 @@ app.use(
 
 app.use(CLERK_PROXY_PATH, clerkProxyMiddleware());
 
-app.use(cors({ credentials: true, origin: true }));
+/** Browsers may only call the API from our own sites. Native apps send no
+ * Origin header and authenticate with a bearer token instead of cookies. */
+const allowedHosts = new Set(
+  [
+    ...(process.env.REPLIT_DOMAINS ?? "").split(","),
+    process.env.REPLIT_DEV_DOMAIN,
+    process.env.REPLIT_EXPO_DEV_DOMAIN,
+  ]
+    .map((h) => h?.trim().toLowerCase())
+    .filter((h): h is string => !!h),
+);
+function originAllowed(origin: string): boolean {
+  try {
+    const host = new URL(origin).hostname.toLowerCase();
+    return (
+      allowedHosts.has(host) ||
+      host === "aqionlabs.ai" ||
+      host.endsWith(".aqionlabs.ai") ||
+      host === "localhost"
+    );
+  } catch {
+    return false;
+  }
+}
+
+app.use(
+  helmet({
+    contentSecurityPolicy: false,
+    crossOriginResourcePolicy: { policy: "cross-origin" },
+  }),
+);
+app.use(
+  cors({
+    credentials: true,
+    origin: (origin, cb) => cb(null, !origin || originAllowed(origin)),
+  }),
+);
+app.use("/api", apiLimiter);
 // CVs are uploaded as base64 JSON (max 5 MB file, ~6.7 MB encoded).
 app.use(express.json({ limit: "8mb" }));
 app.use(express.urlencoded({ extended: true }));

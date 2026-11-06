@@ -1,0 +1,63 @@
+{
+  "expo": {
+    "name": "JobCaptain AI",
+    "slug": "jobcaptain-mobile",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/images/icon.png",
+    "scheme": "jobcaptain-mobile",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#0B0A10",
+    "splash": {
+      "image": "./assets/images/emblem.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#0B0A10"
+    },
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "ai.aqionlabs.jobcaptain",
+      "config": {
+        "usesNonExemptEncryption": false
+      },
+      "infoPlist": {
+        "NSFaceIDUsageDescription": "JobCaptain uses Face ID to keep your CV, outbox and recruiter emails locked."
+      }
+    },
+    "android": {
+      "package": "ai.aqionlabs.jobcaptain",
+      "allowBackup": false,
+      "backgroundColor": "#0B0A10",
+      "permissions": ["USE_BIOMETRIC", "USE_FINGERPRINT"],
+      "blockedPermissions": [
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.ACCESS_BACKGROUND_LOCATION",
+        "android.permission.CAMERA",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.READ_CONTACTS",
+        "android.permission.SYSTEM_ALERT_WINDOW"
+      ]
+    },
+    "web": {
+      "favicon": "./assets/images/icon.png",
+      "output": "static"
+    },
+    "plugins": [
+      "expo-router",
+      "@clerk/expo",
+      "expo-secure-store",
+      "expo-mail-composer",
+      "expo-sharing",
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "JobCaptain uses Face ID to keep your CV, outbox and recruiter emails locked."
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    }
+  }
+}

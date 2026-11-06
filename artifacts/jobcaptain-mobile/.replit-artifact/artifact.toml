@@ -1,0 +1,24 @@
+kind = "mobile"
+previewPath = "/jobcaptain-mobile/"
+title = "JobCaptain AI"
+description = "JobCaptain AI mobile app (iOS and Android) for young UAE job seekers. Shows the AI agent's daily job matches, lets users approve applications, and displays an email outbox of applications sent to recruiters with a tailored cover letter as the email body and a tailored CV PDF attached. Uses the shared API server and Clerk sign-in."
+version = "1.0.0"
+id = "artifacts/jobcaptain-mobile"
+router = "expo-domain"
+
+[[services]]
+name = "expo"
+ensurePreviewReachable = "/status"
+paths = [ "/jobcaptain-mobile/" ]
+localPort = 23556
+
+[services.development]
+run = "pnpm --filter @workspace/jobcaptain-mobile run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/jobcaptain-mobile", "run", "build" ]
+run = [ "pnpm", "--filter", "@workspace/jobcaptain-mobile", "run", "serve" ]
+
+[services.env]
+PORT = "23556"
+BASE_PATH = "/jobcaptain-mobile/"

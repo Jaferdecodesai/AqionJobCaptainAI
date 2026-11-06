@@ -251,6 +251,44 @@ export const outreachTable = pgTable(
   (t) => [index("outreach_user_idx").on(t.userId, t.createdAt)],
 );
 
+/** Emails to recruiters: tailored cover letter as the body, tailored CV PDF
+ * attached. Sent either by the server ("auto") or from the user's own mail app
+ * ("own_email"). The CV is snapshotted so the attachment never changes after
+ * sending. */
+export const emailsTable = pgTable(
+  "emails",
+  {
+    id: serial("id").primaryKey(),
+    userId: integer("user_id")
+      .notNull()
+      .references(() => usersTable.id, { onDelete: "cascade" }),
+    matchId: integer("match_id").references(() => matchesTable.id, { onDelete: "set null" }),
+    outreachId: integer("outreach_id").references(() => outreachTable.id, { onDelete: "set null" }),
+    toEmail: text("to_email").notNull(),
+    company: text("company"),
+    role: text("role").notNull(),
+    subject: text("subject").notNull(),
+    body: text("body").notNull(),
+    cvSnapshot: jsonb("cv_snapshot").$type<TailoredCv>().notNull(),
+    candidate: jsonb("candidate").$type<EmailCandidate>().notNull(),
+    attachmentName: text("attachment_name").notNull(),
+    mode: text("mode"),
+    status: text("status").notNull().default("draft"),
+    providerMessageId: text("provider_message_id"),
+    error: text("error"),
+    sentAt: timestamp("sent_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("emails_user_idx").on(t.userId, t.createdAt)],
+);
+
+export interface EmailCandidate {
+  fullName: string | null;
+  email: string | null;
+  phone: string | null;
+  city: string | null;
+}
+
 export interface Requirement {
   skill: string;
   requirement: string;
@@ -296,6 +334,7 @@ export interface CvReview {
 
 export type User = typeof usersTable.$inferSelect;
 export type OutreachRow = typeof outreachTable.$inferSelect;
+export type EmailRow = typeof emailsTable.$inferSelect;
 export type CvRow = typeof cvsTable.$inferSelect;
 export type AnswerRow = typeof answersTable.$inferSelect;
 export type EmployerRow = typeof employersTable.$inferSelect;

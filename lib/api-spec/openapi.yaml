@@ -3,7 +3,7 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: HireHunt API — truthful AI job agent for UAE job seekers
+  description: JobCaptain AI API — truthful AI job agent for UAE job seekers
 servers:
   - url: /api
     description: Base API path
@@ -34,6 +34,8 @@ tags:
     description: Hiring posts (email or DM drafts) and freelance jobs (proposals)
   - name: insights
     description: In-demand skills and CV performance
+  - name: emails
+    description: Outbox of emails to recruiters (cover letter body, tailored CV attached)
 paths:
   /healthz:
     get:
@@ -472,6 +474,149 @@ paths:
       operationId: deleteOutreach
       tags: [outreach]
       summary: Delete an outreach item
+      responses:
+        "204":
+          description: Deleted
+
+  /emails:
+    get:
+      operationId: listEmails
+      tags: [emails]
+      summary: Outbox of emails to recruiters, newest first
+      responses:
+        "200":
+          description: Emails
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/EmailSummary"
+    post:
+      operationId: createEmail
+      tags: [emails]
+      summary: Draft an email to a recruiter from a match or hiring post (tailors the CV and cover letter if needed)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EmailInput"
+      responses:
+        "201":
+          description: Draft email
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Email"
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /emails/stats:
+    get:
+      operationId: getEmailStats
+      tags: [emails]
+      summary: Outbox numbers and whether automatic sending is available
+      responses:
+        "200":
+          description: Stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EmailStats"
+  /emails/{id}:
+    parameters:
+      - $ref: "#/components/parameters/IdParam"
+    get:
+      operationId: getEmail
+      tags: [emails]
+      summary: One email with full body and the attached CV
+      responses:
+        "200":
+          description: Email
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Email"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    patch:
+      operationId: updateEmail
+      tags: [emails]
+      summary: Edit a draft (recipient, subject, body)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EmailUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Email"
+    delete:
+      operationId: deleteEmail
+      tags: [emails]
+      summary: Delete a draft
+      responses:
+        "204":
+          description: Deleted
+  /emails/{id}/send:
+    parameters:
+      - $ref: "#/components/parameters/IdParam"
+    post:
+      operationId: sendEmail
+      tags: [emails]
+      summary: Send automatically from the JobCaptain address, replies go to the user's email
+      responses:
+        "200":
+          description: Sent email
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Email"
+        "429":
+          description: Daily limit reached
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "503":
+          description: Automatic sending is not set up
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /emails/{id}/mark-sent:
+    parameters:
+      - $ref: "#/components/parameters/IdParam"
+    post:
+      operationId: markEmailSent
+      tags: [emails]
+      summary: Record that the user sent this email from their own mail app
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Email"
+
+  /account:
+    delete:
+      operationId: deleteAccount
+      tags: [profile]
+      summary: Permanently delete the account and all its data
       responses:
         "204":
           description: Deleted
@@ -999,6 +1144,73 @@ components:
         status: { type: string, enum: [draft, sent, skipped] }
         subject: { type: [string, "null"] }
         message: { type: [string, "null"] }
+    EmailStatus:
+      type: string
+      enum: [draft, sent, failed]
+    EmailMode:
+      type: string
+      enum: [auto, own_email]
+    EmailSummary:
+      type: object
+      properties:
+        id: { type: integer }
+        toEmail: { type: string }
+        company: { type: [string, "null"] }
+        role: { type: string }
+        subject: { type: string }
+        preview: { type: string, description: First ~140 characters of the body }
+        attachmentName: { type: string }
+        mode: { oneOf: [{ $ref: "#/components/schemas/EmailMode" }, { type: "null" }] }
+        status: { $ref: "#/components/schemas/EmailStatus" }
+        matchId: { type: [integer, "null"] }
+        outreachId: { type: [integer, "null"] }
+        sentAt: { type: [string, "null"], format: date-time }
+        createdAt: { type: string, format: date-time }
+      required: [id, toEmail, company, role, subject, preview, attachmentName, mode, status, matchId, outreachId, sentAt, createdAt]
+    Email:
+      allOf:
+        - $ref: "#/components/schemas/EmailSummary"
+        - type: object
+          properties:
+            body: { type: string }
+            fromName: { type: string, description: How the sender appears to the recruiter }
+            replyTo: { type: [string, "null"] }
+            error: { type: [string, "null"] }
+            cv: { $ref: "#/components/schemas/TailoredCv" }
+            candidate:
+              type: object
+              properties:
+                fullName: { type: [string, "null"] }
+                email: { type: [string, "null"] }
+                phone: { type: [string, "null"] }
+                city: { type: [string, "null"] }
+              required: [fullName, email, phone, city]
+          required: [body, fromName, replyTo, error, cv, candidate]
+    EmailInput:
+      type: object
+      properties:
+        matchId: { type: integer }
+        outreachId: { type: integer }
+        toEmail: { type: string, format: email, maxLength: 200 }
+    EmailUpdate:
+      type: object
+      properties:
+        toEmail: { type: string, format: email, maxLength: 200 }
+        subject: { type: string, minLength: 1, maxLength: 160 }
+        body: { type: string, minLength: 1, maxLength: 6000 }
+    EmailStats:
+      type: object
+      properties:
+        sent: { type: integer }
+        sentToday: { type: integer }
+        sentThisWeek: { type: integer }
+        drafts: { type: integer }
+        companies: { type: integer }
+        autoSent: { type: integer }
+        dailyLimit: { type: integer }
+        autoAvailable: { type: boolean, description: Whether the server can send automatically right now }
+      required: [sent, sentToday, sentThisWeek, drafts, companies, autoSent, dailyLimit, autoAvailable]
+
     Insights:
       type: object
       properties:

@@ -1,0 +1,99 @@
+import { logger } from "./logger";
+
+/** Automatic sending goes through the project's Resend connection (Replit
+ * integration). Credentials are fetched at send time and never cached for
+ * longer than a minute, so connecting or rotating the key needs no restart. */
+
+interface ResendCreds {
+  apiKey: string;
+  fromEmail: string;
+}
+
+let cache: { at: number; creds: ResendCreds | null } | null = null;
+
+async function loadCreds(): Promise<ResendCreds | null> {
+  const hostname = process.env.REPLIT_CONNECTORS_HOSTNAME;
+  const token = process.env.REPL_IDENTITY
+    ? `repl ${process.env.REPL_IDENTITY}`
+    : process.env.WEB_REPL_RENEWAL
+      ? `depl ${process.env.WEB_REPL_RENEWAL}`
+      : null;
+  if (!hostname || !token) return null;
+  const res = await fetch(
+    `https://${hostname}/api/v2/connection?include_secrets=true&connector_names=resend`,
+    { headers: { Accept: "application/json", X_REPLIT_TOKEN: token } },
+  );
+  if (!res.ok) return null;
+  const data = (await res.json()) as { items?: { settings?: Record<string, unknown> }[] };
+  const s = data.items?.[0]?.settings;
+  const apiKey = typeof s?.api_key === "string" ? s.api_key : null;
+  const fromEmail = typeof s?.from_email === "string" ? s.from_email : null;
+  return apiKey && fromEmail ? { apiKey, fromEmail } : null;
+}
+
+async function getCreds(): Promise<ResendCreds | null> {
+  if (cache && Date.now() - cache.at < 60_000) return cache.creds;
+  let creds: ResendCreds | null = null;
+  try {
+    creds = await loadCreds();
+  } catch (err) {
+    logger.warn({ err }, "Could not load Resend connection");
+  }
+  cache = { at: Date.now(), creds };
+  return creds;
+}
+
+export async function autoSendAvailable(): Promise<boolean> {
+  return (await getCreds()) !== null;
+}
+
+export class MailerUnavailableError extends Error {
+  constructor() {
+    super("Automatic sending isn't switched on yet. Send it from your own email instead.");
+  }
+}
+
+const esc = (s: string) =>
+  s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+/** Strip CR/LF and angle brackets so a name can never inject headers. */
+const headerSafe = (s: string) => s.replace(/[\r\n<>"]/g, " ").replace(/\s+/g, " ").trim().slice(0, 80);
+
+export async function sendRecruiterEmail(input: {
+  to: string;
+  fromName: string;
+  replyTo: string | null;
+  subject: string;
+  body: string;
+  attachmentName: string;
+  attachment: Uint8Array;
+}): Promise<{ id: string }> {
+  const creds = await getCreds();
+  if (!creds) throw new MailerUnavailableError();
+  const footer = `\n\n--\nSent with JobCaptain AI on behalf of ${input.fromName}.${input.replyTo ? ` Reply to this email to reach ${input.fromName} directly.` : ""}`;
+  const text = input.body + footer;
+  const html = `<div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.55;color:#18181a">${input.body
+    .split(/\n{2,}/)
+    .map((p) => `<p style="margin:0 0 12px">${esc(p).replace(/\n/g, "<br>")}</p>`)
+    .join("")}<p style="margin:20px 0 0;font-size:12px;color:#8a8a90">${esc(footer.replace(/^\s*--\s*/, ""))}</p></div>`;
+
+  const res = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${creds.apiKey}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      from: `${headerSafe(input.fromName)} via JobCaptain <${creds.fromEmail}>`,
+      to: [input.to],
+      reply_to: input.replyTo ?? undefined,
+      subject: headerSafe(input.subject),
+      text,
+      html,
+      attachments: [{ filename: input.attachmentName, content: Buffer.from(input.attachment).toString("base64") }],
+    }),
+  });
+  const data = (await res.json().catch(() => ({}))) as { id?: string; message?: string };
+  if (!res.ok || !data.id) {
+    logger.error({ status: res.status, message: data.message }, "Resend send failed");
+    throw new Error(data.message ? `The email service refused it: ${data.message}` : "The email service did not accept the email.");
+  }
+  return { id: data.id };
+}
