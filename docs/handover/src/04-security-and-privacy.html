@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>JobCaptain AI - Security, Privacy and Compliance</title>
+<link rel="stylesheet" href="style.css"></head>
+<body>
+
+<section class="cover">
+  <img class="emblem" src="emblem.png" alt="">
+  <div class="kicker">AqionLabs &middot; Engineering handover &middot; Document 4 of 4</div>
+  <h1>JobCaptain AI<br><span>Security, Privacy &amp; Compliance</span></h1>
+  <p class="lede">The security controls built into the API, web app and mobile app, the personal data the product handles and where it goes, the results of the latest security scan, and the work still needed before a public store launch.</p>
+  <div class="meta">
+    <div><b>Audience</b>Engineering leads, security reviewers, legal / privacy</div>
+    <div><b>Scan date</b>8 November 2026 (dependency, static code and privacy scans)</div>
+    <div><b>Version</b>MVP 1.0</div>
+  </div>
+</section>
+
+<h2>1. Summary</h2>
+<div class="grid2">
+  <div class="card"><h4>In place</h4>
+  <ul>
+    <li>Managed authentication (Clerk), tokens in the phone's secure storage.</li>
+    <li>Every user's data isolated by user id on every query.</li>
+    <li>Rate limits, strict CORS, security headers, input validation.</li>
+    <li>CV files are never stored, only their text.</li>
+    <li>Biometric app lock, app-switcher privacy cover, showcase mode.</li>
+    <li>Full account deletion inside the app.</li>
+    <li>Minimal mobile permissions; backups disabled.</li>
+  </ul></div>
+  <div class="card"><h4>Before public launch</h4>
+  <ul>
+    <li>Update the dependencies flagged in section 6 (8 high, 10 moderate, 2 low; all have fixes).</li>
+    <li>Publish a privacy policy and terms; complete the store privacy forms.</li>
+    <li>Move secrets into your own accounts (Document 2).</li>
+    <li>Add Sign in with Apple for iOS.</li>
+    <li>Set up production monitoring and database backups.</li>
+  </ul></div>
+</div>
+
+<h2>2. Authentication and access control</h2>
+<ul>
+  <li><b>Clerk</b> handles sign-up, sign-in, passwords, email verification codes and Google sign-in. JobCaptain never sees or stores passwords.</li>
+  <li><b>Web:</b> Clerk session cookie, same domain as the API. <b>Mobile:</b> short-lived Clerk session token sent as a bearer header; the long-lived token is kept in iOS Keychain / Android Keystore through <code>expo-secure-store</code>.</li>
+  <li><b>Server check:</b> every route except <code>/api/healthz</code> passes through <code>requireUser</code>, which rejects requests without a valid Clerk session (401).</li>
+  <li><b>Data isolation:</b> every database query for user data filters by the signed-in user's id, so one user cannot read or change another user's matches, CVs or emails by guessing ids.</li>
+  <li><b>Clerk proxy</b> at <code>/api/__clerk</code> only forwards to Clerk's Frontend API; it holds no secrets.</li>
+</ul>
+
+<h2>3. API protections</h2>
+<table>
+<tr><th style="width:30%">Control</th><th>Detail</th></tr>
+<tr><td>Security headers</td><td>helmet (HSTS, no-sniff, frame protection, referrer policy); <code>X-Powered-By</code> removed. CSP is off on the API because it only serves JSON and PDFs.</td></tr>
+<tr><td>CORS allow-list</td><td>Browsers may call the API only from the app's own domains (Replit domains, <code>aqionlabs.ai</code> and subdomains, localhost). Native apps send no Origin and authenticate with bearer tokens.</td></tr>
+<tr><td>Rate limiting</td><td>300 requests/minute per IP on all of <code>/api</code>; 12/minute on AI routes (CV upload and review, tailoring, kit, interview prep, outreach, runs, email drafts); 20 automatic emails per user per day.</td></tr>
+<tr><td>Input validation</td><td>Request bodies and parameters are validated with Zod schemas generated from the OpenAPI contract; invalid input gets a 400 without details.</td></tr>
+<tr><td>Upload limits</td><td>CVs: PDF, DOCX or TXT only, 5 MB max, JSON body capped at 8 MB, maximum 3 CVs per user.</td></tr>
+<tr><td>Error handling</td><td>Generic messages to clients; details only in server logs. Logs record method, path (no query string) and status, not request bodies or tokens.</td></tr>
+<tr><td>Email header safety</td><td>Names and subjects are stripped of line breaks and angle brackets before going into email headers (prevents header injection); HTML bodies are escaped.</td></tr>
+<tr><td>Proxy awareness</td><td><code>trust proxy = 1</code> so limits apply to the real client IP.</td></tr>
+<tr><td>Database</td><td>Drizzle ORM with parameterised queries (no string-built SQL). Foreign keys with cascade delete.</td></tr>
+</table>
+
+<h2>4. Mobile app protections</h2>
+<table>
+<tr><th style="width:30%">Control</th><th>Detail</th></tr>
+<tr><td>Biometric app lock</td><td>Optional Face ID / fingerprint / device PIN lock (expo-local-authentication). Re-locks after 30 seconds in the background.</td></tr>
+<tr><td>Privacy cover</td><td>When the app goes to the background, a branded cover hides the screen so the phone's app switcher never captures CVs or recruiter addresses.</td></tr>
+<tr><td>Showcase mode</td><td>Masks recruiter addresses (e.g. <code>h&bull;&bull;&bull;@company.com</code>) and phone numbers so users can safely screenshot and share their outbox. Screenshots are deliberately <b>not</b> blocked because sharing the outbox is a product feature.</td></tr>
+<tr><td>Secure storage</td><td>Session token in Keychain / Keystore; app preferences hold no personal data.</td></tr>
+<tr><td>Private file handling</td><td>Tailored CV PDFs download into the app's private cache, never shared storage.</td></tr>
+<tr><td>Permissions</td><td>Only biometrics. Location, camera, microphone, contacts and draw-over-apps are explicitly blocked in <code>app.json</code>.</td></tr>
+<tr><td>Backups</td><td><code>android:allowBackup=false</code>, so app data is not copied into cloud backups.</td></tr>
+<tr><td>Transport</td><td>HTTPS only to the API.</td></tr>
+<tr><td>Account deletion</td><td>Me &rarr; Delete account: removes all data in the database and the Clerk sign-in account (required by Google Play and the App Store).</td></tr>
+</table>
+
+<h2>5. Personal data inventory</h2>
+<table>
+<tr><th style="width:24%">Data</th><th style="width:25%">Why</th><th>Where it goes</th></tr>
+<tr><td>Name, email</td><td>Account, email signature, Reply-To</td><td>Clerk; database; included in recruiter emails the user sends</td></tr>
+<tr><td>Phone, city, nationality (optional)</td><td>CV header, eligibility answers</td><td>Database; included in the CV PDF only if the user provided it</td></tr>
+<tr><td>Visa status, notice period, salary floor</td><td>Matching and honest form answers</td><td>Database; sent to OpenAI as part of matching prompts</td></tr>
+<tr><td>CV text (work history, education, skills)</td><td>Core service</td><td>Database (text only; the uploaded file is discarded); sent to OpenAI for scoring and tailoring; included in sent CV PDFs</td></tr>
+<tr><td>Recruiter email addresses, email content</td><td>Outbox</td><td>Database; Resend when sent automatically; the user's mail app when sent manually</td></tr>
+<tr><td>Pasted hiring posts</td><td>Outreach analysis</td><td>Database; OpenAI</td></tr>
+<tr><td>Activity and run history</td><td>Dashboard</td><td>Database</td></tr>
+</table>
+<p><b>Not collected:</b> location, contacts, photos, camera, microphone, advertising id, payment data (until Stage 3, which would use Stripe). No data is sold or used for advertising.</p>
+<h3>Sub-processors</h3>
+<ul>
+  <li><b>Clerk</b> (authentication) &middot; <b>OpenAI</b> (AI processing of CV and job text) &middot; <b>Resend</b> (email delivery, when enabled) &middot; <b>Hosting provider and PostgreSQL host</b> (currently Replit; Google Cloud infrastructure) &middot; <b>Cloudflare</b> (DNS only).</li>
+</ul>
+
+<h3>Store privacy forms (suggested answers)</h3>
+<ul>
+  <li><b>Google Play Data safety:</b> collects Name, Email, Phone (optional), Employment history / other info (CV), Emails or other in-app messages (outbox), App interactions. Purpose: App functionality, Account management. Shared: none for advertising; processed by service providers. Encrypted in transit: Yes. Users can request deletion: Yes (in app).</li>
+  <li><b>Apple App Privacy:</b> Contact Info (name, email, phone), User Content (emails, other: CV), Identifiers (user id). All "Linked to user", none "Used to track".</li>
+</ul>
+<div class="callout"><b>UAE data protection</b>The UAE Personal Data Protection Law (Federal Decree-Law 45 of 2021) applies to processing personal data of people in the UAE. The privacy policy should state the purposes above, the sub-processors, cross-border transfer (OpenAI and hosting are outside the UAE), retention, and how users exercise access and deletion rights. Have it reviewed by a lawyer before launch.</div>
+
+<h2>6. Security scan results (8 November 2026)</h2>
+<table>
+<tr><th style="width:28%">Scanner</th><th style="width:12%">Status</th><th>Result</th></tr>
+<tr><td>Dependency audit (OSV)</td><td>OK</td><td>0 critical, <b>8 high</b>, 10 moderate, 2 low. A fixed version is available for every finding.</td></tr>
+<tr><td>Static code analysis</td><td>OK</td><td>2 high findings, both in one Replit-only file (see below).</td></tr>
+<tr><td>Privacy dataflow (HoundDog)</td><td>OK</td><td>0 findings.</td></tr>
+</table>
+
+<h3>High-severity dependency findings</h3>
+<table>
+<tr><th style="width:22%">Package</th><th style="width:16%">Installed</th><th style="width:14%">Fixed in</th><th>Comes from / notes</th></tr>
+<tr><td><code>undici</code></td><td>7.29.1</td><td>7.30.1</td><td>Node HTTP client pulled in by tooling; 4 high + 4 moderate advisories. Patch-level update.</td></tr>
+<tr><td><code>body-parser</code></td><td>2.3.0</td><td>2.4.0</td><td>Express 5 (API server). Denial-of-service advisory. Patch-level update; affects the live API, <b>fix first</b>.</td></tr>
+<tr><td><code>zod</code></td><td>3.25.76 / 4.6.5</td><td>4.6.6</td><td>Validation library (API schemas, web, mobile). Denial-of-service advisory. 4.6.5 &rarr; 4.6.6 is a patch; the 3.x copies need a move to Zod 4 (test the generated schemas).</td></tr>
+<tr><td><code>prosemirror-view</code></td><td>1.41.6</td><td>1.42.3</td><td>Only used by the investor slide deck, not the product.</td></tr>
+</table>
+<p class="small">Moderate/low: <code>fast-uri</code> 3.1.8 &rarr; 3.1.9, <code>qs</code> 6.16.0 &rarr; 6.16.1, <code>postcss-selector-parser</code> 6.0.10 &rarr; 6.1.5 (build tooling); <code>glob</code> 13 &rarr; 14 and <code>minimatch</code> 10 &rarr; 11 (build tooling, major versions).</p>
+<p><b>How to fix:</b> run <code>pnpm update -r undici body-parser zod fast-uri qs postcss-selector-parser</code>, or add <code>pnpm.overrides</code> for transitive packages in the root <code>package.json</code>, then <code>pnpm install</code>, <code>pnpm run typecheck</code>, and re-test sign-in, CV upload and email sending.</p>
+
+<h3>Static analysis findings</h3>
+<p>Both findings flag path building in <code>artifacts/jobcaptain-mobile/server/serve.js</code> (lines 77 and 121). This file only serves the Expo Go test build on Replit and is not part of the Android/iOS app or the API. The static-file handler already normalises the path and refuses anything outside the build folder. The manifest handler should additionally accept only <code>ios</code> or <code>android</code> as the platform. Low real risk; remove the file entirely if you stop hosting Expo Go builds on Replit.</p>
+
+<h2>7. AI-specific risks</h2>
+<ul>
+  <li><b>Invented content:</b> mitigated by the shared truth rules in every prompt, evidence-quoted requirement scoring, and code-side limits (word counts, banned filler, "No info" answers). The user reviews every email before sending.</li>
+  <li><b>Prompt injection</b> from job descriptions or pasted posts (e.g. "ignore your instructions"): the AI's output is JSON that the server parses and normalises into fixed fields, and it has no tools, no browsing and no ability to send emails by itself. Sending always needs a user action.</li>
+  <li><b>Cost abuse:</b> per-user AI rate limit, 25 jobs per run cap, auto-prepare cap of 5 per run.</li>
+  <li><b>Data sent to the model provider:</b> CV text and job text. Use an OpenAI account with API data not used for training (the default for API traffic) and state this in the privacy policy.</li>
+</ul>
+
+<h2>8. Operational security checklist</h2>
+<table>
+<tr><th style="width:5%"></th><th>Item</th><th style="width:16%">Status</th></tr>
+<tr><td>1</td><td>Secrets only in environment / secret manager, never in Git (verified: repository contains no keys)</td><td><span class="pill done">Done</span></td></tr>
+<tr><td>2</td><td>Supply-chain guard: packages must be at least 1 day old before install</td><td><span class="pill done">Done</span></td></tr>
+<tr><td>3</td><td>Update flagged dependencies (section 6)</td><td><span class="pill todo">To do</span></td></tr>
+<tr><td>4</td><td>Daily database backups with tested restore; point-in-time recovery for production</td><td><span class="pill part">Check host</span></td></tr>
+<tr><td>5</td><td>Error monitoring (e.g. Sentry for API, web and mobile) with personal data scrubbing</td><td><span class="pill todo">To do</span></td></tr>
+<tr><td>6</td><td>Uptime alert on <code>/api/healthz</code></td><td><span class="pill todo">To do</span></td></tr>
+<tr><td>7</td><td>Separate development and production Clerk instances, databases and keys</td><td><span class="pill part">Partly</span></td></tr>
+<tr><td>8</td><td>SPF, DKIM and DMARC on the sending domain before enabling automatic email</td><td><span class="pill todo">To do</span></td></tr>
+<tr><td>9</td><td>Data retention rule (e.g. delete inactive accounts after 24 months) written into the privacy policy</td><td><span class="pill todo">To do</span></td></tr>
+<tr><td>10</td><td>Independent penetration test before marketing launch</td><td><span class="pill todo">Recommended</span></td></tr>
+<tr><td>11</td><td>Branch protection on GitHub <code>main</code>, required reviews, Dependabot alerts</td><td><span class="pill todo">To do</span></td></tr>
+</table>
+
+</body></html>

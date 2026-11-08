@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>JobCaptain AI - Technical Architecture and API Reference</title>
+<link rel="stylesheet" href="style.css"></head>
+<body>
+
+<section class="cover">
+  <img class="emblem" src="emblem.png" alt="">
+  <div class="kicker">AqionLabs &middot; Engineering handover &middot; Document 1 of 4</div>
+  <h1>JobCaptain AI<br><span>Technical Architecture &amp; API Reference</span></h1>
+  <p class="lede">How the system is built: the monorepo, the API server, the database, the AI job agent, the web app, the Android/iOS app, and every API endpoint. Written so a new engineering team can pick up development without access to the original builders.</p>
+  <div class="meta">
+    <div><b>Product</b>JobCaptain AI (previously HireRun, then HireHunt)</div>
+    <div><b>Owner</b>AqionLabs, UAE</div>
+    <div><b>Version / date</b>MVP 1.0 &middot; 8 November 2026</div>
+  </div>
+</section>
+
+<h2>Contents</h2>
+<div class="toc"><ol>
+  <li>System overview</li>
+  <li>Repository layout</li>
+  <li>Technology stack</li>
+  <li>Runtime architecture and request flow</li>
+  <li>API server internals</li>
+  <li>The AI job agent</li>
+  <li>Email to recruiters (outbox)</li>
+  <li>Data model</li>
+  <li>API reference</li>
+  <li>Web app</li>
+  <li>Mobile app (Android and iOS)</li>
+  <li>Shared libraries and code generation</li>
+  <li>Naming history and known gaps</li>
+</ol></div>
+
+<h2>1. System overview</h2>
+<p>JobCaptain AI is an AI job agent for job seekers in the UAE. A user signs in, uploads up to three CVs and sets the roles they want. Twice a day (09:00 and 18:00 Gulf time) the agent reads the public job boards of UAE employers, scores each opening against the user's real CV requirement by requirement, and prepares tailored material: a tailored CV, a cover letter, answers to application form questions and interview prep. The user can then email the recruiter directly from the app with the cover letter as the email body and the tailored CV attached as a PDF.</p>
+<p>The product has one rule that shapes the code everywhere: <b>it is truthful</b>. The AI may rephrase and emphasise facts from the user's CV, but must never invent experience, and the outbox only ever shows emails that were really sent.</p>
+
+<div class="grid2">
+  <div class="card"><h4>Three running parts</h4>
+    <ul>
+      <li><b>API server</b> (Node.js / Express) &mdash; all business logic, AI calls, scheduler, PDF generation, email sending.</li>
+      <li><b>Web app</b> (React / Vite) &mdash; the full desktop/mobile-web product, published at <code>hirerun.replit.app</code>.</li>
+      <li><b>Mobile app</b> (Expo / React Native) &mdash; Android and iOS app focused on matches and the email outbox.</li>
+    </ul></div>
+  <div class="card"><h4>External services</h4>
+    <ul>
+      <li><b>PostgreSQL</b> &mdash; all data.</li>
+      <li><b>Clerk</b> &mdash; sign-in (email/password and Google).</li>
+      <li><b>OpenAI</b> &mdash; scoring and writing models.</li>
+      <li><b>Resend</b> &mdash; automatic email sending (prepared, not yet connected).</li>
+      <li><b>Greenhouse, Lever, Ashby</b> &mdash; public job board APIs (no key needed).</li>
+    </ul></div>
+</div>
+
+<h2>2. Repository layout</h2>
+<p>The code is a <b>pnpm workspace monorepo</b>. Applications live in <code>artifacts/</code>, shared packages in <code>lib/</code>. Some folder and package names still say <code>hirerun</code>; this is deliberate (renaming them would break deployment configuration and database history) and is purely internal.</p>
+<table>
+<tr><th style="width:38%">Path</th><th>What it is</th></tr>
+<tr><td><code>artifacts/api-server</code></td><td>Express 5 API server. Entry <code>src/index.ts</code>, app setup <code>src/app.ts</code>, routes in <code>src/routes/</code>, business logic in <code>src/lib/</code>, middleware in <code>src/middlewares/</code>. Bundled with esbuild (<code>build.mjs</code>) to <code>dist/index.mjs</code>.</td></tr>
+<tr><td><code>artifacts/hirerun</code></td><td>Web app (React 19 + Vite + Tailwind). Pages in <code>src/pages/</code>, components in <code>src/components/</code>, PWA manifest and icons in <code>public/</code>.</td></tr>
+<tr><td><code>artifacts/jobcaptain-mobile</code></td><td>Expo app (Android/iOS). Screens in <code>app/</code> (file-based routing with expo-router), UI kit in <code>components/</code>, helpers in <code>lib/</code>, theme in <code>constants/colors.ts</code>, config in <code>app.json</code>.</td></tr>
+<tr><td><code>artifacts/hirerun-pitch</code></td><td>Investor slide deck (separate, not part of the product runtime).</td></tr>
+<tr><td><code>artifacts/mockup-sandbox</code></td><td>Design sandbox used for UI prototypes on Replit. Not needed in production.</td></tr>
+<tr><td><code>lib/api-spec</code></td><td><b>Single source of truth for the API</b>: <code>openapi.yaml</code> plus the Orval config that generates the two packages below.</td></tr>
+<tr><td><code>lib/api-client-react</code></td><td>Generated TypeScript client + TanStack Query hooks used by both the web and mobile apps. Includes <code>custom-fetch.ts</code> (base URL and bearer-token injection).</td></tr>
+<tr><td><code>lib/api-zod</code></td><td>Generated Zod schemas used by the API server to validate requests and responses.</td></tr>
+<tr><td><code>lib/db</code></td><td>Drizzle ORM schema (<code>src/schema/hirerun.ts</code>), database client and <code>drizzle.config.ts</code>.</td></tr>
+<tr><td><code>lib/integrations-openai-ai-server</code></td><td>Configured OpenAI client (reads <code>AI_INTEGRATIONS_OPENAI_BASE_URL</code> and <code>AI_INTEGRATIONS_OPENAI_API_KEY</code>).</td></tr>
+<tr><td><code>scripts/</code></td><td>Workspace utility scripts.</td></tr>
+<tr><td><code>docs/</code></td><td>Product requirement document (PRD v2) and this handover pack (<code>docs/handover/</code>, including <code>database-schema.sql</code>).</td></tr>
+<tr><td><code>pnpm-workspace.yaml</code></td><td>Workspace packages, shared dependency versions ("catalog") and a 1-day minimum release age for npm packages (supply-chain protection). Keep this setting.</td></tr>
+</table>
+
+<h2>3. Technology stack</h2>
+<table>
+<tr><th style="width:22%">Layer</th><th>Technology</th></tr>
+<tr><td>Language / runtime</td><td>TypeScript 5.9, Node.js 24, pnpm 10</td></tr>
+<tr><td>API</td><td>Express 5, <code>@clerk/express</code>, helmet, cors, express-rate-limit, pino logging, Zod validation</td></tr>
+<tr><td>Database</td><td>PostgreSQL 16, Drizzle ORM 0.45, drizzle-kit for schema push</td></tr>
+<tr><td>AI</td><td>OpenAI Chat Completions with JSON output (two models: one for scoring, one for writing)</td></tr>
+<tr><td>Documents</td><td>pdf-parse (PDF CV text), mammoth (DOCX CV text), pdf-lib (generating the tailored CV PDF)</td></tr>
+<tr><td>Web</td><td>React 19, Vite, Tailwind CSS 4, shadcn/ui components (Radix), wouter routing, TanStack Query 5, <code>@clerk/react</code>, framer-motion</td></tr>
+<tr><td>Mobile</td><td>Expo SDK 58, React Native 0.88, expo-router (typed routes), <code>@clerk/expo</code>, expo-secure-store, expo-local-authentication, expo-mail-composer, expo-file-system, expo-sharing, expo-document-picker, react-native-view-shot, Space Grotesk and Sedgwick Ave Display fonts</td></tr>
+<tr><td>API contract</td><td>OpenAPI 3.1 &rarr; Orval code generation (React Query hooks + Zod)</td></tr>
+<tr><td>Hosting (current)</td><td>Replit: Autoscale deployment for web + API, Replit PostgreSQL, Expo Go for mobile testing</td></tr>
+</table>
+
+<h2>4. Runtime architecture and request flow</h2>
+<div class="diagram">  Android / iOS app (Expo)            Web browser (React SPA)
+          |  Bearer token (Clerk)              |  Clerk session cookie
+          |                                    |
+          +---------------+    +---------------+
+                          v    v
+                  HTTPS  /api/*   (same domain as the web app)
+                          |
+               +----------+-----------------------------------------+
+               |  API server (Express)                              |
+               |  helmet -> CORS allow-list -> rate limit (300/min) |
+               |  -> JSON body (8 MB) -> Clerk auth -> requireUser  |
+               |  -> AI limiter (12/min on AI routes) -> routes     |
+               |                                                    |
+               |  In-process scheduler (1-minute tick)              |
+               |    09:00 and 18:00 Gulf time agent runs            |
+               +---+-----------+-------------+------------+---------+
+                   |           |             |            |
+              PostgreSQL     OpenAI     Greenhouse /     Resend
+              (Drizzle)     (JSON)      Lever / Ashby   (email + PDF)</div>
+
+<ul>
+  <li><b>Routing.</b> On Replit, a shared proxy sends <code>/api/*</code> to the API server (port 8080) and everything else to the web app. Elsewhere you need the same thing: a reverse proxy (Nginx, Caddy, a cloud load balancer) or host the API on its own subdomain and point the clients at it.</li>
+  <li><b>Authentication.</b> Clerk issues the session. The web app sends the Clerk cookie; the mobile app sends <code>Authorization: Bearer &lt;Clerk session token&gt;</code> (set once in <code>app/(app)/_layout.tsx</code> through <code>setAuthTokenGetter</code>). On the server, <code>clerkMiddleware</code> reads either, and <code>requireUser</code> loads the local <code>users</code> row, creating it on first visit.</li>
+  <li><b>Clerk proxy.</b> In production the API also proxies Clerk's Frontend API at <code>/api/__clerk</code> so sign-in works on custom domains without extra DNS. It must stay mounted before the JSON body parser.</li>
+  <li><b>Mobile API origin.</b> The mobile app calls <code>https://${EXPO_PUBLIC_DOMAIN}/api/...</code>. Point <code>EXPO_PUBLIC_DOMAIN</code> at the API's public host for each build.</li>
+</ul>
+
+<h2>5. API server internals</h2>
+<table>
+<tr><th style="width:26%">File</th><th>Responsibility</th></tr>
+<tr><td><code>src/app.ts</code></td><td>Middleware chain (see diagram), CORS allow-list (Replit domains, <code>aqionlabs.ai</code> and subdomains, localhost; requests with no Origin header, i.e. native apps, are allowed), error handler that never leaks internals.</td></tr>
+<tr><td><code>src/index.ts</code></td><td>Starts the HTTP server on <code>PORT</code> and the scheduler.</td></tr>
+<tr><td><code>middlewares/requireUser.ts</code></td><td>Clerk session &rarr; local user row (fetches name and email from Clerk on first visit).</td></tr>
+<tr><td><code>middlewares/rateLimits.ts</code></td><td><code>apiLimiter</code>: 300 requests/minute per IP. <code>aiLimiter</code>: 12/minute on AI-heavy routes.</td></tr>
+<tr><td><code>middlewares/clerkProxyMiddleware.ts</code></td><td>Clerk Frontend API proxy (production only).</td></tr>
+<tr><td><code>lib/sources.ts</code></td><td>Fetchers for Greenhouse, Lever and Ashby public boards; HTML cleaning; UAE location filter.</td></tr>
+<tr><td><code>lib/employers.ts</code></td><td>Seed list of 20 UAE employers with verified public boards; seeding and refresh.</td></tr>
+<tr><td><code>lib/agent.ts</code></td><td>One agent run: refresh jobs, cheap keyword prefilter (<code>relevance</code>), AI-score the top 25, store matches, raise eligibility questions, auto-prepare.</td></tr>
+<tr><td><code>lib/schedule.ts</code></td><td>Gulf time (UTC+4) slots at 09:00 and 18:00, 1-minute tick, idempotent per user and slot (unique index <code>runs_user_slot_idx</code>); missed slots catch up when the user opens the dashboard.</td></tr>
+<tr><td><code>lib/ai.ts</code></td><td>All prompts. Truth rules, CV analysis, requirement-level scoring, tailoring, form-answer kit, interview prep, hiring-post and freelance analysis, CV review. Model names are constants at the top (<code>SCORING_MODEL</code>, <code>WRITING_MODEL</code>).</td></tr>
+<tr><td><code>lib/prepare.ts</code></td><td>Tailor / kit / interview-prep orchestration, approve, auto-prepare (max 5 per run).</td></tr>
+<tr><td><code>lib/cvParse.ts</code></td><td>CV upload parsing (PDF, DOCX, TXT; 5 MB max).</td></tr>
+<tr><td><code>lib/cvPdf.ts</code></td><td>Renders the tailored CV as a clean PDF with pdf-lib; builds the attachment file name.</td></tr>
+<tr><td><code>lib/mailer.ts</code></td><td>Resend sender: header-injection-safe names, HTML + text body, PDF attachment, Reply-To set to the user's email.</td></tr>
+<tr><td><code>lib/insights.ts</code></td><td>Skill demand across scored jobs and per-CV performance.</td></tr>
+<tr><td><code>lib/activity.ts</code>, <code>serialize.ts</code>, <code>logger.ts</code></td><td>Activity feed, DB-row &rarr; API-shape mapping, pino logger.</td></tr>
+</table>
+
+<h2>6. The AI job agent</h2>
+<h3>6.1 Pipeline per run</h3>
+<ol>
+  <li><b>Discover.</b> Fetch open roles from each employer's public ATS board (Greenhouse, Lever, Ashby). Keep only UAE locations. Upsert into <code>jobs</code> (unique on source + external id); mark disappeared jobs inactive.</li>
+  <li><b>Prefilter.</b> A cheap keyword score compares the job title and text with the user's target titles, CV titles and skills. Excluded companies and titles are dropped. At most 25 jobs per user per run go to the AI.</li>
+  <li><b>Score.</b> The AI lists each requirement in the job as <i>must</i> or <i>nice</i> and marks it <i>met</i>, <i>partial</i> or <i>gap</i> with evidence quoted from the CV. <b>The number is computed in code, not by the AI</b>, so scores are comparable across jobs:
+    <ul>
+      <li>70% weight on must-haves + 30% on nice-to-haves (met = 1, partial = 0.5).</li>
+      <li>&minus;20 if the role is a level above the user, &minus;10 if overqualified, +10 for stated interest, &minus;20 per preference conflict.</li>
+      <li>Buckets: 80+ apply now &middot; 65&ndash;79 tailor first &middot; 50&ndash;64 stretch &middot; under 50 skip.</li>
+    </ul></li>
+  <li><b>Ask.</b> If a hard eligibility fact is missing (location, driving licence, language, right to work) the agent creates a question. It never asks about experience gaps. Answering one question also answers identical open ones.</li>
+  <li><b>Auto-prepare.</b> If the user set an auto-prepare score, matches at or above it get a tailored CV, cover letter and form answers, and are queued as "ready" (max 5 per run). Nothing is ever submitted to a portal automatically.</li>
+</ol>
+
+<h3>6.2 Writing rules enforced in code</h3>
+<ul>
+  <li>Cover letters: at most 3 paragraphs and under 250 words; a list of banned filler words is checked in code, with one automatic rewrite pass.</li>
+  <li>Form answers: at most 300 characters each; "No info" instead of guessing visa, salary or legal answers.</li>
+  <li>Hiring posts: email if the post contains an address, otherwise a LinkedIn DM draft. Freelance posts: 1&ndash;10 fit score, and a proposal under 150 words only at 7 or higher.</li>
+  <li>Every prompt starts with the shared <code>TRUTH_RULES</code> block.</li>
+</ul>
+<p class="small">These rules come from the owner's own skill definitions in the GitHub repository <code>Jaferdecodesai/HireHunt-AI</code> (job-resume-match-scoring, cover-letter-tailoring, linkedin-easy-apply-prep, linkedin-two-track-apply, upwork-proposal-writer). Check that repository before changing any rubric number.</p>
+
+<h3>6.3 Models</h3>
+<p>Two constants in <code>lib/ai.ts</code>: <code>SCORING_MODEL</code> (fast, cheap; used for scoring and analysis) and <code>WRITING_MODEL</code> (stronger; used for tailoring and letters). The current names are the ones exposed by Replit's AI proxy. When moving to a direct OpenAI account, change both constants to models available on that account (see Document 2).</p>
+
+<h2>7. Email to recruiters (outbox)</h2>
+<p>This is the main feature of the mobile app. An email is always built from a match (agent-found job) or an outreach item (hiring post the user pasted).</p>
+<ol>
+  <li><code>POST /api/emails</code> creates a <b>draft</b>: subject, cover letter as the body, and a <b>snapshot</b> of the tailored CV (tailoring runs first if needed). The snapshot means the attachment never changes after sending.</li>
+  <li>The user can edit recipient, subject and body (<code>PATCH /api/emails/{id}</code>) and preview the PDF (<code>GET /api/emails/{id}/cv.pdf</code>).</li>
+  <li>Two ways to send ("Both" mode):
+    <ul>
+      <li><b>Send now</b> (<code>POST /api/emails/{id}/send</code>): the server sends through Resend from the JobCaptain address, with the user's name in the From line and Reply-To set to the user's own email. Limit: 20 automatic sends per user per Gulf-time day (HTTP 429 after that).</li>
+      <li><b>Send from my email</b>: the phone opens its own mail app with the PDF attached (expo-mail-composer). When the mail app reports "sent", or the user confirms, the app calls <code>POST /api/emails/{id}/mark-sent</code>.</li>
+    </ul></li>
+  <li>The outbox (<code>GET /api/emails</code>, <code>GET /api/emails/stats</code>) shows only real sends and drafts, never invented activity.</li>
+</ol>
+<div class="callout warn"><b>Status today</b>Automatic sending is fully coded but switched off until a Resend account is connected and the sending domain (for example <code>aqionlabs.ai</code>) is verified. <code>GET /api/emails/stats</code> returns <code>autoSendAvailable: false</code> and the apps show "Automatic sending coming soon". Sending from the user's own email works today.</div>
+
+<h2>8. Data model</h2>
+<p>PostgreSQL, defined in <code>lib/db/src/schema/hirerun.ts</code>. The full DDL is in <code>docs/handover/database-schema.sql</code>. Every user-owned table references <code>users.id</code> with <code>ON DELETE CASCADE</code>, so deleting a user removes all their data in one statement.</p>
+<table>
+<tr><th style="width:17%">Table</th><th>Purpose and key columns</th></tr>
+<tr><td><code>users</code></td><td>One row per Clerk account (<code>clerk_user_id</code> unique). Contact details, target titles/locations/work modes, seniority, minimum salary (AED), visa status, notice period, excluded companies/titles, <code>min_match_score</code> (default 60), <code>auto_prepare_score</code>, plan, <code>agent_paused</code>, <code>onboarding_complete</code>.</td></tr>
+<tr><td><code>cvs</code></td><td>Up to 3 per user. Extracted <b>text only</b> (the original file is never stored), AI summary, skills, titles, years of experience, CV review JSON, default flag.</td></tr>
+<tr><td><code>answers</code></td><td>Answers bank: question, answer, category, times used.</td></tr>
+<tr><td><code>employers</code></td><td>Employer boards scanned: name, source (greenhouse / lever / ashby), slug, careers URL, last scan, last error. Unique on source + slug.</td></tr>
+<tr><td><code>jobs</code></td><td>Discovered openings: company, title, location, department, work mode, URL, description, posted date, active flag, first/last seen.</td></tr>
+<tr><td><code>matches</code></td><td>User &times; job (unique pair). Score, verdict, strengths, gaps, status (new / approved / skipped ...), requirement list JSON, score adjustments, tailored CV JSON, keyword check, form answers, interview prep, auto-prepared flag.</td></tr>
+<tr><td><code>questions</code></td><td>Eligibility questions raised by the agent for a match: question, why, status, answer.</td></tr>
+<tr><td><code>applications</code></td><td>One per approved match: status (ready / submitted / interview / offer / rejected ...), channel, notes, submitted date.</td></tr>
+<tr><td><code>outreach</code></td><td>Pasted hiring posts and freelance jobs: source text, role, company, contact email, score and scale, verdict, flags, channel (email / dm / proposal), draft subject and message, prep, status.</td></tr>
+<tr><td><code>emails</code></td><td>Recruiter emails: recipient, role, company, subject, body, <code>cv_snapshot</code> JSON, candidate details JSON, attachment name, mode (<code>auto</code> / <code>own_email</code>), status (draft / sent / failed), provider message id, error, sent time. Links to a match or outreach item.</td></tr>
+<tr><td><code>runs</code></td><td>Agent runs: trigger (scheduled / manual), slot key, status, jobs scanned, new matches, error, start/finish.</td></tr>
+<tr><td><code>activity</code></td><td>Human-readable activity feed per user.</td></tr>
+</table>
+<p class="small">Schema changes are applied with <code>pnpm --filter @workspace/db run push</code> (drizzle-kit push) in development. For a production team elsewhere, switching to generated SQL migrations (<code>drizzle-kit generate</code> + <code>migrate</code>) is recommended; see Document 2.</p>
+
+<h2>9. API reference</h2>
+<p>Base path <code>/api</code>. Everything except <code>/healthz</code> requires a signed-in Clerk session. Errors are returned as <code>{ "error": "human-readable message" }</code>. Full request and response schemas are in <code>lib/api-spec/openapi.yaml</code>.</p>
+<table>
+<tr><th style="width:9%">Method</th><th style="width:33%">Path</th><th>Purpose</th></tr>
+<tr><td>GET</td><td><code>/healthz</code></td><td>Health check (public; used by the deployment health probe).</td></tr>
+<tr><td>GET</td><td><code>/profile</code></td><td>Signed-in user's profile (created on first call).</td></tr>
+<tr><td>PUT</td><td><code>/profile</code></td><td>Update profile, targets and preferences.</td></tr>
+<tr><td>DELETE</td><td><code>/account</code></td><td>Permanently delete the account and all data, including the Clerk user.</td></tr>
+<tr><td>GET / POST</td><td><code>/cvs</code></td><td>List CVs / upload a CV (PDF, DOCX or TXT as base64; max 3; AI analysis). <i>AI-limited.</i></td></tr>
+<tr><td>PATCH / DELETE</td><td><code>/cvs/{id}</code></td><td>Rename or make default / delete.</td></tr>
+<tr><td>POST</td><td><code>/cvs/{id}/review</code></td><td>AI CV check (ATS readiness, clarity) with truthful fixes. <i>AI-limited.</i></td></tr>
+<tr><td>GET / POST</td><td><code>/answers</code></td><td>Answers bank list / add.</td></tr>
+<tr><td>PUT / DELETE</td><td><code>/answers/{id}</code></td><td>Update / delete an answer.</td></tr>
+<tr><td>GET</td><td><code>/matches?status=</code></td><td>Job matches, optionally filtered by status.</td></tr>
+<tr><td>GET</td><td><code>/matches/{id}</code></td><td>One match with job description and tailored material.</td></tr>
+<tr><td>POST</td><td><code>/matches/{id}/tailor</code></td><td>Tailored CV, highlights and cover letter. <i>AI-limited.</i></td></tr>
+<tr><td>POST</td><td><code>/matches/{id}/kit</code></td><td>Answers to common application form questions. <i>AI-limited.</i></td></tr>
+<tr><td>POST</td><td><code>/matches/{id}/interview-prep</code></td><td>Intro, likely questions with pointers, questions to ask. <i>AI-limited.</i></td></tr>
+<tr><td>POST</td><td><code>/matches/{id}/approve</code></td><td>Approve; creates an application marked ready.</td></tr>
+<tr><td>POST</td><td><code>/matches/{id}/skip</code></td><td>Skip with an optional reason.</td></tr>
+<tr><td>GET</td><td><code>/questions</code></td><td>Questions the agent needs answered.</td></tr>
+<tr><td>POST</td><td><code>/questions/{id}/answer</code></td><td>Answer, optionally saving to the answers bank.</td></tr>
+<tr><td>GET</td><td><code>/applications</code></td><td>Application tracker.</td></tr>
+<tr><td>PATCH</td><td><code>/applications/{id}</code></td><td>Update status or notes.</td></tr>
+<tr><td>GET / POST</td><td><code>/outreach</code></td><td>List / analyse a pasted hiring post or freelance job and draft an email, DM or proposal. <i>AI-limited.</i></td></tr>
+<tr><td>PATCH / DELETE</td><td><code>/outreach/{id}</code></td><td>Edit the draft, mark sent or skipped / delete.</td></tr>
+<tr><td>GET / POST</td><td><code>/emails</code></td><td>Outbox (newest first) / create a recruiter email draft from a match or outreach item. <i>AI-limited.</i></td></tr>
+<tr><td>GET</td><td><code>/emails/stats</code></td><td>Outbox numbers, today's automatic sends, daily limit, whether automatic sending is available.</td></tr>
+<tr><td>GET / PATCH / DELETE</td><td><code>/emails/{id}</code></td><td>One email with full body and CV / edit draft / delete draft.</td></tr>
+<tr><td>GET</td><td><code>/emails/{id}/cv.pdf</code></td><td>The tailored CV as a PDF (the exact attachment).</td></tr>
+<tr><td>POST</td><td><code>/emails/{id}/send</code></td><td>Send automatically via Resend (20 per day).</td></tr>
+<tr><td>POST</td><td><code>/emails/{id}/mark-sent</code></td><td>Record a send from the user's own mail app.</td></tr>
+<tr><td>GET</td><td><code>/insights</code></td><td>Skill demand across scored jobs and CV performance.</td></tr>
+<tr><td>GET</td><td><code>/connections</code></td><td>Portals and channels with status and today's usage.</td></tr>
+<tr><td>GET</td><td><code>/employers</code></td><td>Employer boards the agent scans.</td></tr>
+<tr><td>GET</td><td><code>/dashboard/summary</code></td><td>Today's numbers and next run time.</td></tr>
+<tr><td>GET</td><td><code>/activity</code></td><td>Recent activity feed.</td></tr>
+<tr><td>GET / POST</td><td><code>/runs</code></td><td>Recent agent runs / start a run now. <i>AI-limited.</i></td></tr>
+</table>
+
+<h2>10. Web app</h2>
+<p>React single-page app in <code>artifacts/hirerun</code>. It currently still shows the <b>HireHunt</b> name and the light "beige dotted grid + purple" design (Hostinger-style DM Sans typography). Renaming it to JobCaptain AI and optionally adopting the dark graffiti brand of the mobile app is an open task.</p>
+<table>
+<tr><th style="width:30%">Route</th><th>Screen</th></tr>
+<tr><td><code>/</code></td><td>Landing page (signed out) or redirect into the app.</td></tr>
+<tr><td><code>/sign-in</code>, <code>/sign-up</code></td><td>Clerk sign-in / sign-up.</td></tr>
+<tr><td><code>/onboarding</code></td><td>Targets, CV upload (up to 3), answers bank, plan.</td></tr>
+<tr><td><code>/app</code></td><td>Today: numbers, next run, activity, run now.</td></tr>
+<tr><td><code>/app/approvals</code></td><td>Matches to approve or skip.</td></tr>
+<tr><td><code>/app/matches/:id</code></td><td>Match detail: requirement evidence, tailoring, keyword check, form answers, interview prep.</td></tr>
+<tr><td><code>/app/pending</code></td><td>Questions from the agent.</td></tr>
+<tr><td><code>/app/applications</code></td><td>Application tracker.</td></tr>
+<tr><td><code>/app/outreach</code></td><td>Hiring posts and freelance proposals.</td></tr>
+<tr><td><code>/app/insights</code></td><td>Skill demand and CV performance.</td></tr>
+<tr><td><code>/app/connections</code></td><td>Portals and channels.</td></tr>
+<tr><td><code>/app/profile</code></td><td>Profile, CVs, answers, preferences.</td></tr>
+</table>
+<p>It is installable as a PWA (<code>public/manifest.webmanifest</code>). Build-time variables: <code>PORT</code> and <code>BASE_PATH</code> (required by <code>vite.config.ts</code>), <code>VITE_CLERK_PUBLISHABLE_KEY</code>, optional <code>VITE_CLERK_PROXY_URL</code>. API calls are same-origin <code>/api/...</code>.</p>
+
+<h2>11. Mobile app (Android and iOS)</h2>
+<p>Expo app in <code>artifacts/jobcaptain-mobile</code>. Dark-only "graffiti" brand: near-black <code>#0B0A10</code>, electric violet <code>#8B5CF6</code> for actions, acid lime <code>#C6FF3D</code> for "sent / done", Sedgwick Ave Display for the brand script and Space Grotesk for UI text. Bundle id / package name <code>ai.aqionlabs.jobcaptain</code> (never change it after the first store release).</p>
+<table>
+<tr><th style="width:34%">File (expo-router)</th><th>Screen</th></tr>
+<tr><td><code>app/_layout.tsx</code></td><td>Root: ClerkProvider with secure token cache, React Query, fonts, security provider, error boundary.</td></tr>
+<tr><td><code>app/(auth)/sign-in.tsx</code>, <code>sign-up.tsx</code></td><td>Branded email/password and Google sign-in, email-code verification.</td></tr>
+<tr><td><code>app/(app)/_layout.tsx</code></td><td>Auth gate; sets the bearer-token getter for all API calls.</td></tr>
+<tr><td><code>(tabs)/index.tsx</code> &mdash; Home</td><td>Agent status, "Scan jobs now", today's numbers, CV upload, paste-a-hiring-post shortcut.</td></tr>
+<tr><td><code>(tabs)/matches.tsx</code></td><td>Swipe deck (right = apply, left = skip) and approved list.</td></tr>
+<tr><td><code>(tabs)/outbox.tsx</code></td><td>Outbox stats, filters (all / sent / drafts), showcase mode, shareable stats card image.</td></tr>
+<tr><td><code>(tabs)/me.tsx</code></td><td>Target roles, CVs, pause agent, app lock, showcase mode, sign out, delete account.</td></tr>
+<tr><td><code>match/[id].tsx</code></td><td>Job detail and "Email the recruiter" (enter address &rarr; tailored draft).</td></tr>
+<tr><td><code>email/[id].tsx</code></td><td>Mail-style editor with PDF attachment chip: Send now, Send from my email, confirm sent, view CV.</td></tr>
+<tr><td><code>new-post.tsx</code></td><td>Paste a hiring post &rarr; analysis &rarr; recruiter email.</td></tr>
+<tr><td><code>lib/security.tsx</code></td><td>Biometric lock, app-switcher privacy cover, showcase mode.</td></tr>
+<tr><td><code>lib/api.ts</code>, <code>lib/cvUpload.ts</code></td><td>API origin, error text, private-cache PDF download, address masking, CV picker/upload.</td></tr>
+<tr><td><code>components/ui.tsx</code></td><td>Shared UI kit (buttons, cards, chips, score badge, empty states).</td></tr>
+</table>
+<p>Build-time variables: <code>EXPO_PUBLIC_DOMAIN</code> (API host), <code>EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY</code>, optional <code>EXPO_PUBLIC_CLERK_PROXY_URL</code>.</p>
+
+<h2>12. Shared libraries and code generation</h2>
+<p>The API contract is written once in <code>lib/api-spec/openapi.yaml</code>. After any change run:</p>
+<pre><code>pnpm --filter @workspace/api-spec run codegen</code></pre>
+<p>This regenerates <code>lib/api-client-react</code> (typed fetch functions and React Query hooks such as <code>useListEmails</code>, <code>useSendEmail</code>) and <code>lib/api-zod</code> (Zod schemas the server validates with), then type-checks the libraries. Never edit the generated files by hand. Conventions for generated hooks: mutations take <code>{ data }</code> or <code>{ id, data }</code>; when passing query options, include <code>queryKey</code> (TanStack Query v5 typing).</p>
+<p>Whole-repo type check: <code>pnpm run typecheck</code>. Whole-repo build: <code>pnpm run build</code>.</p>
+
+<h2>13. Naming history and known gaps</h2>
+<ul>
+  <li>Product names over time: HireRun &rarr; HireHunt &rarr; <b>JobCaptain AI</b> (current). Internal names (<code>hirerun</code> folder, <code>@workspace/hirerun</code> package, <code>hirerun.ts</code> schema file, <code>hirerun.replit.app</code> URL) were kept on purpose.</li>
+  <li>Web app still branded HireHunt (rename pending).</li>
+  <li>Automatic email sending needs a Resend account and a verified sending domain.</li>
+  <li>Job portals Bayt, Naukrigulf, Indeed and LinkedIn are planned (Stage 3); today the agent uses employers' own public ATS boards only. There is no automatic submission into any portal.</li>
+  <li>Payments (AED 50 / AED 100 plans) are designed but not implemented.</li>
+  <li>No automated test suite yet; quality gates are TypeScript checks and manual testing.</li>
+  <li>The scheduler runs inside the API process. On autoscaling hosting it only runs while an instance is awake; missed runs catch up when the user opens the app. A dedicated worker or cron is recommended at scale.</li>
+</ul>
+
+</body></html>

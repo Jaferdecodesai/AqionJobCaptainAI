@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>JobCaptain AI - Developer Setup, Build and Migration Guide</title>
+<link rel="stylesheet" href="style.css"></head>
+<body>
+
+<section class="cover">
+  <img class="emblem" src="emblem.png" alt="">
+  <div class="kicker">AqionLabs &middot; Engineering handover &middot; Document 2 of 4</div>
+  <h1>JobCaptain AI<br><span>Developer Setup, Build &amp; Migration Guide</span></h1>
+  <p class="lede">Step-by-step instructions to run the project on a laptop, build the Android and iOS apps, deploy the web app and API to any cloud, and replace the Replit-managed services with your own accounts.</p>
+  <div class="meta">
+    <div><b>Audience</b>Developers and DevOps taking over the codebase</div>
+    <div><b>Source</b>GitHub: Jaferdecodesai/JobCaptain-AI &middot; source zip in this pack</div>
+    <div><b>Version / date</b>MVP 1.0 &middot; 8 November 2026</div>
+  </div>
+</section>
+
+<h2>Contents</h2>
+<div class="toc"><ol>
+  <li>What you receive</li>
+  <li>Prerequisites</li>
+  <li>Environment variables</li>
+  <li>First run on a laptop</li>
+  <li>Daily development commands</li>
+  <li>Replacing Replit-managed services</li>
+  <li>Database setup and migrations</li>
+  <li>Deploying the API and web app</li>
+  <li>Building the Android app</li>
+  <li>Building the iOS app</li>
+  <li>Store release checklist</li>
+  <li>Troubleshooting</li>
+</ol></div>
+
+<h2>1. What you receive</h2>
+<table>
+<tr><th style="width:40%">Item</th><th>Contents</th></tr>
+<tr><td><code>JobCaptain-AI-full-source.zip</code></td><td>The complete monorepo: API server, web app, mobile app, shared libraries, docs, pitch deck and design sandbox. <b>Recommended starting point.</b></td></tr>
+<tr><td><code>JobCaptain-AI-webapp-source.zip</code></td><td>Web app + API server + shared libraries + workspace config. Builds on its own.</td></tr>
+<tr><td><code>JobCaptain-AI-mobile-source.zip</code></td><td>Mobile app + API server + shared libraries + workspace config. Builds on its own (the app needs the API server to work).</td></tr>
+<tr><td>GitHub repository</td><td><code>github.com/Jaferdecodesai/JobCaptain-AI</code>, branch <code>main</code>, full history.</td></tr>
+<tr><td>4 PDF documents</td><td>Architecture &amp; API reference, this guide, product overview, security &amp; privacy.</td></tr>
+<tr><td><code>docs/handover/database-schema.sql</code></td><td>PostgreSQL schema (tables, indexes, constraints). No user data.</td></tr>
+<tr><td><code>docs/HireRun-PRD-v2.md</code> / <code>.docx</code></td><td>Original product requirement document (written under the earlier HireRun name).</td></tr>
+</table>
+<div class="callout"><b>Why the web and mobile zips both contain the API server</b>Both apps depend on the shared packages in <code>lib/</code> (the generated API client and database schema) and on the API server for every feature. Shipping either app without them would not compile.</div>
+<p>Not included on purpose: <code>node_modules</code> (reinstall with pnpm), build output, secrets and API keys, user data from the production database, and Replit-internal folders.</p>
+
+<h2>2. Prerequisites</h2>
+<ul>
+  <li><b>Node.js 24</b> and <b>pnpm 10</b> (<code>corepack enable &amp;&amp; corepack prepare pnpm@10 --activate</code>). npm and yarn are blocked by a preinstall check.</li>
+  <li><b>PostgreSQL 16</b> (local, Docker, or a managed service such as Neon, Supabase, AWS RDS).</li>
+  <li><b>Accounts</b>: Clerk (auth), OpenAI (AI), Resend (email), Expo (EAS builds), Google Play Console, Apple Developer Program.</li>
+  <li><b>Mobile tooling</b>: Android Studio with an emulator (Android 10+), Xcode 16+ on a Mac for iOS, and the <b>Expo Go</b> app for quick testing.</li>
+</ul>
+
+<h2>3. Environment variables</h2>
+<h3>API server (<code>artifacts/api-server</code>)</h3>
+<table>
+<tr><th style="width:36%">Variable</th><th style="width:12%">Required</th><th>Meaning</th></tr>
+<tr><td><code>DATABASE_URL</code></td><td>Yes</td><td>PostgreSQL connection string.</td></tr>
+<tr><td><code>PORT</code></td><td>Yes</td><td>Port to listen on (8080 in production).</td></tr>
+<tr><td><code>NODE_ENV</code></td><td>Yes</td><td><code>production</code> or <code>development</code>.</td></tr>
+<tr><td><code>CLERK_SECRET_KEY</code></td><td>Yes</td><td>Clerk backend key (<code>sk_...</code>).</td></tr>
+<tr><td><code>CLERK_PUBLISHABLE_KEY</code></td><td>Yes</td><td>Clerk frontend key (<code>pk_...</code>).</td></tr>
+<tr><td><code>AI_INTEGRATIONS_OPENAI_API_KEY</code></td><td>Yes</td><td>OpenAI API key (name kept from Replit; simply set your own key).</td></tr>
+<tr><td><code>AI_INTEGRATIONS_OPENAI_BASE_URL</code></td><td>Yes</td><td><code>https://api.openai.com/v1</code> when using OpenAI directly.</td></tr>
+<tr><td><code>RESEND_API_KEY</code>, <code>RESEND_FROM_EMAIL</code></td><td>For auto-send</td><td>Only after you apply the mailer change in section 6.3.</td></tr>
+<tr><td><code>ALLOWED_WEB_ORIGINS</code></td><td>Recommended</td><td>Only after the CORS change in section 6.4.</td></tr>
+<tr><td><code>LOG_LEVEL</code></td><td>No</td><td>pino log level (default <code>info</code>).</td></tr>
+</table>
+<h3>Web app (<code>artifacts/hirerun</code>)</h3>
+<table>
+<tr><th style="width:36%">Variable</th><th style="width:12%">Required</th><th>Meaning</th></tr>
+<tr><td><code>PORT</code></td><td>Yes</td><td>Dev server port (e.g. 5173).</td></tr>
+<tr><td><code>BASE_PATH</code></td><td>Yes</td><td><code>/</code> when served at the domain root.</td></tr>
+<tr><td><code>VITE_CLERK_PUBLISHABLE_KEY</code></td><td>Yes</td><td>Same Clerk publishable key.</td></tr>
+<tr><td><code>VITE_CLERK_PROXY_URL</code></td><td>No</td><td>Only if you use Clerk's proxy mode.</td></tr>
+</table>
+<h3>Mobile app (<code>artifacts/jobcaptain-mobile</code>)</h3>
+<table>
+<tr><th style="width:36%">Variable</th><th style="width:12%">Required</th><th>Meaning</th></tr>
+<tr><td><code>EXPO_PUBLIC_DOMAIN</code></td><td>Yes</td><td>Host of the API, no scheme, e.g. <code>api.jobcaptain.ai</code>. The app calls <code>https://&lt;host&gt;/api</code>.</td></tr>
+<tr><td><code>EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY</code></td><td>Yes</td><td>Clerk publishable key.</td></tr>
+<tr><td><code>EXPO_PUBLIC_CLERK_PROXY_URL</code></td><td>No</td><td>Only with Clerk proxy mode.</td></tr>
+</table>
+<div class="callout warn"><b>Never commit secrets</b><code>EXPO_PUBLIC_*</code> and <code>VITE_*</code> values are baked into the app and visible to anyone, so only publishable keys go there. Secret keys (<code>sk_...</code>, OpenAI, Resend, database) live only on the server, in your host's secret manager or an untracked <code>.env</code> file.</div>
+
+<h2>4. First run on a laptop</h2>
+<pre><code># 1. Get the code
+git clone https://github.com/Jaferdecodesai/JobCaptain-AI.git
+cd JobCaptain-AI           # or unzip JobCaptain-AI-full-source.zip
+
+# 2. Install all workspace dependencies
+pnpm install
+
+# 3. Create the database and load the schema
+createdb jobcaptain
+export DATABASE_URL=postgres://localhost:5432/jobcaptain
+pnpm --filter @workspace/db run push
+
+# 4. API server (terminal 1)
+export PORT=8080 NODE_ENV=development
+export CLERK_SECRET_KEY=sk_test_...  CLERK_PUBLISHABLE_KEY=pk_test_...
+export AI_INTEGRATIONS_OPENAI_API_KEY=sk-...
+export AI_INTEGRATIONS_OPENAI_BASE_URL=https://api.openai.com/v1
+pnpm --filter @workspace/api-server run dev      # http://localhost:8080/api/healthz
+
+# 5. Web app (terminal 2)
+PORT=5173 BASE_PATH=/ VITE_CLERK_PUBLISHABLE_KEY=pk_test_... \
+  pnpm --filter @workspace/hirerun run dev</code></pre>
+<p>The web app calls <code>/api</code> on its own origin. Locally, add a dev proxy to <code>artifacts/hirerun/vite.config.ts</code>:</p>
+<pre><code>server: {
+  // ...existing settings
+  proxy: { '/api': 'http://localhost:8080' },
+},</code></pre>
+
+<h3>Running the mobile app</h3>
+<p>The <code>dev</code> script in <code>package.json</code> contains Replit-specific variables. Use plain Expo commands instead:</p>
+<pre><code>cd artifacts/jobcaptain-mobile
+EXPO_PUBLIC_DOMAIN=&lt;public API host&gt; \
+EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY=pk_test_... \
+  pnpm exec expo start</code></pre>
+<ul>
+  <li><b>Android emulator:</b> start the emulator in Android Studio, then press <code>a</code> in the Expo terminal. It installs Expo Go and opens the app.</li>
+  <li><b>Real phone:</b> install Expo Go and scan the QR code.</li>
+  <li><b>API reachability:</b> the app uses HTTPS. For a local API, expose it with a tunnel (e.g. <code>cloudflared tunnel --url http://localhost:8080</code> or ngrok) and use that host as <code>EXPO_PUBLIC_DOMAIN</code>, or point at your staging API.</li>
+</ul>
+
+<h2>5. Daily development commands</h2>
+<table>
+<tr><th style="width:52%">Command</th><th>What it does</th></tr>
+<tr><td><code>pnpm run typecheck</code></td><td>Type-checks every package.</td></tr>
+<tr><td><code>pnpm run build</code></td><td>Type-check, then build all packages.</td></tr>
+<tr><td><code>pnpm --filter @workspace/api-spec run codegen</code></td><td>Regenerate API client and Zod schemas after editing <code>openapi.yaml</code>.</td></tr>
+<tr><td><code>pnpm --filter @workspace/db run push</code></td><td>Apply schema changes to the database (development).</td></tr>
+<tr><td><code>pnpm --filter @workspace/api-server run build</code></td><td>Bundle the API to <code>dist/index.mjs</code>.</td></tr>
+<tr><td><code>pnpm --filter @workspace/hirerun run build</code></td><td>Build the web app to <code>dist/public</code>.</td></tr>
+<tr><td><code>cd artifacts/jobcaptain-mobile &amp;&amp; pnpm exec expo install --check</code></td><td>Check Expo dependency versions match the SDK.</td></tr>
+</table>
+<p><b>Workflow for a new feature:</b> edit <code>openapi.yaml</code> &rarr; run codegen &rarr; add the route in <code>api-server/src/routes</code> (validate with the generated Zod schema) &rarr; change the database schema if needed and push &rarr; use the generated hook in the web and/or mobile app &rarr; run typecheck.</p>
+
+<h2>6. Replacing Replit-managed services</h2>
+<p>On Replit, four things are provided by the platform. Each needs one change when running elsewhere.</p>
+
+<h3>6.1 Authentication (Clerk)</h3>
+<ul>
+  <li>Today the app uses a <b>Replit-managed Clerk instance</b>. Create your own application at clerk.com, enable <b>Email + password</b> and <b>Google</b>, and use its keys in the variables above.</li>
+  <li>For production, add your web domain in Clerk and configure its DNS records, or keep using the built-in proxy at <code>/api/__clerk</code> (set <code>VITE_CLERK_PROXY_URL</code> / <code>EXPO_PUBLIC_CLERK_PROXY_URL</code> to <code>https://&lt;your-domain&gt;/api/__clerk</code>).</li>
+  <li>For mobile Google sign-in, register the app's redirect scheme (<code>jobcaptain-mobile://</code>) and the Android/iOS bundle id in Clerk's native application settings.</li>
+  <li><b>Existing users:</b> the account list lives in the Replit-managed instance. Moving users to a new Clerk instance needs a user export and Clerk's user import. Plan this before switching production. Local database rows link to users through <code>users.clerk_user_id</code>, so imported users must keep their ids or the column must be remapped.</li>
+</ul>
+
+<h3>6.2 AI (OpenAI)</h3>
+<ul>
+  <li>Set <code>AI_INTEGRATIONS_OPENAI_BASE_URL=https://api.openai.com/v1</code> and your own key. No code change is needed in the client.</li>
+  <li>In <code>artifacts/api-server/src/lib/ai.ts</code> change <code>SCORING_MODEL</code> and <code>WRITING_MODEL</code> to models available on your OpenAI account (a small fast model for scoring and a stronger one for writing). The code uses JSON-mode chat completions, which all current OpenAI chat models support.</li>
+  <li>Cost control is already built in: max 25 AI-scored jobs per user per run, 12 AI requests per user per minute.</li>
+</ul>
+
+<h3>6.3 Email (Resend)</h3>
+<p><code>lib/mailer.ts</code> loads the Resend key from Replit's connector service. Replace the body of <code>loadCreds()</code> with:</p>
+<pre><code>async function loadCreds(): Promise&lt;ResendCreds | null&gt; {
+  const apiKey = process.env.RESEND_API_KEY;
+  const fromEmail = process.env.RESEND_FROM_EMAIL;   // e.g. apply@aqionlabs.ai
+  return apiKey &amp;&amp; fromEmail ? { apiKey, fromEmail } : null;
+}</code></pre>
+<p>Then in Resend: add the sending domain, add its SPF/DKIM DNS records (in Cloudflare set them to <b>DNS only</b>, grey cloud), and wait for "Verified". Automatic sending switches on by itself once the key is present.</p>
+
+<h3>6.4 CORS and domains</h3>
+<p><code>src/app.ts</code> allows browser requests from Replit domains, <code>aqionlabs.ai</code> and its subdomains, and localhost. If the web app moves to another domain (for example <code>jobcaptain.ai</code>), add it to <code>originAllowed()</code> or replace the Replit variables with an <code>ALLOWED_WEB_ORIGINS</code> list. Native apps send no Origin header and are unaffected.</p>
+
+<h3>6.5 Replit-only items you can delete or ignore</h3>
+<ul>
+  <li><code>.replit-artifact/</code> folders, <code>.replit</code>, <code>.replitignore</code>, <code>replit.md</code>: Replit hosting configuration and agent notes.</li>
+  <li><code>@replit/vite-plugin-*</code> in Vite configs: only active on Replit (guarded by <code>REPL_ID</code>).</li>
+  <li>The mobile <code>dev</code> script's <code>create-launch login</code> step and <code>REPLIT_*</code> variables; <code>scripts/build.js</code> and <code>server/serve.js</code> (Replit's Expo Go hosting).</li>
+  <li><code>artifacts/mockup-sandbox</code>: design sandbox, not used at runtime.</li>
+</ul>
+
+<h2>7. Database setup and migrations</h2>
+<ul>
+  <li><b>New empty database:</b> either <code>pnpm --filter @workspace/db run push</code> or <code>psql "$DATABASE_URL" -f docs/handover/database-schema.sql</code>.</li>
+  <li><b>Employers</b> are seeded automatically by the API at start-up.</li>
+  <li><b>Moving production data:</b> the live data sits in Replit's production PostgreSQL and contains personal data (CV text, emails, phone numbers). Export it with <code>pg_dump</code> from the Replit database pane or connection string, transfer it encrypted, and restore with <code>pg_restore</code>. Do not commit it to Git.</li>
+  <li><b>Recommended for a team:</b> switch from <code>drizzle-kit push</code> to versioned migrations: <code>drizzle-kit generate</code> creates SQL files under version control, and <code>drizzle-kit migrate</code> applies them in CI before each deploy. Take a baseline from the current schema first.</li>
+  <li>All user tables cascade from <code>users</code>; account deletion is a single delete.</li>
+</ul>
+
+<h2>8. Deploying the API and web app</h2>
+<h3>API server</h3>
+<pre><code>pnpm install --frozen-lockfile
+pnpm --filter @workspace/api-server run build
+NODE_ENV=production PORT=8080 node --enable-source-maps artifacts/api-server/dist/index.mjs
+# health probe: GET /api/healthz</code></pre>
+<p>Works on any Node 24 host: Render, Railway, Fly.io, AWS ECS/App Runner, Google Cloud Run, Azure App Service, or a VM. Note: <code>pdf-parse</code> and <code>pdfjs</code> are kept external by esbuild, so deploy <code>node_modules</code> with the bundle (or install production dependencies on the server).</p>
+<div class="callout"><b>Scheduler</b>The 09:00/18:00 agent runs are triggered inside the API process. Use an always-on instance (minimum 1 instance), or move the tick to a scheduled job (cron, Cloud Scheduler) that calls an internal endpoint. With scale-to-zero, runs only catch up when a user opens the app.</div>
+
+<h3>Web app</h3>
+<pre><code>PORT=5173 BASE_PATH=/ VITE_CLERK_PUBLISHABLE_KEY=pk_live_... \
+  pnpm --filter @workspace/hirerun run build
+# static output: artifacts/hirerun/dist/public</code></pre>
+<p>Host the static files anywhere (Cloudflare Pages, Vercel, Netlify, S3 + CloudFront, Nginx). Two rules: send every unknown path to <code>index.html</code> (single-page app), and route <code>/api/*</code> to the API server on the same domain. Example Nginx:</p>
+<pre><code>location /api/ { proxy_pass http://api:8080; proxy_set_header Host $host;
+                 proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+                 proxy_set_header X-Forwarded-Proto $scheme; }
+location /     { root /srv/jobcaptain; try_files $uri /index.html; }</code></pre>
+<p>The API trusts one proxy hop (<code>trust proxy = 1</code>) so rate limits see the real client IP. Adjust if you add more proxy layers.</p>
+
+<h2>9. Building the Android app</h2>
+<p>The app is a standard Expo project, so the recommended path is <b>EAS Build</b> (Expo's cloud build service). It produces signed files without needing a local Android toolchain.</p>
+<pre><code>npm install -g eas-cli
+cd artifacts/jobcaptain-mobile
+eas login
+eas build:configure          # creates eas.json and links an Expo project
+# put EXPO_PUBLIC_DOMAIN and EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY in eas.json
+# under build.&lt;profile&gt;.env, or as EAS environment variables
+
+eas build -p android --profile preview      # .apk to install on test phones
+eas build -p android --profile production   # .aab for Google Play
+eas submit -p android                       # upload to Play Console</code></pre>
+<p><b>Building locally in Android Studio instead:</b></p>
+<pre><code>cd artifacts/jobcaptain-mobile
+pnpm exec expo prebuild -p android     # generates the native android/ folder
+# open artifacts/jobcaptain-mobile/android in Android Studio, then
+# Build &gt; Generate Signed App Bundle / APK</code></pre>
+<ul>
+  <li>Package name: <code>ai.aqionlabs.jobcaptain</code>. It cannot change after the first Play release.</li>
+  <li>Bump <code>version</code> in <code>app.json</code> for every release (EAS can auto-increment the build number).</li>
+  <li>Keep the upload key safe. Losing it blocks updates; use Play App Signing.</li>
+  <li><code>allowBackup</code> is off and location, camera, microphone, contacts and overlay permissions are blocked in <code>app.json</code>.</li>
+</ul>
+
+<h2>10. Building the iOS app</h2>
+<pre><code>cd artifacts/jobcaptain-mobile
+eas build -p ios --profile production    # needs an Apple Developer account
+eas submit -p ios                        # uploads to App Store Connect / TestFlight</code></pre>
+<ul>
+  <li>Bundle identifier: <code>ai.aqionlabs.jobcaptain</code>. Face ID permission text and the "no non-exempt encryption" flag are already set in <code>app.json</code>.</li>
+  <li>Test through TestFlight before submitting for review.</li>
+  <li>Apple requires <b>Sign in with Apple</b> when an app offers Google sign-in. Enable Apple as a provider in Clerk and add the button to the sign-in screen before the iOS submission.</li>
+</ul>
+
+<h2>11. Store release checklist</h2>
+<table>
+<tr><th style="width:5%"></th><th>Item</th><th style="width:16%">Status</th></tr>
+<tr><td>1</td><td>In-app account deletion (Me &rarr; Delete account; also removes the Clerk user)</td><td><span class="pill done">Done</span></td></tr>
+<tr><td>2</td><td>Minimal permissions; dangerous ones blocked</td><td><span class="pill done">Done</span></td></tr>
+<tr><td>3</td><td>Secure token storage (Keychain / Keystore via expo-secure-store)</td><td><span class="pill done">Done</span></td></tr>
+<tr><td>4</td><td>App icon, splash, name "JobCaptain AI"</td><td><span class="pill done">Done</span></td></tr>
+<tr><td>5</td><td>Privacy policy URL and terms of service (public web pages)</td><td><span class="pill todo">To do</span></td></tr>
+<tr><td>6</td><td>Google Play Data safety form / Apple privacy "nutrition label" (see Document 4)</td><td><span class="pill todo">To do</span></td></tr>
+<tr><td>7</td><td>Sign in with Apple for iOS</td><td><span class="pill todo">To do</span></td></tr>
+<tr><td>8</td><td>Production Clerk instance, OpenAI and Resend accounts, verified sending domain</td><td><span class="pill todo">To do</span></td></tr>
+<tr><td>9</td><td>Store listing: screenshots, short and full description, feature graphic, content rating questionnaire</td><td><span class="pill todo">To do</span></td></tr>
+<tr><td>10</td><td>Closed testing track on Google Play (new personal developer accounts must run a closed test with testers before production)</td><td><span class="pill todo">To do</span></td></tr>
+</table>
+
+<h2>12. Troubleshooting</h2>
+<table>
+<tr><th style="width:36%">Symptom</th><th>Fix</th></tr>
+<tr><td><code>Use pnpm instead</code> on install</td><td>Use pnpm 10, not npm or yarn.</td></tr>
+<tr><td>Install refuses a very new package version</td><td><code>minimumReleaseAge: 1440</code> in <code>pnpm-workspace.yaml</code> blocks versions younger than one day. Wait, or pin the previous version.</td></tr>
+<tr><td>Web build fails: <code>PORT</code> / <code>BASE_PATH</code> required</td><td>Set both, even for <code>vite build</code>.</td></tr>
+<tr><td>API exits: <code>AI_INTEGRATIONS_OPENAI_BASE_URL must be set</code></td><td>Set both OpenAI variables (section 6.2).</td></tr>
+<tr><td>Mobile app shows network errors</td><td><code>EXPO_PUBLIC_DOMAIN</code> must be a public HTTPS host of the API without <code>https://</code>. Restart Expo with <code>--clear</code> after changing it.</td></tr>
+<tr><td>Signed-in web calls return 401</td><td>Web and API must share the domain (cookies), or configure Clerk for cross-domain and use bearer tokens.</td></tr>
+<tr><td>"Automatic sending coming soon"</td><td>Resend key or from-address missing, or domain not verified (section 6.3).</td></tr>
+<tr><td>Expo version warnings</td><td><code>pnpm exec expo install --fix</code> in the mobile folder.</td></tr>
+<tr><td>Browser blocked by CORS</td><td>Add the web domain to <code>originAllowed()</code> (section 6.4).</td></tr>
+</table>
+
+</body></html>

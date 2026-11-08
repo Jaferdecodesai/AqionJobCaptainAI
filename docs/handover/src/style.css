@@ -1,0 +1,150 @@
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+@page { size: A4; margin: 18mm 16mm 20mm 16mm; }
+@page :first { margin: 0; }
+
+:root {
+  --ink: #15131d;
+  --muted: #5b5768;
+  --line: #e4e1ec;
+  --violet: #7c3aed;
+  --violet-soft: #f1ebff;
+  --lime: #b8f22f;
+  --night: #0b0a10;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body {
+  font-family: 'Inter', 'DejaVu Sans', sans-serif;
+  color: var(--ink);
+  font-size: 10.2pt;
+  line-height: 1.55;
+  margin: 0;
+}
+
+/* Cover */
+.cover {
+  page-break-after: always;
+  background: var(--night);
+  color: #f4f2fa;
+  margin: 0;
+  padding: 26mm 20mm 18mm;
+  height: 296.5mm;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.cover img.emblem { width: 120px; height: auto; margin-bottom: 26px; }
+.cover .kicker {
+  font-family: 'Space Grotesk', sans-serif;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--lime);
+  font-size: 10pt;
+  font-weight: 600;
+}
+.cover h1 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 40pt;
+  line-height: 1.05;
+  margin: 14px 0 18px;
+  font-weight: 700;
+}
+.cover h1 span { color: #a78bfa; }
+.cover p.lede { font-size: 12.5pt; color: #c9c4d8; max-width: 140mm; }
+.cover .meta {
+  margin-top: auto;
+  border-top: 1px solid #2a2638;
+  padding-top: 14px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  font-size: 9pt;
+  color: #a19cb2;
+}
+.cover .meta b { display: block; color: #f4f2fa; font-weight: 600; font-size: 10pt; }
+
+/* Headings */
+h2 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 18pt;
+  margin: 26px 0 8px;
+  padding-bottom: 6px;
+  border-bottom: 3px solid var(--violet);
+  page-break-after: avoid;
+}
+h2.newpage { page-break-before: always; margin-top: 0; }
+h3 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 12.5pt;
+  margin: 18px 0 6px;
+  color: var(--violet);
+  page-break-after: avoid;
+}
+h4 { font-size: 10.5pt; margin: 12px 0 4px; page-break-after: avoid; }
+p { margin: 6px 0; }
+ul, ol { margin: 6px 0; padding-left: 20px; }
+li { margin: 2px 0; }
+a { color: var(--violet); text-decoration: none; }
+
+code, pre, .mono { font-family: 'JetBrains Mono', 'DejaVu Sans Mono', monospace; font-size: 8.6pt; }
+code { background: #f4f2f8; padding: 1px 4px; border-radius: 3px; }
+pre {
+  background: #15131d;
+  color: #e9e6f5;
+  padding: 10px 12px;
+  border-radius: 6px;
+  white-space: pre-wrap;
+  word-break: break-word;
+  page-break-inside: avoid;
+  line-height: 1.45;
+}
+pre code { background: none; padding: 0; color: inherit; }
+
+table { width: 100%; border-collapse: collapse; margin: 8px 0 12px; font-size: 8.9pt; page-break-inside: auto; }
+tr { page-break-inside: avoid; }
+th {
+  text-align: left;
+  background: var(--violet-soft);
+  color: #3b1d80;
+  font-weight: 600;
+  padding: 6px 8px;
+  border-bottom: 1px solid #d8ccfb;
+}
+td { padding: 5px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+td code { font-size: 8pt; white-space: nowrap; }
+
+.callout {
+  border-left: 4px solid var(--violet);
+  background: var(--violet-soft);
+  padding: 8px 12px;
+  margin: 10px 0;
+  border-radius: 0 6px 6px 0;
+  page-break-inside: avoid;
+}
+.callout.warn { border-color: #e08a00; background: #fff5e3; }
+.callout.ok { border-color: #5b9a00; background: #f2fbe1; }
+.callout b:first-child { display: block; margin-bottom: 2px; }
+
+.toc { columns: 2; column-gap: 24px; font-size: 9.6pt; }
+.toc ol { margin: 0; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.card { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; page-break-inside: avoid; }
+.card h4 { margin-top: 0; }
+.diagram {
+  font-family: 'JetBrains Mono', 'DejaVu Sans Mono', monospace;
+  font-size: 8.4pt;
+  background: #faf9fd;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 10px 12px;
+  white-space: pre;
+  line-height: 1.35;
+  page-break-inside: avoid;
+}
+.pill { display: inline-block; padding: 0 7px; border-radius: 10px; font-size: 8pt; font-weight: 600; }
+.pill.done { background: #e7f8cf; color: #3d6b00; }
+.pill.part { background: #fff1d6; color: #8a5300; }
+.pill.todo { background: #eeeaf6; color: #5b5768; }
+.small { font-size: 8.8pt; color: var(--muted); }
