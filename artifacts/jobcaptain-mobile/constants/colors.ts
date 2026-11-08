@@ -1,41 +1,40 @@
 /**
  * JobCaptain AI design tokens.
  *
- * Street-art brand on a near-black canvas: electric violet for primary
- * actions, acid lime for "done / sent / go" moments. The app is dark-only
- * (app.json sets userInterfaceStyle "dark"), so both schemes share one palette.
+ * Professional ink canvas. Violet is the action color. Lime is reserved for
+ * saved, sent, and confirmed states. The app stays dark.
  */
 
 const palette = {
-  text: '#F4F2FA',
-  tint: '#8B5CF6',
+  text: '#F6F4EF',
+  tint: '#7C5CFF',
 
-  background: '#0B0A10',
-  foreground: '#F4F2FA',
+  background: '#101014',
+  foreground: '#F6F4EF',
 
-  card: '#15131D',
-  cardForeground: '#F4F2FA',
-  elevated: '#1E1B2A',
+  card: '#1A1A21',
+  cardForeground: '#F6F4EF',
+  elevated: '#24242E',
 
-  primary: '#8B5CF6',
+  primary: '#7C5CFF',
   primaryForeground: '#FFFFFF',
-  primaryDeep: '#4C1D95',
+  primaryDeep: '#3C2A86',
 
-  secondary: '#221F30',
-  secondaryForeground: '#E9E6F5',
+  secondary: '#24242E',
+  secondaryForeground: '#E7E4F2',
 
-  muted: '#1A1824',
-  mutedForeground: '#8E8A9E',
+  muted: '#16161C',
+  mutedForeground: '#A7A3B0',
 
-  accent: '#C6FF3D',
-  accentForeground: '#0B0A10',
+  accent: '#D6F25C',
+  accentForeground: '#16180C',
 
-  warning: '#FFB020',
-  destructive: '#FF4D6D',
+  warning: '#E7B008',
+  destructive: '#E25B6A',
   destructiveForeground: '#FFFFFF',
 
-  border: '#2A2638',
-  input: '#2A2638',
+  border: '#32323C',
+  input: '#32323C',
 };
 
 const colors = {
@@ -45,7 +44,7 @@ const colors = {
 };
 
 export const fonts = {
-  display: 'SedgwickAveDisplay_400Regular',
+  display: 'SpaceGrotesk_600SemiBold',
   regular: 'SpaceGrotesk_400Regular',
   medium: 'SpaceGrotesk_500Medium',
   semibold: 'SpaceGrotesk_600SemiBold',

@@ -9,12 +9,14 @@ import overviewRouter from "./overview";
 import outreachRouter from "./outreach";
 import emailsRouter from "./emails";
 import accountRouter from "./account";
+import { mailboxPublicRouter, mailboxRouter } from "./mailboxes";
 import { requireUser } from "../middlewares/requireUser";
 import { aiLimiter } from "../middlewares/rateLimits";
 
 const router: IRouter = Router();
 
 router.use(healthRouter);
+router.use(mailboxPublicRouter);
 
 router.use(requireUser);
 // Per-user ceiling on the endpoints that call the AI model.
@@ -29,6 +31,7 @@ router.use(matchesRouter);
 router.use(applicationsRouter);
 router.use(overviewRouter);
 router.use(outreachRouter);
+router.use(mailboxRouter);
 router.use(emailsRouter);
 router.use(accountRouter);
 

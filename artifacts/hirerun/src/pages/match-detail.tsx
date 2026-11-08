@@ -151,7 +151,7 @@ export default function MatchDetailPage() {
 
       {openQs.length > 0 && (
         <div className="no-print mt-6">
-          <div className="eyebrow mb-3 px-1">HireHunt needs {openQs.length === 1 ? "one fact" : `${openQs.length} facts`} from you</div>
+          <div className="eyebrow mb-3 px-1">JobCaptain needs {openQs.length === 1 ? "one fact" : `${openQs.length} facts`} from you</div>
           <div className="grid gap-3 md:grid-cols-2">{openQs.map((x) => <QuestionCard key={x.id} q={x} showJob={false} />)}</div>
         </div>
       )}
@@ -200,7 +200,7 @@ export default function MatchDetailPage() {
                     <div className="no-print"><div className="mb-2 flex justify-between"><span className="eyebrow">Summary</span><CopyButton text={m.tailoredSummary} /></div><p className="text-[14px] leading-relaxed">{m.tailoredSummary}</p></div>
                   )}
                 </div>
-              ) : <Nothing body="Ask for a tailored CV and HireHunt writes a version of your CV aimed at this role, plus a short cover letter. Nothing it cannot back up." />}
+              ) : <Nothing body="Ask for a tailored CV and JobCaptain writes a version of your CV aimed at this role, plus a short cover letter. Nothing it cannot back up." />}
             </Panel>
           )}
 
@@ -228,7 +228,7 @@ export default function MatchDetailPage() {
               sub="A 30-second intro, talking points, likely questions and what to ask them."
               action={<button className="hr-btn hr-btn-sm hr-btn-primary" onClick={doPrep} disabled={aiBusy} data-testid="button-prepare-interview"><MessageSquareText size={13} /> {prep.isPending ? "Preparing..." : m.interviewPrep ? "Prepare again" : "Prepare for interview"}</button>}
             >
-              {prep.isPending ? <AiProgress steps={PREP_STEPS} elapsed={prepS} /> : m.interviewPrep ? <InterviewPrepView prep={m.interviewPrep} /> : <Nothing body="Got a call booked? HireHunt prepares you from your real experience, not a script." />}
+              {prep.isPending ? <AiProgress steps={PREP_STEPS} elapsed={prepS} /> : m.interviewPrep ? <InterviewPrepView prep={m.interviewPrep} /> : <Nothing body="Got a call booked? JobCaptain prepares you from your real experience, not a script." />}
             </Panel>
           )}
 

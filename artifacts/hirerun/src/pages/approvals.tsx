@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 
 const empties: Record<MatchStatus, [string, string]> = {
   new: ["Inbox zero. Nicely done.", "Every new match has been reviewed. The next scan brings fresh ones at 09:00 or 18:00 Gulf time."],
-  needs_answer: ["Nothing is blocked.", "When a role needs a fact HireHunt cannot know, it waits here for you."],
+  needs_answer: ["Nothing is blocked.", "When a role needs a fact JobCaptain cannot know, it waits here for you."],
   approved: ["Nothing approved yet.", "Approve a match and it lands in your application tracker with the link to apply."],
   skipped: ["Nothing skipped.", "Roles you pass on are kept here, in case you change your mind."],
 };

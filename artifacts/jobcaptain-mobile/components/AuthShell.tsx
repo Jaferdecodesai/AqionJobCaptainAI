@@ -21,7 +21,8 @@ export function AuthShell({ children, tagline }: { children: React.ReactNode; ta
         contentContainerStyle={{ paddingTop: top + 24, paddingBottom: insets.bottom + 32, paddingHorizontal: 24, flexGrow: 1 }}
         bottomOffset={24}
       >
-        <Image source={require('@/assets/images/wordmark.png')} style={styles.wordmark} resizeMode="contain" />
+        <Image source={require('@/assets/images/emblem.png')} style={styles.emblem} resizeMode="contain" accessibilityLabel="JobCaptain emblem" />
+        <Text style={[styles.brand, { color: colors.foreground }]}>JobCaptain</Text>
         {tagline && <Text style={[styles.tagline, { color: colors.foreground }]}>{tagline}</Text>}
         <View style={{ gap: 14, marginTop: 28 }}>{children}</View>
       </KeyboardAwareScrollViewCompat>
@@ -59,7 +60,8 @@ export function Divider({ label }: { label: string }) {
 }
 
 const styles = StyleSheet.create({
-  wordmark: { width: '100%', height: 170, alignSelf: 'center' },
+  emblem: { width: 96, height: 96, alignSelf: 'center' },
+  brand: { fontFamily: fonts.display, fontSize: 32, textAlign: 'center', marginTop: 8, letterSpacing: -0.4 },
   tagline: { fontFamily: fonts.semibold, fontSize: 22, lineHeight: 30, textAlign: 'center', marginTop: 8 },
   input: { height: 54, borderRadius: 16, borderWidth: 1, paddingHorizontal: 16, fontFamily: fonts.regular, fontSize: 16 },
   divider: { flexDirection: 'row', alignItems: 'center', gap: 12, marginVertical: 4 },

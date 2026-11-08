@@ -67,7 +67,7 @@ export function FormAnswers({ answers }: { answers: FormAnswer[] }) {
                 <span className="inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[10px]" style={{ background: s.bg, color: s.fg }}><Icon size={10} /> {s.label}</span>
               </div>
               {none ? (
-                <p className="mt-1.5 text-[12.5px] text-[#331C74]">HireHunt has no truthful answer for this. Answer it yourself on the form{a.answer ? `: ${a.answer}` : "."}</p>
+                <p className="mt-1.5 text-[12.5px] text-[#331C74]">JobCaptain has no truthful answer for this. Answer it yourself on the form{a.answer ? `: ${a.answer}` : "."}</p>
               ) : (
                 <div className="mt-1.5 flex items-end justify-between gap-2">
                   <p className="text-[13px] leading-relaxed text-[#36363B]">{a.answer}</p>

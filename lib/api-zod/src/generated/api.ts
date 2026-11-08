@@ -42,6 +42,9 @@ export const GetProfileResponse = zod.object({
   "selectedPortal": zod.union([zod.enum(['indeed', 'naukrigulf', 'bayt', 'linkedin']),zod.null()]),
   "agentPaused": zod.boolean(),
   "onboardingComplete": zod.boolean(),
+  "scheduleSlots": zod.array(zod.enum(['09:00', '18:00'])).describe('Gulf-time scans that are switched on. Empty means scheduled scans are off. Manual scan still works.'),
+  "notifyMatches": zod.boolean().describe('In-app alert preference for strong matches. Phone push is separate and not implied.'),
+  "notifyDrafts": zod.boolean().describe('In-app alert preference when a mailbox draft is saved.'),
   "createdAt": zod.coerce.date()
 })
 
@@ -77,7 +80,10 @@ export const UpdateProfileBody = zod.object({
   "plan": zod.enum(['single', 'all']).optional().describe('single = AED 50 (one of Indeed, Naukrigulf, Bayt); all = AED 100 (all four portals incl. LinkedIn)'),
   "selectedPortal": zod.union([zod.enum(['indeed', 'naukrigulf', 'bayt', 'linkedin']),zod.null()]).optional(),
   "agentPaused": zod.boolean().optional(),
-  "onboardingComplete": zod.boolean().optional()
+  "onboardingComplete": zod.boolean().optional(),
+  "scheduleSlots": zod.array(zod.enum(['09:00', '18:00'])).optional(),
+  "notifyMatches": zod.boolean().optional(),
+  "notifyDrafts": zod.boolean().optional()
 })
 
 export const UpdateProfileResponse = zod.object({
@@ -103,6 +109,9 @@ export const UpdateProfileResponse = zod.object({
   "selectedPortal": zod.union([zod.enum(['indeed', 'naukrigulf', 'bayt', 'linkedin']),zod.null()]),
   "agentPaused": zod.boolean(),
   "onboardingComplete": zod.boolean(),
+  "scheduleSlots": zod.array(zod.enum(['09:00', '18:00'])).describe('Gulf-time scans that are switched on. Empty means scheduled scans are off. Manual scan still works.'),
+  "notifyMatches": zod.boolean().describe('In-app alert preference for strong matches. Phone push is separate and not implied.'),
+  "notifyDrafts": zod.boolean().describe('In-app alert preference when a mailbox draft is saved.'),
   "createdAt": zod.coerce.date()
 })
 
@@ -1146,7 +1155,14 @@ export const ListEmailsResponseItem = zod.object({
   "preview": zod.string().describe('First ~140 characters of the body'),
   "attachmentName": zod.string(),
   "mode": zod.union([zod.enum(['auto', 'own_email']),zod.null()]),
-  "status": zod.enum(['draft', 'sent', 'failed']),
+  "status": zod.enum(['draft', 'provider_draft', 'submitted', 'sent', 'failed']).describe('draft is local only. provider_draft is in the customer mailbox and has not been sent. submitted means the customer confirmed they sent it. sent is a JobCaptain-address send. failed is a save or send that did not succeed.'),
+  "stage": zod.enum(['local_draft', 'provider_draft', 'submitted', 'sent_by_jobcaptain', 'failed']),
+  "placement": zod.enum(['local', 'provider']),
+  "mailboxProvider": zod.union([zod.enum(['gmail', 'outlook']),zod.null()]),
+  "providerDraftId": zod.string().nullable().describe('Provider draft id. Not a token.'),
+  "providerDraftUrl": zod.string().nullable().describe('Link to the mailbox drafts folder or the provider draft.'),
+  "attemptCount": zod.number().int(),
+  "lastAttemptAt": zod.coerce.date().nullable(),
   "matchId": zod.number().int().nullable(),
   "outreachId": zod.number().int().nullable(),
   "sentAt": zod.coerce.date().nullable(),
@@ -1177,7 +1193,14 @@ export const CreateEmailResponse = zod.object({
   "preview": zod.string().describe('First ~140 characters of the body'),
   "attachmentName": zod.string(),
   "mode": zod.union([zod.enum(['auto', 'own_email']),zod.null()]),
-  "status": zod.enum(['draft', 'sent', 'failed']),
+  "status": zod.enum(['draft', 'provider_draft', 'submitted', 'sent', 'failed']).describe('draft is local only. provider_draft is in the customer mailbox and has not been sent. submitted means the customer confirmed they sent it. sent is a JobCaptain-address send. failed is a save or send that did not succeed.'),
+  "stage": zod.enum(['local_draft', 'provider_draft', 'submitted', 'sent_by_jobcaptain', 'failed']),
+  "placement": zod.enum(['local', 'provider']),
+  "mailboxProvider": zod.union([zod.enum(['gmail', 'outlook']),zod.null()]),
+  "providerDraftId": zod.string().nullable().describe('Provider draft id. Not a token.'),
+  "providerDraftUrl": zod.string().nullable().describe('Link to the mailbox drafts folder or the provider draft.'),
+  "attemptCount": zod.number().int(),
+  "lastAttemptAt": zod.coerce.date().nullable(),
   "matchId": zod.number().int().nullable(),
   "outreachId": zod.number().int().nullable(),
   "sentAt": zod.coerce.date().nullable(),
@@ -1222,6 +1245,8 @@ export const GetEmailStatsResponse = zod.object({
   "sentToday": zod.number().int(),
   "sentThisWeek": zod.number().int(),
   "drafts": zod.number().int(),
+  "localDrafts": zod.number().int().describe('Drafts that exist only in JobCaptain'),
+  "providerDrafts": zod.number().int().describe('Drafts saved in the customer mailbox and not marked submitted'),
   "companies": zod.number().int(),
   "autoSent": zod.number().int(),
   "dailyLimit": zod.number().int(),
@@ -1245,7 +1270,14 @@ export const GetEmailResponse = zod.object({
   "preview": zod.string().describe('First ~140 characters of the body'),
   "attachmentName": zod.string(),
   "mode": zod.union([zod.enum(['auto', 'own_email']),zod.null()]),
-  "status": zod.enum(['draft', 'sent', 'failed']),
+  "status": zod.enum(['draft', 'provider_draft', 'submitted', 'sent', 'failed']).describe('draft is local only. provider_draft is in the customer mailbox and has not been sent. submitted means the customer confirmed they sent it. sent is a JobCaptain-address send. failed is a save or send that did not succeed.'),
+  "stage": zod.enum(['local_draft', 'provider_draft', 'submitted', 'sent_by_jobcaptain', 'failed']),
+  "placement": zod.enum(['local', 'provider']),
+  "mailboxProvider": zod.union([zod.enum(['gmail', 'outlook']),zod.null()]),
+  "providerDraftId": zod.string().nullable().describe('Provider draft id. Not a token.'),
+  "providerDraftUrl": zod.string().nullable().describe('Link to the mailbox drafts folder or the provider draft.'),
+  "attemptCount": zod.number().int(),
+  "lastAttemptAt": zod.coerce.date().nullable(),
   "matchId": zod.number().int().nullable(),
   "outreachId": zod.number().int().nullable(),
   "sentAt": zod.coerce.date().nullable(),
@@ -1312,7 +1344,14 @@ export const UpdateEmailResponse = zod.object({
   "preview": zod.string().describe('First ~140 characters of the body'),
   "attachmentName": zod.string(),
   "mode": zod.union([zod.enum(['auto', 'own_email']),zod.null()]),
-  "status": zod.enum(['draft', 'sent', 'failed']),
+  "status": zod.enum(['draft', 'provider_draft', 'submitted', 'sent', 'failed']).describe('draft is local only. provider_draft is in the customer mailbox and has not been sent. submitted means the customer confirmed they sent it. sent is a JobCaptain-address send. failed is a save or send that did not succeed.'),
+  "stage": zod.enum(['local_draft', 'provider_draft', 'submitted', 'sent_by_jobcaptain', 'failed']),
+  "placement": zod.enum(['local', 'provider']),
+  "mailboxProvider": zod.union([zod.enum(['gmail', 'outlook']),zod.null()]),
+  "providerDraftId": zod.string().nullable().describe('Provider draft id. Not a token.'),
+  "providerDraftUrl": zod.string().nullable().describe('Link to the mailbox drafts folder or the provider draft.'),
+  "attemptCount": zod.number().int(),
+  "lastAttemptAt": zod.coerce.date().nullable(),
   "matchId": zod.number().int().nullable(),
   "outreachId": zod.number().int().nullable(),
   "sentAt": zod.coerce.date().nullable(),
@@ -1375,7 +1414,14 @@ export const SendEmailResponse = zod.object({
   "preview": zod.string().describe('First ~140 characters of the body'),
   "attachmentName": zod.string(),
   "mode": zod.union([zod.enum(['auto', 'own_email']),zod.null()]),
-  "status": zod.enum(['draft', 'sent', 'failed']),
+  "status": zod.enum(['draft', 'provider_draft', 'submitted', 'sent', 'failed']).describe('draft is local only. provider_draft is in the customer mailbox and has not been sent. submitted means the customer confirmed they sent it. sent is a JobCaptain-address send. failed is a save or send that did not succeed.'),
+  "stage": zod.enum(['local_draft', 'provider_draft', 'submitted', 'sent_by_jobcaptain', 'failed']),
+  "placement": zod.enum(['local', 'provider']),
+  "mailboxProvider": zod.union([zod.enum(['gmail', 'outlook']),zod.null()]),
+  "providerDraftId": zod.string().nullable().describe('Provider draft id. Not a token.'),
+  "providerDraftUrl": zod.string().nullable().describe('Link to the mailbox drafts folder or the provider draft.'),
+  "attemptCount": zod.number().int(),
+  "lastAttemptAt": zod.coerce.date().nullable(),
   "matchId": zod.number().int().nullable(),
   "outreachId": zod.number().int().nullable(),
   "sentAt": zod.coerce.date().nullable(),
@@ -1413,7 +1459,7 @@ export const SendEmailResponse = zod.object({
 
 
 /**
- * @summary Record that the user sent this email from their own mail app
+ * @summary Record that the customer confirmed they sent this email. Does not send anything.
  */
 export const MarkEmailSentParams = zod.object({
   "id": zod.coerce.number().int()
@@ -1428,7 +1474,14 @@ export const MarkEmailSentResponse = zod.object({
   "preview": zod.string().describe('First ~140 characters of the body'),
   "attachmentName": zod.string(),
   "mode": zod.union([zod.enum(['auto', 'own_email']),zod.null()]),
-  "status": zod.enum(['draft', 'sent', 'failed']),
+  "status": zod.enum(['draft', 'provider_draft', 'submitted', 'sent', 'failed']).describe('draft is local only. provider_draft is in the customer mailbox and has not been sent. submitted means the customer confirmed they sent it. sent is a JobCaptain-address send. failed is a save or send that did not succeed.'),
+  "stage": zod.enum(['local_draft', 'provider_draft', 'submitted', 'sent_by_jobcaptain', 'failed']),
+  "placement": zod.enum(['local', 'provider']),
+  "mailboxProvider": zod.union([zod.enum(['gmail', 'outlook']),zod.null()]),
+  "providerDraftId": zod.string().nullable().describe('Provider draft id. Not a token.'),
+  "providerDraftUrl": zod.string().nullable().describe('Link to the mailbox drafts folder or the provider draft.'),
+  "attemptCount": zod.number().int(),
+  "lastAttemptAt": zod.coerce.date().nullable(),
   "matchId": zod.number().int().nullable(),
   "outreachId": zod.number().int().nullable(),
   "sentAt": zod.coerce.date().nullable(),
@@ -1463,6 +1516,144 @@ export const MarkEmailSentResponse = zod.object({
   "city": zod.string().nullable()
 })
 }))
+
+
+/**
+ * @summary Save the cover letter and CV attachment into the customer's Gmail or Outlook Drafts. Does not send.
+ */
+export const SaveEmailProviderDraftParams = zod.object({
+  "id": zod.coerce.number().int()
+})
+
+export const SaveEmailProviderDraftBody = zod.object({
+  "provider": zod.enum(['gmail', 'outlook'])
+})
+
+export const SaveEmailProviderDraftResponse = zod.object({
+  "id": zod.number().int(),
+  "toEmail": zod.string(),
+  "company": zod.string().nullable(),
+  "role": zod.string(),
+  "subject": zod.string(),
+  "preview": zod.string().describe('First ~140 characters of the body'),
+  "attachmentName": zod.string(),
+  "mode": zod.union([zod.enum(['auto', 'own_email']),zod.null()]),
+  "status": zod.enum(['draft', 'provider_draft', 'submitted', 'sent', 'failed']).describe('draft is local only. provider_draft is in the customer mailbox and has not been sent. submitted means the customer confirmed they sent it. sent is a JobCaptain-address send. failed is a save or send that did not succeed.'),
+  "stage": zod.enum(['local_draft', 'provider_draft', 'submitted', 'sent_by_jobcaptain', 'failed']),
+  "placement": zod.enum(['local', 'provider']),
+  "mailboxProvider": zod.union([zod.enum(['gmail', 'outlook']),zod.null()]),
+  "providerDraftId": zod.string().nullable().describe('Provider draft id. Not a token.'),
+  "providerDraftUrl": zod.string().nullable().describe('Link to the mailbox drafts folder or the provider draft.'),
+  "attemptCount": zod.number().int(),
+  "lastAttemptAt": zod.coerce.date().nullable(),
+  "matchId": zod.number().int().nullable(),
+  "outreachId": zod.number().int().nullable(),
+  "sentAt": zod.coerce.date().nullable(),
+  "createdAt": zod.coerce.date()
+}).and(zod.object({
+  "body": zod.string(),
+  "fromName": zod.string().describe('How the sender appears to the recruiter'),
+  "replyTo": zod.string().nullable(),
+  "error": zod.string().nullable(),
+  "cv": zod.object({
+  "headline": zod.string(),
+  "summary": zod.string(),
+  "skills": zod.array(zod.string()),
+  "experience": zod.array(zod.object({
+  "title": zod.string(),
+  "company": zod.string(),
+  "dates": zod.string(),
+  "bullets": zod.array(zod.string())
+})),
+  "education": zod.array(zod.object({
+  "degree": zod.string(),
+  "school": zod.string(),
+  "dates": zod.string()
+})),
+  "certifications": zod.array(zod.string()),
+  "languages": zod.array(zod.string())
+}),
+  "candidate": zod.object({
+  "fullName": zod.string().nullable(),
+  "email": zod.string().nullable(),
+  "phone": zod.string().nullable(),
+  "city": zod.string().nullable()
+})
+}))
+
+
+/**
+ * @summary Gmail and Outlook connection status. Tokens are never returned.
+ */
+export const ListMailboxesResponseItem = zod.object({
+  "provider": zod.enum(['gmail', 'outlook']),
+  "configured": zod.boolean().describe('False when the server is missing OAuth credentials or the encryption key.'),
+  "missingConfig": zod.array(zod.string()).describe('Environment variable names only. Never values.'),
+  "status": zod.enum(['disconnected', 'connected', 'needs_reauth', 'error']),
+  "accountEmail": zod.string().nullable(),
+  "scopes": zod.array(zod.string()),
+  "connectedAt": zod.coerce.date().nullable(),
+  "lastError": zod.string().nullable(),
+  "draftsSaved": zod.number().int(),
+  "canCreateDrafts": zod.boolean(),
+  "liveDraftVerified": zod.boolean().describe('True only after this environment has saved at least one real provider draft for this mailbox.'),
+  "note": zod.string()
+})
+export const ListMailboxesResponse = zod.array(ListMailboxesResponseItem)
+
+
+/**
+ * @summary Recent mailbox actions for this customer. No tokens or message bodies.
+ */
+export const ListMailboxAuditResponseItem = zod.object({
+  "id": zod.number().int(),
+  "provider": zod.union([zod.enum(['gmail', 'outlook']),zod.null()]),
+  "action": zod.string(),
+  "detail": zod.string(),
+  "emailId": zod.number().int().nullable(),
+  "createdAt": zod.coerce.date()
+})
+export const ListMailboxAuditResponse = zod.array(ListMailboxAuditResponseItem)
+
+
+/**
+ * @summary Start OAuth. Returns the provider consent URL. The secret stays on the server.
+ */
+export const StartMailboxConnectParams = zod.object({
+  "provider": zod.enum(['gmail', 'outlook'])
+})
+
+export const StartMailboxConnectBody = zod.object({
+  "client": zod.enum(['web', 'mobile'])
+})
+
+export const StartMailboxConnectResponse = zod.object({
+  "authorizeUrl": zod.string(),
+  "provider": zod.enum(['gmail', 'outlook'])
+})
+
+
+/**
+ * @summary Delete stored tokens and mark the mailbox disconnected. Does not delete drafts already in the mailbox.
+ */
+export const DisconnectMailboxParams = zod.object({
+  "provider": zod.enum(['gmail', 'outlook'])
+})
+
+export const DisconnectMailboxResponse = zod.object({
+  "provider": zod.enum(['gmail', 'outlook']),
+  "configured": zod.boolean().describe('False when the server is missing OAuth credentials or the encryption key.'),
+  "missingConfig": zod.array(zod.string()).describe('Environment variable names only. Never values.'),
+  "status": zod.enum(['disconnected', 'connected', 'needs_reauth', 'error']),
+  "accountEmail": zod.string().nullable(),
+  "scopes": zod.array(zod.string()),
+  "connectedAt": zod.coerce.date().nullable(),
+  "lastError": zod.string().nullable(),
+  "draftsSaved": zod.number().int(),
+  "canCreateDrafts": zod.boolean(),
+  "liveDraftVerified": zod.boolean().describe('True only after this environment has saved at least one real provider draft for this mailbox.'),
+  "note": zod.string()
+})
 
 
 /**
@@ -1502,10 +1693,10 @@ export const GetInsightsResponse = zod.object({
  * @summary Portals and channels with status and today's usage
  */
 export const ListConnectionsResponseItem = zod.object({
-  "key": zod.enum(['company_sites', 'gmail', 'indeed', 'naukrigulf', 'bayt', 'linkedin', 'whatsapp']),
+  "key": zod.enum(['company_sites', 'gmail', 'outlook', 'indeed', 'naukrigulf', 'bayt', 'linkedin', 'whatsapp']),
   "name": zod.string(),
   "description": zod.string(),
-  "state": zod.enum(['active', 'available_soon', 'not_in_plan']),
+  "state": zod.enum(['active', 'available_soon', 'not_in_plan', 'connected', 'disconnected', 'needs_reauth', 'not_configured', 'error']),
   "stage": zod.number().int().describe('Release stage where this becomes available (1'),
   "mode": zod.enum(['discover', 'auto', 'approve', 'assist', 'alerts']),
   "usedToday": zod.number().int(),
@@ -1545,6 +1736,8 @@ export const GetDashboardSummaryResponse = zod.object({
   "cvCount": zod.number().int(),
   "lastRunAt": zod.coerce.date().nullable(),
   "nextRunAt": zod.coerce.date(),
+  "scheduleEnabled": zod.boolean().describe('False when the customer has switched off both Gulf-time slots.'),
+  "scheduleSlots": zod.array(zod.enum(['09:00', '18:00'])),
   "runInProgress": zod.boolean(),
   "agentPaused": zod.boolean(),
   "setupChecklist": zod.array(zod.object({

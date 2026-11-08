@@ -7,6 +7,7 @@
  */
 import type { Plan } from './plan';
 import type { Portal } from './portal';
+import type { ProfileInputScheduleSlotsItem } from './profileInputScheduleSlotsItem';
 import type { Seniority } from './seniority';
 import type { VisaStatus } from './visaStatus';
 import type { WorkMode } from './workMode';
@@ -48,4 +49,7 @@ export interface ProfileInput {
   selectedPortal?: Portal | null;
   agentPaused?: boolean;
   onboardingComplete?: boolean;
+  scheduleSlots?: ProfileInputScheduleSlotsItem[];
+  notifyMatches?: boolean;
+  notifyDrafts?: boolean;
 }

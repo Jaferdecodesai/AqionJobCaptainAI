@@ -3,7 +3,7 @@ import { Link, useLocation } from "wouter";
 import { AnimatePresence, motion, type PanInfo } from "framer-motion";
 import { useClerk, useUser } from "@clerk/react";
 import { useQueryClient } from "@tanstack/react-query";
-import { BarChart3, BriefcaseBusiness, CheckCheck, ChevronDown, ChevronLeft, ChevronRight, CircleHelp, LayoutDashboard, Link2, LoaderCircle, LogOut, Megaphone, MoreHorizontal, Pause, Play, ShieldCheck, UserRound } from "lucide-react";
+import { BarChart3, BriefcaseBusiness, CheckCheck, ChevronDown, ChevronLeft, ChevronRight, CircleHelp, LayoutDashboard, Link2, LoaderCircle, LogOut, Mail, Megaphone, MoreHorizontal, Pause, Play, ShieldCheck, UserRound } from "lucide-react";
 import { useGetDashboardSummary, useGetProfile, useUpdateProfile, getGetDashboardSummaryQueryKey } from "@workspace/api-client-react";
 import { LogoMark, Wordmark } from "@/components/hr";
 import { cn } from "@/lib/utils";
@@ -24,6 +24,7 @@ const primary: NavItem[] = [
   { href: "/app/insights", label: "Insights", icon: BarChart3 },
 ];
 const secondary: NavItem[] = [
+  { href: "/app/drafts", label: "Drafts", icon: Mail },
   { href: "/app/connections", label: "Connections", icon: Link2 },
   { href: "/app/profile", label: "Profile", icon: UserRound },
 ];
@@ -35,7 +36,7 @@ function screenFor(loc: string): { title: string; back?: { href: string; label: 
   if (loc.startsWith("/app/matches/")) return { title: "Match", back: { href: "/app/approvals", label: "Approvals" } };
   const all = [...primary, ...secondary];
   const hit = all.find((n) => (n.exact ? loc === n.href : loc === n.href || loc.startsWith(n.href + "/")));
-  return { title: hit?.label ?? "HireHunt" };
+  return { title: hit?.label ?? "JobCaptain" };
 }
 
 /** Pull-to-refresh for touch screens below the desktop breakpoint. */

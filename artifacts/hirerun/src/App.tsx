@@ -21,6 +21,7 @@ import Connections from "@/pages/connections";
 import ProfilePage from "@/pages/profile";
 import Outreach from "@/pages/outreach";
 import Insights from "@/pages/insights";
+import DraftsPage from "@/pages/drafts";
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: 15_000, retry: 1, refetchOnWindowFocus: true } } });
 
@@ -104,7 +105,7 @@ function AuthFrame({ children }: { children: ReactNode }) {
           <span key={t} className="hr-chip !bg-white !border !border-[#E9E9EC]">{t}</span>
         ))}
       </div>
-      <p className="mt-4 max-w-sm text-center text-[12.5px] text-dim">HireHunt only writes what your CV or you can back up.</p>
+      <p className="mt-4 max-w-sm text-center text-[12.5px] text-dim">JobCaptain only writes what your CV or you can back up.</p>
     </div>
   );
 }
@@ -225,6 +226,7 @@ const ConnectionsRoute = protect(Connections);
 const ProfileRoute = protect(ProfilePage);
 const OutreachRoute = protect(Outreach);
 const InsightsRoute = protect(Insights);
+const DraftsRoute = protect(DraftsPage);
 
 function RoutedErrorBoundary({ children }: { children: ReactNode }) {
   const [location] = useLocation();
@@ -245,13 +247,13 @@ function ClerkProviderWithRoutes() {
         signIn: {
           start: {
             title: "Welcome back",
-            subtitle: "HireHunt kept working while you were away",
+            subtitle: "JobCaptain kept working while you were away",
           },
         },
         signUp: {
           start: {
             title: "Start your hunt",
-            subtitle: "Set up HireHunt, your truthful UAE job agent, in five minutes",
+            subtitle: "Set up JobCaptain, your truthful UAE job agent, in five minutes",
           },
         },
       }}
@@ -274,6 +276,7 @@ function ClerkProviderWithRoutes() {
               <Route path="/app/applications" component={ApplicationsRoute} />
               <Route path="/app/outreach" component={OutreachRoute} />
               <Route path="/app/insights" component={InsightsRoute} />
+              <Route path="/app/drafts" component={DraftsRoute} />
               <Route path="/app/connections" component={ConnectionsRoute} />
               <Route path="/app/profile" component={ProfileRoute} />
               <Route component={NotFound} />

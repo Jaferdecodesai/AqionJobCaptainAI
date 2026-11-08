@@ -6,6 +6,7 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { DashboardSummaryFunnelItem } from './dashboardSummaryFunnelItem';
+import type { DashboardSummaryScheduleSlotsItem } from './dashboardSummaryScheduleSlotsItem';
 import type { DashboardSummarySetupChecklistItem } from './dashboardSummarySetupChecklistItem';
 
 export interface DashboardSummary {
@@ -25,6 +26,9 @@ export interface DashboardSummary {
   /** @nullable */
   lastRunAt: Date | null;
   nextRunAt: Date;
+  /** False when the customer has switched off both Gulf-time slots. */
+  scheduleEnabled: boolean;
+  scheduleSlots: DashboardSummaryScheduleSlotsItem[];
   runInProgress: boolean;
   agentPaused: boolean;
   setupChecklist: DashboardSummarySetupChecklistItem[];

@@ -6,7 +6,6 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ClerkLoaded, ClerkProvider } from '@clerk/expo';
 import { tokenCache } from '@clerk/expo/token-cache';
 import { setBaseUrl } from '@workspace/api-client-react';
-import { SedgwickAveDisplay_400Regular } from '@expo-google-fonts/sedgwick-ave-display';
 import {
   SpaceGrotesk_400Regular,
   SpaceGrotesk_500Medium,
@@ -44,7 +43,6 @@ function RootLayoutNav() {
 
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({
-    SedgwickAveDisplay_400Regular,
     SpaceGrotesk_400Regular,
     SpaceGrotesk_500Medium,
     SpaceGrotesk_600SemiBold,

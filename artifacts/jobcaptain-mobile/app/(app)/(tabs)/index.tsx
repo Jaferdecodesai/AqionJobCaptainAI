@@ -64,7 +64,7 @@ export default function HomeScreen() {
     startRun.mutate(undefined, {
       onSuccess: () => {
         tap('success');
-        setNotice({ text: 'The Captain is scanning employers now. New matches land in a minute or two.', tone: 'lime' });
+        setNotice({ text: 'Scanning employer career sites. New matches land in a minute or two.', tone: 'lime' });
         void qc.invalidateQueries({ queryKey: getGetDashboardSummaryQueryKey() });
       },
       onError: (e) => setNotice({ text: errorMessage(e), tone: 'danger' }),
@@ -81,7 +81,7 @@ export default function HomeScreen() {
         {
           onSuccess: () => {
             tap('success');
-            setNotice({ text: 'CV uploaded. The Captain will use it for every match.', tone: 'lime' });
+            setNotice({ text: 'CV uploaded. Matching uses this text and does not invent experience.', tone: 'lime' });
             void qc.invalidateQueries({ queryKey: getGetDashboardSummaryQueryKey() });
             void qc.invalidateQueries({ queryKey: getListCvsQueryKey() });
           },
@@ -107,7 +107,7 @@ export default function HomeScreen() {
           <T size={14} color={colors.mutedForeground}>
             {s?.firstName ? `Hey ${s.firstName}` : 'Hey there'}
           </T>
-          <Display size={32}>Captain's log</Display>
+          <Display size={32}>Today</Display>
         </View>
         <Image source={require('@/assets/images/emblem.png')} style={styles.emblem} resizeMode="contain" />
       </View>

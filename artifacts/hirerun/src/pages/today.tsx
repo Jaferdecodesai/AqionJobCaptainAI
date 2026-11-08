@@ -121,8 +121,8 @@ export default function Today() {
               </div>
             ) : (
               <>
-                <div className="mono mt-5 text-[40px] leading-tight tracking-[-0.04em]" data-testid="text-next-run">{s.agentPaused ? "Paused" : countdown(s.nextRunAt, now)}</div>
-                <div className="mt-1 text-[12px] text-dim">{s.agentPaused ? "Resume from the top bar." : `${gulfDateTime(s.nextRunAt)} Gulf time`}</div>
+                <div className="mono mt-5 text-[40px] leading-tight tracking-[-0.04em]" data-testid="text-next-run">{s.agentPaused ? "Paused" : s.scheduleEnabled === false ? "Off" : countdown(s.nextRunAt, now)}</div>
+                <div className="mt-1 text-[12px] text-dim">{s.agentPaused ? "Resume from the top bar." : s.scheduleEnabled === false ? "Both Gulf-time scans are off. Turn one on in Profile." : `${gulfDateTime(s.nextRunAt)} Gulf time`}</div>
               </>
             )}
             <div className="mt-auto flex items-center justify-between border-t border-line pt-4">

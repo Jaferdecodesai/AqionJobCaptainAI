@@ -6,11 +6,16 @@
  * OpenAPI spec version: 0.1.0
  */
 
+/**
+ * draft is local only. provider_draft is in the customer mailbox and has not been sent. submitted means the customer confirmed they sent it. sent is a JobCaptain-address send. failed is a save or send that did not succeed.
+ */
 export type EmailStatus = typeof EmailStatus[keyof typeof EmailStatus];
 
 
 export const EmailStatus = {
   draft: 'draft',
+  provider_draft: 'provider_draft',
+  submitted: 'submitted',
   sent: 'sent',
   failed: 'failed',
 } as const;

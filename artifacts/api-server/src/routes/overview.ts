@@ -23,7 +23,10 @@ import {
 } from "@workspace/api-zod";
 import { serializeRun } from "../lib/serialize";
 import { isRunInProgress, startRun } from "../lib/agent";
-import { catchUpMissedRun, nextRunAt } from "../lib/schedule";
+import { catchUpMissedRun } from "../lib/schedule";
+import { drizzleMailboxStore } from "../lib/mailbox/drizzleStore";
+import { publicMailboxes } from "../lib/mailbox/service";
+import { nextRunAt as nextSlotAt, readScheduleSlots } from "../lib/scheduleSlots";
 
 const router: IRouter = Router();
 
@@ -49,6 +52,16 @@ router.get("/connections", async (req, res) => {
     );
   const portalState = (key: string) =>
     user.plan === "all" || user.selectedPortal === key ? "available_soon" : "not_in_plan";
+  const mailboxes = await publicMailboxes(drizzleMailboxStore, user.id);
+  const mailboxOf = (provider: "gmail" | "outlook") => mailboxes.find((m) => m.provider === provider);
+  const mailboxState = (provider: "gmail" | "outlook") => {
+    const row = mailboxOf(provider);
+    if (!row || !row.configured) return "not_configured" as const;
+    if (row.status === "connected") return "connected" as const;
+    if (row.status === "needs_reauth") return "needs_reauth" as const;
+    if (row.status === "error") return "error" as const;
+    return "disconnected" as const;
+  };
   const data = [
     {
       key: "company_sites",
@@ -62,12 +75,22 @@ router.get("/connections", async (req, res) => {
     },
     {
       key: "gmail",
-      name: "Gmail (send only)",
-      description: "Send applications to hiring contacts from your own address. HireHunt never reads your inbox.",
-      state: "available_soon",
+      name: "Gmail drafts",
+      description: mailboxOf("gmail")?.note ?? "Saves an approved cover letter and CV into your Gmail Drafts. JobCaptain does not send it and does not read your inbox.",
+      state: mailboxState("gmail"),
       stage: 2,
-      mode: "auto",
-      usedToday: 0,
+      mode: "approve",
+      usedToday: mailboxOf("gmail")?.draftsSaved ?? 0,
+      dailyLimit: PORTAL_DAILY_LIMIT,
+    },
+    {
+      key: "outlook",
+      name: "Outlook drafts",
+      description: mailboxOf("outlook")?.note ?? "Saves an approved cover letter and CV into your Outlook Drafts. JobCaptain does not send it and does not read your inbox.",
+      state: mailboxState("outlook"),
+      stage: 2,
+      mode: "approve",
+      usedToday: mailboxOf("outlook")?.draftsSaved ?? 0,
       dailyLimit: PORTAL_DAILY_LIMIT,
     },
     {
@@ -215,7 +238,9 @@ router.get("/dashboard/summary", async (req, res) => {
       employersTracked: employers,
       cvCount,
       lastRunAt: lastRun?.startedAt.toISOString() ?? null,
-      nextRunAt: nextRunAt().toISOString(),
+      nextRunAt: (nextSlotAt(new Date(), readScheduleSlots(user.scheduleSlots).slots) ?? nextSlotAt())!.toISOString(),
+      scheduleEnabled: readScheduleSlots(user.scheduleSlots).slots.length > 0,
+      scheduleSlots: readScheduleSlots(user.scheduleSlots).slots,
       runInProgress: isRunInProgress(uid),
       agentPaused: user.agentPaused,
       setupChecklist: [

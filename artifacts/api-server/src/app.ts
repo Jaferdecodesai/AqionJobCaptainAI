@@ -52,6 +52,15 @@ const allowedHosts = new Set(
     .map((h) => h?.trim().toLowerCase())
     .filter((h): h is string => !!h),
 );
+for (const origin of (process.env.ALLOWED_WEB_ORIGINS ?? "").split(",")) {
+  const value = origin.trim();
+  if (!value) continue;
+  try {
+    allowedHosts.add(new URL(value).hostname.toLowerCase());
+  } catch {
+    allowedHosts.add(value.toLowerCase());
+  }
+}
 function originAllowed(origin: string): boolean {
   try {
     const host = new URL(origin).hostname.toLowerCase();

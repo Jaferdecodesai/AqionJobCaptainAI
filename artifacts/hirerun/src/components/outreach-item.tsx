@@ -117,7 +117,7 @@ export function OutreachDetail({ o, onDeleted }: { o: Outreach; onDeleted?: () =
         <div className="rounded-[18px] border border-dashed border-[#DEDEE2] bg-white/60 p-6 text-center" data-testid="text-outreach-no-draft">
           <div className="font-display text-[16px]">No draft written.</div>
           <p className="mx-auto mt-1.5 max-w-md text-[13px] text-dim">
-            {isFreelance ? "This job scored under 7 out of 10, so HireHunt did not write a proposal. Your time is better spent elsewhere." : "The fit is too weak to reach out honestly, so HireHunt did not write a message."}
+            {isFreelance ? "This job scored under 7 out of 10, so JobCaptain did not write a proposal. Your time is better spent elsewhere." : "The fit is too weak to reach out honestly, so JobCaptain did not write a message."}
           </p>
         </div>
       )}

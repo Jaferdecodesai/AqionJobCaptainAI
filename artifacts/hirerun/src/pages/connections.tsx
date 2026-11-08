@@ -1,10 +1,11 @@
 import { motion } from "framer-motion";
 import { BriefcaseBusiness, ExternalLink, Globe2, Link2, Lock, Mail, MessageCircle } from "lucide-react";
-import { useListConnections, useListEmployers, type ConnectionKey } from "@workspace/api-client-react";
+import { useListConnections, useListEmployers } from "@workspace/api-client-react";
+import { MailboxPanel } from "@/components/mailbox-panel";
 import { Card, Chip, ErrorState, PageHeader, Skel, SkelCards } from "@/components/hr";
 import { ago, sourceLabel } from "@/lib/format";
 
-const icons: Record<ConnectionKey, typeof Globe2> = { company_sites: Globe2, gmail: Mail, indeed: BriefcaseBusiness, naukrigulf: BriefcaseBusiness, bayt: BriefcaseBusiness, linkedin: Link2, whatsapp: MessageCircle };
+const icons: Record<string, typeof Globe2> = { company_sites: Globe2, gmail: Mail, outlook: Mail, indeed: BriefcaseBusiness, naukrigulf: BriefcaseBusiness, bayt: BriefcaseBusiness, linkedin: Link2, whatsapp: MessageCircle };
 const modeLabel: Record<string, string> = { discover: "Discover", auto: "Autopilot", approve: "You approve", assist: "Assist", alerts: "Alerts" };
 
 export default function Connections() {
@@ -13,18 +14,19 @@ export default function Connections() {
   const employers = [...(e.data ?? [])].sort((a, b) => b.uaeOpenings - a.uaeOpenings);
   return (
     <div>
-      <PageHeader eyebrow="Connections" title={<>Your channels, <span className="serif text-sand">in stages</span>.</>} sub="Company career sites are live today. Portals switch on as each stage rolls out; your plan decides which ones you get." />
+      <PageHeader eyebrow="Connections" title={<>Your channels, <span className="serif text-sand">in stages</span>.</>} sub="Company career sites are scanned today. Gmail and Outlook save drafts only after you connect them and approve an application. Portals stay on the plan you already have: AED 50 or AED 100." />
+      <MailboxPanel />
       {c.isLoading ? <SkelCards n={2} /> : c.isError ? <ErrorState onRetry={() => c.refetch()} /> : (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {c.data?.map((x, i) => {
             const Icon = icons[x.key] ?? Globe2;
-            const active = x.state === "active";
+            const active = x.state === "active" || x.state === "connected";
             const pct = x.dailyLimit ? Math.min(1, x.usedToday / x.dailyLimit) : 0;
             return (
               <motion.div key={x.key} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.04, type: "spring", stiffness: 320, damping: 30 }} className={`hr-card flex min-h-[210px] flex-col p-6 ${active ? "" : "opacity-[.82]"}`} data-testid={`card-connection-${x.key}`}>
                 <div className="flex items-center justify-between">
                   <span className={`grid h-10 w-10 place-items-center rounded-xl ${active ? "bg-mint/12 text-mint" : "bg-[#F5F5F6] text-dim"}`}><Icon size={18} /></span>
-                  {active ? <Chip tone="#009E5B"><span className="h-1.5 w-1.5 rounded-full bg-mint" /> Active</Chip> : x.state === "available_soon" ? <Chip tone="#C46C00">Stage {x.stage} · soon</Chip> : <Chip><Lock size={10} /> Not in plan</Chip>}
+                  {active || x.state === "connected" ? <Chip tone="#009E5B"><span className="h-1.5 w-1.5 rounded-full bg-mint" /> {x.state === "connected" ? "Authorized" : "Active"}</Chip> : x.state === "needs_reauth" ? <Chip tone="#C46C00">Reconnect</Chip> : x.state === "not_configured" ? <Chip>Not configured</Chip> : x.state === "disconnected" ? <Chip>Not connected</Chip> : x.state === "error" ? <Chip tone="#E73A47">Error</Chip> : x.state === "available_soon" ? <Chip tone="#C46C00">Stage {x.stage} · soon</Chip> : <Chip><Lock size={10} /> Not in plan</Chip>}
                 </div>
                 <h3 className="mt-5 text-[15px] font-medium">{x.name}</h3>
                 <p className="mt-1 text-[12.5px] text-dim">{x.description}</p>

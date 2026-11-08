@@ -37,6 +37,10 @@ export const usersTable = pgTable("users", {
   selectedPortal: text("selected_portal"),
   agentPaused: boolean("agent_paused").notNull().default(false),
   onboardingComplete: boolean("onboarding_complete").notNull().default(false),
+  /** Gulf-time slots the agent may run. Empty means scheduled runs are off. */
+  scheduleSlots: text("schedule_slots").array().notNull().default(["09:00", "18:00"]),
+  notifyMatches: boolean("notify_matches").notNull().default(true),
+  notifyDrafts: boolean("notify_drafts").notNull().default(true),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
@@ -273,13 +277,110 @@ export const emailsTable = pgTable(
     candidate: jsonb("candidate").$type<EmailCandidate>().notNull(),
     attachmentName: text("attachment_name").notNull(),
     mode: text("mode"),
+    /** local_draft storage status: draft, provider_draft, submitted, sent, failed. */
     status: text("status").notNull().default("draft"),
+    /** local = only in JobCaptain. provider = a copy exists in the customer's mailbox drafts. */
+    placement: text("placement").notNull().default("local"),
+    mailboxProvider: text("mailbox_provider"),
+    providerDraftId: text("provider_draft_id"),
+    providerDraftUrl: text("provider_draft_url"),
     providerMessageId: text("provider_message_id"),
+    attemptCount: integer("attempt_count").notNull().default(0),
+    lastAttemptAt: timestamp("last_attempt_at", { withTimezone: true }),
+    /** Short lock so two saves cannot create two provider drafts. */
+    savingUntil: timestamp("saving_until", { withTimezone: true }),
+    idempotencyKey: text("idempotency_key"),
     error: text("error"),
     sentAt: timestamp("sent_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
-  (t) => [index("emails_user_idx").on(t.userId, t.createdAt)],
+  (t) => [
+    index("emails_user_idx").on(t.userId, t.createdAt),
+    uniqueIndex("emails_idempotency_idx").on(t.idempotencyKey),
+  ],
+);
+
+/** Customer-authorized mailbox. Tokens are ciphertext only. */
+export const mailboxConnectionsTable = pgTable(
+  "mailbox_connections",
+  {
+    id: serial("id").primaryKey(),
+    userId: integer("user_id")
+      .notNull()
+      .references(() => usersTable.id, { onDelete: "cascade" }),
+    provider: text("provider").notNull(),
+    accountEmail: text("account_email"),
+    status: text("status").notNull().default("disconnected"),
+    scopes: text("scopes").array().notNull().default([]),
+    accessTokenCipher: text("access_token_cipher"),
+    refreshTokenCipher: text("refresh_token_cipher"),
+    tokenExpiresAt: timestamp("token_expires_at", { withTimezone: true }),
+    connectedAt: timestamp("connected_at", { withTimezone: true }),
+    lastRefreshAt: timestamp("last_refresh_at", { withTimezone: true }),
+    lastError: text("last_error"),
+    draftsSaved: integer("drafts_saved").notNull().default(0),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("mailbox_user_provider_idx").on(t.userId, t.provider)],
+);
+
+/** Single-use OAuth state. The nonce is consumed on callback. */
+export const oauthStatesTable = pgTable(
+  "oauth_states",
+  {
+    nonce: text("nonce").primaryKey(),
+    userId: integer("user_id")
+      .notNull()
+      .references(() => usersTable.id, { onDelete: "cascade" }),
+    provider: text("provider").notNull(),
+    client: text("client").notNull(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    usedAt: timestamp("used_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("oauth_states_user_idx").on(t.userId)],
+);
+
+/** Audit of mailbox actions. Never stores tokens, codes, or message bodies. */
+export const mailboxAuditTable = pgTable(
+  "mailbox_audit",
+  {
+    id: serial("id").primaryKey(),
+    userId: integer("user_id")
+      .notNull()
+      .references(() => usersTable.id, { onDelete: "cascade" }),
+    provider: text("provider"),
+    action: text("action").notNull(),
+    detail: text("detail").notNull(),
+    emailId: integer("email_id"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("mailbox_audit_user_idx").on(t.userId, t.createdAt)],
+);
+
+/** Durable work the scheduler (or a Cloudflare cron ping) can claim. */
+export const backgroundJobsTable = pgTable(
+  "background_jobs",
+  {
+    id: serial("id").primaryKey(),
+    userId: integer("user_id").references(() => usersTable.id, { onDelete: "cascade" }),
+    kind: text("kind").notNull(),
+    payload: jsonb("payload").$type<Record<string, unknown>>().notNull().default({}),
+    status: text("status").notNull().default("pending"),
+    runAt: timestamp("run_at", { withTimezone: true }).notNull().defaultNow(),
+    attempts: integer("attempts").notNull().default(0),
+    maxAttempts: integer("max_attempts").notNull().default(4),
+    lastError: text("last_error"),
+    idempotencyKey: text("idempotency_key"),
+    lockedAt: timestamp("locked_at", { withTimezone: true }),
+    finishedAt: timestamp("finished_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    index("background_jobs_due_idx").on(t.status, t.runAt),
+    uniqueIndex("background_jobs_idem_idx").on(t.idempotencyKey),
+  ],
 );
 
 export interface EmailCandidate {
@@ -335,6 +436,8 @@ export interface CvReview {
 export type User = typeof usersTable.$inferSelect;
 export type OutreachRow = typeof outreachTable.$inferSelect;
 export type EmailRow = typeof emailsTable.$inferSelect;
+export type MailboxConnectionRow = typeof mailboxConnectionsTable.$inferSelect;
+export type BackgroundJobRow = typeof backgroundJobsTable.$inferSelect;
 export type CvRow = typeof cvsTable.$inferSelect;
 export type AnswerRow = typeof answersTable.$inferSelect;
 export type EmployerRow = typeof employersTable.$inferSelect;

@@ -62,7 +62,7 @@ export default function SignUpScreen() {
   }
 
   return (
-    <AuthShell tagline={'Let the Captain\napply for you.'}>
+    <AuthShell tagline={'Review every draft\nbefore it is yours to send.'}>
       <GoogleButton onError={setProblem} />
       <Divider label="or with email" />
       <Field
