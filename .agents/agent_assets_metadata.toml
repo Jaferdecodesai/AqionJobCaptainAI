@@ -73,3 +73,101 @@ uri = "file://.local/outputs/HireRun-Investor-Pitch.pptx"
 type = "slides"
 title = "HireRun Investor Pitch.pptx"
 logical_id = "13648dc4-7e88-423a-a6de-d89eeec588a2"
+
+[[outputs]]
+id = "b4EmXmRguq-EtHygIU_B0"
+uri = "file://docs/handover/pdf/JobCaptain-AI_01_Technical-Architecture-and-API.pdf"
+type = "pdf"
+title = "Technical Architecture & API Reference"
+description = "System design, data model, AI agent, all API endpoints, web and mobile screens (11 pages)."
+logical_id = "599a1c4b-2a59-4006-b221-4b0b185aa863"
+content_hash = "sha256:932c2740971bc5ca6891359de4bb309dfd0f8dfaaf402038df91122db943ab94"
+size = 707035
+mtime_ms = 1794160370100
+storage_uri = "gcs://replit-rams-assets-pike/rams/assets/repl:68f17261-7b41-4be4-b5ac-c10a049098be/599a1c4b-2a59-4006-b221-4b0b185aa863/630d3616-e6c4-433b-9311-9f78326ac0c6"
+storage_version_token = "1794160612549427"
+content_type = "application/pdf"
+
+[[outputs]]
+id = "vl8_spoDLy_QvW0UUeBhp"
+uri = "file://docs/handover/pdf/JobCaptain-AI_02_Developer-Setup-Build-and-Migration.pdf"
+type = "pdf"
+title = "Developer Setup, Build & Migration Guide"
+description = "Running locally, environment variables, moving off Replit services, Android/iOS builds, deployment (9 pages)."
+logical_id = "1896fdb1-41ae-47ea-862d-456e068dd785"
+content_hash = "sha256:0e27ad1fd59042602d2ec9d00de975696f4a02b57d0f6afb247f1f88950e1314"
+size = 635936
+mtime_ms = 1794160375172
+storage_uri = "gcs://replit-rams-assets-pike/rams/assets/repl:68f17261-7b41-4be4-b5ac-c10a049098be/1896fdb1-41ae-47ea-862d-456e068dd785/7a52b143-68ae-4206-8b5a-6ad9e997bf70"
+storage_version_token = "1794160613857616"
+content_type = "application/pdf"
+
+[[outputs]]
+id = "ZHBxskWs8XsCDkH4KqbDp"
+uri = "file://docs/handover/pdf/JobCaptain-AI_03_Product-Overview-and-Roadmap.pdf"
+type = "pdf"
+title = "Product Overview & Roadmap"
+description = "Product, users, features and status, pricing, brand, roadmap (6 pages)."
+logical_id = "ec83fdf9-fb7a-4dd4-bdd7-0e8995b5fb8a"
+content_hash = "sha256:d066964d04b9d8481743e4c61ddf46280dd8239b8471dc44708cb5a7f2f8e488"
+size = 495159
+mtime_ms = 1794160380108
+storage_uri = "gcs://replit-rams-assets-pike/rams/assets/repl:68f17261-7b41-4be4-b5ac-c10a049098be/ec83fdf9-fb7a-4dd4-bdd7-0e8995b5fb8a/f17b3d1b-1e56-48d9-afaf-1c8c837c8a82"
+storage_version_token = "1794160615080743"
+content_type = "application/pdf"
+
+[[outputs]]
+id = "WTD7yfB1CxViCXixNptjR"
+uri = "file://docs/handover/pdf/JobCaptain-AI_04_Security-Privacy-and-Compliance.pdf"
+type = "pdf"
+title = "Security, Privacy & Compliance"
+description = "Security controls, personal data, store privacy answers, scan results, launch checklist (6 pages)."
+logical_id = "e5ca0379-a871-4be0-941b-e6c1e1e0c679"
+content_hash = "sha256:6dc25574cfe1539217cbd4436498029f25b86c02cc1e822ff13f5cebad7c2e2a"
+size = 493615
+mtime_ms = 1794160384884
+storage_uri = "gcs://replit-rams-assets-pike/rams/assets/repl:68f17261-7b41-4be4-b5ac-c10a049098be/e5ca0379-a871-4be0-941b-e6c1e1e0c679/2030b63d-ce24-4a4e-85c5-d1d6b5f26eb4"
+storage_version_token = "1794160616344828"
+content_type = "application/pdf"
+
+[[outputs]]
+id = "j4ZWm7rsT8Kc1Dp1volnL"
+uri = "file://generated-artifacts/JobCaptain-AI-full-source.zip"
+type = "unspecified"
+title = "Full source code (zip)"
+description = "Complete project: API server, web app, mobile app, shared code, docs."
+logical_id = "e66e9de2-c813-43a8-bfce-afe77f1e8d96"
+content_hash = "sha256:6e0077d6120d0a99f661d4e112153497c7e95aa0c1d06cfbb188a17846453e53"
+size = 8278267
+mtime_ms = 1794160418596
+storage_uri = "gcs://replit-rams-assets-pike/rams/assets/repl:68f17261-7b41-4be4-b5ac-c10a049098be/e66e9de2-c813-43a8-bfce-afe77f1e8d96/3ff471a4-297f-43fa-a2f6-b25933987626"
+storage_version_token = "1794160617655641"
+content_type = "application/octet-stream"
+
+[[outputs]]
+id = "B-zdZ4CXUMisXY5qEe3V_"
+uri = "file://generated-artifacts/JobCaptain-AI-webapp-source.zip"
+type = "unspecified"
+title = "Web app source code (zip)"
+description = "Web app with the API server and shared code it needs."
+logical_id = "78ed17d4-353d-4532-9e4f-70fd6c8827b2"
+content_hash = "sha256:1fc6ae71bb0fe020809bd250f570efe25c4c6aaf51020e29534ed947095cecc5"
+size = 2455605
+mtime_ms = 1794160419064
+storage_uri = "gcs://replit-rams-assets-pike/rams/assets/repl:68f17261-7b41-4be4-b5ac-c10a049098be/78ed17d4-353d-4532-9e4f-70fd6c8827b2/f10d3a6f-a826-470e-8aff-0d29cf96cc7e"
+storage_version_token = "1794160618965898"
+content_type = "application/octet-stream"
+
+[[outputs]]
+id = "Em9IRTT2v8GUBmsVXLlLQ"
+uri = "file://generated-artifacts/JobCaptain-AI-mobile-source.zip"
+type = "unspecified"
+title = "Mobile app source code (zip)"
+description = "Android/iOS app with the API server and shared code it needs."
+logical_id = "75ae18c7-3731-4b37-a8e4-5d6804fcd499"
+content_hash = "sha256:8292ed56c4799b84cca4771174525fa1f56adc0f7adde876ed9bab239c087755"
+size = 4468552
+mtime_ms = 1794160419548
+storage_uri = "gcs://replit-rams-assets-pike/rams/assets/repl:68f17261-7b41-4be4-b5ac-c10a049098be/75ae18c7-3731-4b37-a8e4-5d6804fcd499/3a3a5df9-0cae-4cce-8c80-edf6804d7de6"
+storage_version_token = "1794160620280388"
+content_type = "application/octet-stream"
