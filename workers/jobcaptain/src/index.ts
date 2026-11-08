@@ -1,4 +1,3 @@
-import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 import { encryptString, loadEncryptionKey } from "../../../artifacts/api-server/src/lib/mailbox/crypto";
 import { readFixtureSession, signFixtureSession } from "../../../artifacts/api-server/src/lib/mailbox/fixtureSession";
 import { mailboxSetup } from "../../../artifacts/api-server/src/lib/mailbox/providers";
@@ -64,27 +63,29 @@ async function publicStatus(env: Env) {
       gmail: { configured: gmail.configured, missing: gmail.missing },
       outlook: { configured: outlook.configured, missing: outlook.missing },
     },
+    missing: [
+      ...gmail.missing,
+      ...outlook.missing,
+      "CLERK_SECRET_KEY",
+      "CLERK_PUBLISHABLE_KEY",
+      "AI_INTEGRATIONS_OPENAI_API_KEY",
+      "AI_INTEGRATIONS_OPENAI_BASE_URL",
+    ].filter((item, index, all) => all.indexOf(item) === index),
+    notOnThisWorker: [
+      "Job discovery from employer boards",
+      "CV scoring and cover-letter writing (OpenAI)",
+      "Tailored CV PDF generation (pdf-lib on the Node API)",
+      "Resend sending",
+    ],
     limits: {
-      containers: "Not used. Cloudflare Containers require the Workers Paid plan.",
-      cpu: "Workers Free allows about 10 ms of CPU per request. Workers Paid is $5 USD per month and allows up to 5 minutes. PDF and provider calls are written to stay small; AI scoring stays on the Node API until that choice is made.",
+      containers: "Not used. Cloudflare Containers require the Workers Paid plan ($5 USD per month) and then bill CPU, memory, and disk.",
+      cpu: "Workers Free allows about 10 ms of CPU per request. Workers Paid is $5 USD per month and allows up to 5 minutes. This Worker serves the site, status, OAuth callback, and fixture session. Scoring stays on the Node API.",
     },
   };
 }
 
-async function samplePdf(): Promise<Uint8Array> {
-  const doc = await PDFDocument.create();
-  const page = doc.addPage([595, 842]);
-  const font = await doc.embedFont(StandardFonts.Helvetica);
-  page.drawText("JobCaptain tailored CV", { x: 50, y: 780, size: 18, font, color: rgb(0.2, 0.15, 0.45) });
-  page.drawText("This PDF was generated inside the Cloudflare Worker with pdf-lib.", {
-    x: 50,
-    y: 750,
-    size: 12,
-    font,
-  });
-  page.drawText("It is a labeled sample, not a customer's CV.", { x: 50, y: 730, size: 12, font });
-  return doc.save();
-}
+/** Labeled one-page PDF. Tailored CV PDFs are produced by the Node API with pdf-lib. */
+const SAMPLE_PDF = Uint8Array.from(atob("JVBERi0xLjcKJYGBgYEKCjYgMCBvYmoKPDwKL0ZpbHRlciAvRmxhdGVEZWNvZGUKL0xlbmd0aCAyMjYKPj4Kc3RyZWFtCnicbY/BSkQxDEX3/YqsBcc0TW5aEEHfvIcLN0J/QGRGlJnFiPj9pm9mMyClpb25zbk5paeeeCPEm2xxqNH3R7p73h1+dz+f72+3zq1qZa+NcqW+T6LUX1ImjpXJmLwy9WO610csEC3Izq7IaJiFPd7YOmOCCRurKh6of6V+k+aeXtNpTbC2uyY3V0EVQ6Wc/yfbhTwFQ2CDARUG0Ly6unmoEil0xuKjkmOX0EskXLBFOKJaDMNl59RTeOXcaVS8jH9rJ4aHPo9foeiFJt5kTFyHY5Cg6y3HtE3mq2n/AACRTzAKZW5kc3RyZWFtCmVuZG9iagoKNyAwIG9iago8PAovRmlsdGVyIC9GbGF0ZURlY29kZQovVHlwZSAvT2JqU3RtCi9OIDUKL0ZpcnN0IDI2Ci9MZW5ndGggMzc0Cj4+CnN0cmVhbQp4nNVS30vDMBB+z19xj/ogSdMfSWUMtrVVkKFsgqL40LVhVEYibSbzv/eu7Rx7EJ+lHMndfZf7rvcFIEBCFEEISkMEcSghBhWmMJkw/vj1YYA/lFvTMX7X1B28IkbACt4YX7i99RCw6ZSdsIvSlzu3ZUMRBAQ+Ih5aV+8r08KkyItCCCWESCK0RAiZ4blAS9Ek+piTGu9oKhoNYyoUIpxhrhgsUUMN5XtsPNbneCI2IUw2YCM9+D99qVc+vCH/4pNOGV+6Oiu9gYvsWgqZBIHQktrEL5f4O1pTevd/h+v5N87+OuHZnmm9tOTWkAb6LfOV6dy+rXDthCscZuhya3afxjdVeaVEqpGn0ilqrC855VIVyUTLONFjDtvx5/vNu6n6Z8jND/5m7YnfEKDY0tRNOXcHVKbAL05j0JEkfc6sdZ4U22vVemRKXjLq92wcIsv4er/xvUvBgPF52Zl+jBNPJGErVzd2C/ypsTPbNccAvfgNqHfNIwplbmRzdHJlYW0KZW5kb2JqCgo4IDAgb2JqCjw8Ci9TaXplIDkKL1Jvb3QgMiAwIFIKL0luZm8gMyAwIFIKL0ZpbHRlciAvRmxhdGVEZWNvZGUKL1R5cGUgL1hSZWYKL0xlbmd0aCA0MQovVyBbIDEgMiAyIF0KL0luZGV4IFsgMCA5IF0KPj4Kc3RyZWFtCnicFcSxEQAwCAOxN3CXNh3DZP+5CFYhYCY44OTCpStxQXpbNnxbzAKfCmVuZHN0cmVhbQplbmRvYmoKCnN0YXJ0eHJlZgo3OTEKJSVFT0Y="), (c) => c.charCodeAt(0));
 
 async function openFixture(request: Request, env: Env): Promise<Response> {
   if (env.FIXTURE_MODE !== "1") return json({ error: "Fixture mode is off." }, 404);
@@ -169,8 +170,13 @@ export default {
     if (url.pathname === "/api/public/status") return json(await publicStatus(env));
     if (url.pathname === "/api/fixtures/session" && request.method === "POST") return openFixture(request, env);
     if (url.pathname === "/api/fixtures/sample.pdf") {
-      const pdf = await samplePdf();
-      return new Response(pdf, { headers: { "content-type": "application/pdf", "cache-control": "no-store" } });
+      return new Response(SAMPLE_PDF, {
+        headers: {
+          "content-type": "application/pdf",
+          "cache-control": "no-store",
+          "content-disposition": "inline; filename=\"jobcaptain-sample.pdf\"",
+        },
+      });
     }
     if (url.pathname.startsWith("/api/fixtures/")) {
       const userId = cookieUser(request, env);

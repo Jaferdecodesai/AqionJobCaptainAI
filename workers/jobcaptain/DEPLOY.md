@@ -10,7 +10,7 @@ Workers Free allows about 10 ms of CPU per request and 100,000 requests per day.
 - `GET /api/healthz` and `GET /api/public/status` with no customer session.
 - OAuth callback at `/api/mailboxes/:provider/callback`. It checks the signed state, consumes the nonce once, and stores tokens as ciphertext.
 - A labeled fixture at `POST /api/fixtures/session` only when `FIXTURE_MODE` is `1` and `FIXTURE_SESSION_SECRET` is set. Fixture cookies are rejected by every other `/api` route.
-- A sample PDF at `GET /api/fixtures/sample.pdf`, generated with pdf-lib inside the Worker.
+- A labeled sample PDF at `GET /api/fixtures/sample.pdf`. It is a static one-page file, not a customer's CV. Tailored CV PDFs are still produced by the Node API with pdf-lib. Bundling pdf-lib into this Worker made a module of about 1 MB, and generating those PDFs on the free 10 ms CPU limit is not reliable.
 - A cron every 15 minutes that records a tick. It does not send mail.
 
 Customer Clerk routes return 401 until Clerk keys are added. The fixture is not a substitute for those routes.
@@ -61,13 +61,31 @@ cd workers/jobcaptain
 npx wrangler deploy
 ```
 
-A public Worker is already on the Aqionlabs account:
+The public Worker on the Aqionlabs account is the real web build plus this module:
 
-- https://jobcaptain.aqionlabs.workers.dev/
+- https://jobcaptain.aqionlabs.workers.dev/ serves the Vite app (`JobCaptain`, beige landing). Customer sign-in stays closed because no Clerk key is set.
+- https://jobcaptain.aqionlabs.workers.dev/fixtures is the same app. The fixture API returns 404 while `FIXTURE_MODE` is `0`.
 - https://jobcaptain.aqionlabs.workers.dev/api/healthz
-- https://jobcaptain.aqionlabs.workers.dev/api/public/status
+- https://jobcaptain.aqionlabs.workers.dev/api/public/status lists every missing secret by name.
+- Other `/api/*` routes return 401 until Clerk is configured.
+- https://jobcaptain.aqionlabs.workers.dev/api/fixtures/sample.pdf is the labeled static sample.
 
-D1 database `jobcaptain` is `4865141d-51a8-4014-bcc3-5a06571a46f9`, and `schema.sql` has been applied. The live script is the public status page and those two API routes. It does not yet include the OAuth callback or pdf-lib sample, because that module is `worker-bundle.js` (about 1 MB) and this session could not stream that file through the connector. From this directory, `npx wrangler deploy` replaces the live script with that module and the static site. No checkout is required beyond this repo. The D1 binding name is `DB`.
+D1 database `jobcaptain` is `4865141d-51a8-4014-bcc3-5a06571a46f9`. `schema.sql` is applied. Bindings on the live script are `DB` (D1), `ASSETS` (the static site), and plain text `FIXTURE_MODE=0`. Compatibility flag `nodejs_compat` is on. The cron `*/15 * * * *` records a scheduler tick and does not send mail. Workers.dev subdomain `aqionlabs` is enabled. No paid plan was changed.
+
+`worker-bundle.js` in this directory is the module that is deployed (about 14 KB). It does not include pdf-lib. Static files were uploaded with the Workers assets upload session, then the script was published with that completion token. A copy of the bundle and the static files is in the agent store package `jobcaptain-cloudflare-deploy.tar.gz` so a later upload does not have to inline the JavaScript.
+
+## Still not on this Worker
+
+These names are absent. `/api/public/status` repeats them:
+
+- `TOKEN_ENCRYPTION_KEY`
+- `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET`, `GOOGLE_OAUTH_REDIRECT_URI`
+- `MICROSOFT_OAUTH_CLIENT_ID`, `MICROSOFT_OAUTH_CLIENT_SECRET`, `MICROSOFT_OAUTH_REDIRECT_URI`
+- `CLERK_SECRET_KEY`, `CLERK_PUBLISHABLE_KEY` (the web build was produced with an empty publishable key)
+- `AI_INTEGRATIONS_OPENAI_API_KEY`, `AI_INTEGRATIONS_OPENAI_BASE_URL`
+- `FIXTURE_SESSION_SECRET` (only needed if `FIXTURE_MODE` is set to `1`)
+
+Discovery, scoring, cover letters, tailored CV PDFs, and Resend stay on the Node API. That API is not running on Cloudflare. Hyperdrive was not added, because it still needs an external Postgres that was not provisioned. Containers were not created.
 
 ## Not in this Worker
 

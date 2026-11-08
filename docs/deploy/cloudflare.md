@@ -1,49 +1,62 @@
 # Cloudflare deployment
 
-The Worker in `workers/jobcaptain` is the Cloudflare runtime. It uses D1 for storage and can generate a PDF with pdf-lib. A public script is already deployed at https://jobcaptain.aqionlabs.workers.dev/ on the existing Aqionlabs account. Containers were not used: they require the Workers Paid plan. See `workers/jobcaptain/DEPLOY.md` for bindings and the remaining `wrangler deploy` of the full module.
+The public site is the Vite web app on a Worker with static assets and D1. It is not a status-only page.
 
-This repository was not deployed. No Cloudflare, Google, or Microsoft credentials were available in this environment, and nothing here provisions a paid service.
+- Site: https://jobcaptain.aqionlabs.workers.dev/
+- Health: https://jobcaptain.aqionlabs.workers.dev/api/healthz
+- Missing configuration: https://jobcaptain.aqionlabs.workers.dev/api/public/status
+- D1 database `jobcaptain`: `4865141d-51a8-4014-bcc3-5a06571a46f9`
+- Account: Aqionlabs. Workers.dev subdomain: `aqionlabs`.
+- Module: `workers/jobcaptain/worker-bundle.js` (about 14 KB). Compatibility date `2026-11-08`, flag `nodejs_compat`.
+- Bindings: `DB` (D1), `ASSETS` (the built site), `FIXTURE_MODE` plain text `0`.
+- Cron: `*/15 * * * *` inserts a scheduler tick. It does not send mail and does not score jobs.
 
-## What is ready
+Customer sign-in stays closed. The web build was produced with an empty `VITE_CLERK_PUBLISHABLE_KEY`, so the landing and `/fixtures` render without Clerk. `/api/*` routes other than health, public status, the fixture routes, and the OAuth callback return 401. `POST /api/fixtures/session` returns 404 until `FIXTURE_MODE` is `1` and `FIXTURE_SESSION_SECRET` is set. That fixture is labeled and is not a customer session.
 
-- Static web build: `artifacts/hirerun/dist/public` after `pnpm --filter @workspace/hirerun run build`.
-- API health check: `GET /api/healthz`.
-- Durable retries: table `background_jobs`, claimed by the API process every minute and by `POST /api/internal/jobs/tick`.
-- Cron worker: `deploy/cloudflare/worker.js`. It sends `x-cron-secret` and does nothing else.
-- Migration: `docs/migrations/0002_mailbox_jobs.sql`.
+No paid plan was changed. Containers were not created. They require the Workers Paid plan ($5 USD per month minimum) and then bill CPU, memory, and disk. Workers Free allows about 10 ms of CPU per request and 100,000 requests per day. Workers Paid raises CPU to 5 minutes. A request that returns error 1102 has hit the free CPU limit.
 
-## What you still configure
+## What this Worker does
 
-| Secret | Where | Purpose |
-| --- | --- | --- |
-| `DATABASE_URL` | API host | PostgreSQL. Not created here. |
-| `TOKEN_ENCRYPTION_KEY` | API host | 32-byte base64 key for mailbox tokens. |
-| `GOOGLE_OAUTH_CLIENT_ID` / `SECRET` / `REDIRECT_URI` | API host and Google Cloud | Gmail draft consent. Redirect URI is the API callback. |
-| `MICROSOFT_OAUTH_CLIENT_ID` / `SECRET` / `REDIRECT_URI` | API host and Entra | Outlook draft consent. |
-| `PUBLIC_APP_URL` | API host | Where the browser returns after consent. |
-| `CRON_SECRET` | API host and Worker secret | Same value in both places. |
-| `API_ORIGIN` | Worker secret | Public API origin, no trailing path. |
-| Clerk and OpenAI keys | API and web build | Existing sign-in and scoring. |
+- Serves `artifacts/hirerun/dist/public` (SPA fallback, `/api/*` runs the Worker first).
+- OAuth callback at `/api/mailboxes/:provider/callback`. It checks the signed state, consumes the nonce once, and stores tokens as ciphertext. It does not call a send API.
+- Sample PDF at `/api/fixtures/sample.pdf`. This is a static labeled page, not a customer CV. Tailored CV PDFs stay on the Node API (`pdf-lib`). Putting pdf-lib in the Worker produced a module of about 1 MB, and generating those PDFs on the free CPU limit is not reliable.
+
+## What is not on Cloudflare
+
+These stay on the Node API in `artifacts/api-server`. That process is not deployed here. Hyperdrive was not added, because it needs an external Postgres that was not provisioned.
+
+- Job discovery
+- CV scoring and cover letters (OpenAI)
+- Tailored CV PDF generation
+- Resend sending
+- PostgreSQL `DATABASE_URL` and the in-process job table
+
+`/api/public/status` lists the names that are still unset:
+
+| Name | Needed for |
+| --- | --- |
+| `TOKEN_ENCRYPTION_KEY` | 32-byte base64 key. Mailbox token ciphertext and OAuth state. |
+| `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET`, `GOOGLE_OAUTH_REDIRECT_URI` | Gmail draft consent. Redirect must be the Worker callback. |
+| `MICROSOFT_OAUTH_CLIENT_ID`, `MICROSOFT_OAUTH_CLIENT_SECRET`, `MICROSOFT_OAUTH_REDIRECT_URI` | Outlook draft consent. |
+| `CLERK_SECRET_KEY`, `CLERK_PUBLISHABLE_KEY` | Customer sign-in. Rebuild the web app when the publishable key exists. |
+| `AI_INTEGRATIONS_OPENAI_API_KEY`, `AI_INTEGRATIONS_OPENAI_BASE_URL` | Scoring. Not called by this Worker. |
+| `PUBLIC_APP_URL` | Where the browser returns after consent. Defaults to the Worker origin. |
+| `FIXTURE_SESSION_SECRET` | Only if you set `FIXTURE_MODE` to `1`. |
 
 Google's narrowest scope that can create a draft is `gmail.compose`. Microsoft's is `Mail.ReadWrite`. Both can also send. This server never calls Gmail `drafts.send` or `messages.send`, and never calls Microsoft `/send` or `sendMail`.
 
 Until a real customer completes consent and a draft appears in their mailbox, the product reports `liveDraftVerified: false`. A mocked test is not that proof.
 
-## Pages
+## Deploy again
 
-1. Build the web app with `BASE_PATH=/` and the Clerk publishable key.
-2. Upload `artifacts/hirerun/dist/public` to Pages.
-3. Route `/api/*` to the Node API on the same site (Cloudflare route, or a Worker proxy you add). The API trusts one proxy hop.
-
-## Scheduler
+Build, then deploy from the repo. Wrangler uses the account you are logged into. Do not put secrets in git.
 
 ```bash
-cd deploy/cloudflare
-npx wrangler secret put API_ORIGIN
-npx wrangler secret put CRON_SECRET
+PORT=4173 BASE_PATH=/ VITE_CLERK_PUBLISHABLE_KEY= pnpm --filter @workspace/hirerun run build
+cd workers/jobcaptain
 npx wrangler deploy
 ```
 
-The cron is every minute. On the API, set the same `CRON_SECRET`. If it is unset, the hook returns 503 and stays closed.
+The assets upload used by this session is the Workers direct-upload API: create an assets upload session for script `jobcaptain`, upload each file with the session token, then publish the module with the completion token, the D1 binding, and the assets binding. A packed copy of the module and the static files is `jobcaptain-cloudflare-deploy.tar.gz` in the agent store, for an upload that cannot inline the JavaScript.
 
-Leave the API process running if you are not using the Worker. The in-process timer does the same tick.
+Steps and the schema command are in `workers/jobcaptain/DEPLOY.md`.
