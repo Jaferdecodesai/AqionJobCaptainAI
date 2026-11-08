@@ -92,14 +92,14 @@ content_type = "application/pdf"
 id = "vl8_spoDLy_QvW0UUeBhp"
 uri = "file://docs/handover/pdf/JobCaptain-AI_02_Developer-Setup-Build-and-Migration.pdf"
 type = "pdf"
-title = "Developer Setup, Build & Migration Guide"
-description = "Running locally, environment variables, moving off Replit services, Android/iOS builds, deployment (9 pages)."
+title = "Developer Setup, Build & Migration Guide (updated)"
+description = "Now points to github.com/Jaferdecodesai/JobCaptainAI."
 logical_id = "1896fdb1-41ae-47ea-862d-456e068dd785"
-content_hash = "sha256:0e27ad1fd59042602d2ec9d00de975696f4a02b57d0f6afb247f1f88950e1314"
-size = 635936
-mtime_ms = 1794160375172
-storage_uri = "gcs://replit-rams-assets-pike/rams/assets/repl:68f17261-7b41-4be4-b5ac-c10a049098be/1896fdb1-41ae-47ea-862d-456e068dd785/7a52b143-68ae-4206-8b5a-6ad9e997bf70"
-storage_version_token = "1794160613857616"
+content_hash = "sha256:852085614ab261b85176af08a12c698da5272337ee84907455f41f753f301698"
+size = 635929
+mtime_ms = 1794162651936
+storage_uri = "gcs://replit-rams-assets-pike/rams/assets/repl:68f17261-7b41-4be4-b5ac-c10a049098be/1896fdb1-41ae-47ea-862d-456e068dd785/b1b54911-b867-440c-a095-ae5881b490e1"
+storage_version_token = "1794162684665471"
 content_type = "application/pdf"
 
 [[outputs]]
@@ -134,14 +134,14 @@ content_type = "application/pdf"
 id = "j4ZWm7rsT8Kc1Dp1volnL"
 uri = "file://generated-artifacts/JobCaptain-AI-full-source.zip"
 type = "unspecified"
-title = "Full source code (zip)"
-description = "Complete project: API server, web app, mobile app, shared code, docs."
+title = "Full source code (zip, updated)"
+description = "Complete project with the updated handover documents."
 logical_id = "e66e9de2-c813-43a8-bfce-afe77f1e8d96"
-content_hash = "sha256:6e0077d6120d0a99f661d4e112153497c7e95aa0c1d06cfbb188a17846453e53"
-size = 8278267
-mtime_ms = 1794160418596
-storage_uri = "gcs://replit-rams-assets-pike/rams/assets/repl:68f17261-7b41-4be4-b5ac-c10a049098be/e66e9de2-c813-43a8-bfce-afe77f1e8d96/3ff471a4-297f-43fa-a2f6-b25933987626"
-storage_version_token = "1794160617655641"
+content_hash = "sha256:a6ceda63605a0d8aea334584bad6f64a9cc054a7492850dc753864b7850f303e"
+size = 8278229
+mtime_ms = 1794162668588
+storage_uri = "gcs://replit-rams-assets-pike/rams/assets/repl:68f17261-7b41-4be4-b5ac-c10a049098be/e66e9de2-c813-43a8-bfce-afe77f1e8d96/2d752311-ee27-4c1b-8892-5917f33aa50e"
+storage_version_token = "1794162686023030"
 content_type = "application/octet-stream"
 
 [[outputs]]

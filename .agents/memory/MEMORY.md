@@ -2,5 +2,5 @@
 - [HireHunt hosting](hirerun-hosting.md) — Replit Autoscale, Cloudflare DNS grey cloud; pitch deck removed by user, do not restore.
 - [HireHunt skills source](hirehunt-skills.md) — agent behaviour follows the user's HireHunt-AI GitHub skills; check there before changing rubrics.
 - [JobCaptain mobile](jobcaptain-mobile.md) — dark graffiti Expo app; "Both" email modes; outbox is shareable, so no screenshot blocking.
-- [Handover pack + GitHub](handover-pack.md) — PDFs rebuilt from docs/handover/src; zips in generated-artifacts; repo rename to JobCaptain-AI needs GitHub integration.
+- [Handover pack + GitHub](handover-pack.md) — PDFs rebuilt from docs/handover/src; zips in generated-artifacts; repo is Jaferdecodesai/JobCaptainAI.
 - [HireHunt visual direction](hirehunt-design.md) — Hostinger type (DM Sans) on beige dotted grid; purple accent; nav + hero CTA use violet-to-black glow like Mass-apply panel.
