@@ -714,6 +714,8 @@ export interface EmailSummary {
      */
   providerDraftUrl: string | null;
   attemptCount: number;
+  /** True when a provider call may have saved a draft even though the response was lost. Another draft is not created until the customer confirms. */
+  syncUncertain: boolean;
   /** @nullable */
   lastAttemptAt: string | null;
   /** @nullable */
@@ -772,6 +774,8 @@ export interface EmailUpdate {
 
 export interface ProviderDraftInput {
   provider: MailboxProvider;
+  /** Set true only after the customer has checked the mailbox Drafts folder. */
+  acknowledgeUncertain?: boolean;
 }
 
 export type MailboxConnectInputClient = typeof MailboxConnectInputClient[keyof typeof MailboxConnectInputClient];

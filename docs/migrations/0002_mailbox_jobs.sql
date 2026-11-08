@@ -15,7 +15,8 @@ ALTER TABLE emails
   ADD COLUMN IF NOT EXISTS attempt_count integer NOT NULL DEFAULT 0,
   ADD COLUMN IF NOT EXISTS last_attempt_at timestamptz,
   ADD COLUMN IF NOT EXISTS saving_until timestamptz,
-  ADD COLUMN IF NOT EXISTS idempotency_key text;
+  ADD COLUMN IF NOT EXISTS idempotency_key text,
+  ADD COLUMN IF NOT EXISTS sync_uncertain boolean NOT NULL DEFAULT false;
 
 CREATE UNIQUE INDEX IF NOT EXISTS emails_idempotency_idx ON emails (idempotency_key);
 

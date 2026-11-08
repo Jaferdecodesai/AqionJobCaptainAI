@@ -6,8 +6,9 @@ import { cronAuthorized } from "./cronAuth";
 import { emailStage } from "../emailStage";
 import { buildRfc822, gmailDraftRequest, outlookAttachmentBody, outlookMessageBody } from "./mime";
 import { MemoryMailboxStore } from "./memoryStore";
+import { readFixtureSession, signFixtureSession } from "./fixtureSession";
 import { signOAuthState, verifyOAuthState } from "./oauthState";
-import { GMAIL_SCOPES, GmailProvider, OUTLOOK_SCOPES, OutlookProvider, ProviderHttpError, type ProviderClient, type TokenSet } from "./providers";
+import { AmbiguousProviderError, GMAIL_SCOPES, GmailProvider, OUTLOOK_SCOPES, OutlookProvider, PartialDraftError, ProviderHttpError, type ProviderClient, type TokenSet } from "./providers";
 import { beginConnect, finishConnect, saveProviderDraft } from "./service";
 import type { DraftMessage } from "./mime";
 import type { EmailRecord, StoredConnection } from "./types";
@@ -44,6 +45,7 @@ function email(userId: number, id = 10): EmailRecord {
     mailboxProvider: null,
     providerDraftId: null,
     attemptCount: 0,
+    syncUncertain: false,
   };
 }
 
@@ -53,6 +55,7 @@ class FakeProvider implements ProviderClient {
   refreshed = 0;
   failRefresh = false;
   failStatus: number | null = null;
+  failMode: "none" | "ambiguous" | "partial" = "none";
   authorizationUrl(state: string) {
     return `https://provider.test/consent?state=${encodeURIComponent(state)}`;
   }
@@ -66,6 +69,11 @@ class FakeProvider implements ProviderClient {
   }
   async revoke() {}
   async createDraft(_token: string, message: DraftMessage) {
+    if (this.failMode === "ambiguous") throw new AmbiguousProviderError("connection dropped");
+    if (this.failMode === "partial") {
+      this.creates.push(message);
+      throw new PartialDraftError("draft-partial", "https://outlook.office.com/mail/drafts", "attachment failed");
+    }
     if (this.failStatus) throw new ProviderHttpError("fail", this.failStatus);
     this.creates.push(message);
     return { id: "draft-1", webUrl: "https://mail.google.com/mail/u/0/#drafts" };
@@ -248,6 +256,85 @@ test("gmail client posts the raw draft and reads only the mailbox address", asyn
   assert.equal(calls[0].url.includes("/send"), false);
   const raw = JSON.parse(calls[0].body!).message.raw as string;
   assert.match(Buffer.from(raw, "base64url").toString("utf8"), /I led checkout work/);
+});
+
+test("an uncertain provider response does not create a second draft", async () => {
+  const store = new MemoryMailboxStore();
+  const fake = new FakeProvider();
+  fake.failMode = "ambiguous";
+  await store.upsertConnected(connection(1));
+  store.emails.set(10, email(1));
+  await assert.rejects(
+    () => saveProviderDraft(store, { gmail: fake }, { userId: 1, emailId: 10, provider: "gmail", attachment: PDF }),
+    /will not create another/,
+  );
+  assert.equal(fake.creates.length, 0);
+  assert.equal(store.emails.get(10)?.syncUncertain, true);
+  await assert.rejects(
+    () => saveProviderDraft(store, { gmail: fake }, { userId: 1, emailId: 10, provider: "gmail", attachment: PDF }),
+    /will not create another/,
+  );
+  assert.equal(fake.creates.length, 0);
+  fake.failMode = "none";
+  const saved = await saveProviderDraft(store, { gmail: fake }, {
+    userId: 1,
+    emailId: 10,
+    provider: "gmail",
+    attachment: PDF,
+    acknowledgeUncertain: true,
+  });
+  assert.equal(saved.draftId, "draft-1");
+  assert.equal(fake.creates.length, 1);
+  assert.equal(store.emails.get(10)?.syncUncertain, false);
+});
+
+test("an Outlook attachment failure keeps the draft id and the retry updates it", async () => {
+  const store = new MemoryMailboxStore();
+  const fake = new FakeProvider();
+  fake.failMode = "partial";
+  await store.upsertConnected(connection(1, { provider: "outlook" }));
+  store.emails.set(10, email(1));
+  await assert.rejects(
+    () => saveProviderDraft(store, { outlook: fake }, { userId: 1, emailId: 10, provider: "outlook", attachment: PDF }),
+    /attachment failed/,
+  );
+  assert.equal(fake.creates.length, 1);
+  assert.equal(store.emails.get(10)?.providerDraftId, "draft-partial");
+  fake.failMode = "none";
+  const saved = await saveProviderDraft(store, { outlook: fake }, { userId: 1, emailId: 10, provider: "outlook", attachment: PDF });
+  assert.equal(saved.updatedExisting, true);
+  assert.equal(fake.creates.length, 1);
+  assert.equal(fake.updates.length, 1);
+});
+
+test("oauth state cannot be replayed for another user", () => {
+  const secret = randomBytes(32);
+  const state = signOAuthState({ u: 4, p: "gmail", n: "abc123abc123abcd", e: Date.now() + 60_000, c: "web" }, secret);
+  const parsed = verifyOAuthState(state, secret);
+  assert.equal(parsed?.u, 4);
+  assert.notEqual(parsed?.u, 9);
+  const forged = state.replace(state.slice(0, 8), "AAAAAAAA");
+  assert.equal(verifyOAuthState(forged, secret), null);
+});
+
+test("a fixture session authorizes only its own user and is not an OAuth state", () => {
+  const secret = "fixture-secret";
+  const token = signFixtureSession(4, secret);
+  assert.equal(readFixtureSession(token, secret)?.userId, 4);
+  assert.equal(readFixtureSession(token, "other-secret"), null);
+  assert.equal(readFixtureSession(`${token}x`, secret), null);
+  const other = signFixtureSession(9, secret);
+  assert.notEqual(readFixtureSession(other, secret)?.userId, 4);
+  const oauth = signOAuthState({ u: 4, p: "gmail", n: "abc123abc123abcd", e: Date.now() + 60_000, c: "web" }, Buffer.from(secret));
+  assert.equal(readFixtureSession(oauth, secret), null);
+});
+
+test("stored mailbox tokens are ciphertext", () => {
+  const key = randomBytes(32);
+  const cipher = encryptString("ya29.secret-access", key);
+  assert.equal(cipher.includes("ya29.secret-access"), false);
+  assert.equal(decryptString(cipher, key), "ya29.secret-access");
+  assert.throws(() => decryptString(cipher, randomBytes(32)));
 });
 
 test("email stages stay distinct", () => {

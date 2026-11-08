@@ -290,6 +290,8 @@ export const emailsTable = pgTable(
     /** Short lock so two saves cannot create two provider drafts. */
     savingUntil: timestamp("saving_until", { withTimezone: true }),
     idempotencyKey: text("idempotency_key"),
+    /** A provider call may have created or updated a draft even though the response was lost. */
+    syncUncertain: boolean("sync_uncertain").notNull().default(false),
     error: text("error"),
     sentAt: timestamp("sent_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),

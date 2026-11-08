@@ -70,6 +70,7 @@ function summary(e: EmailRow) {
     providerDraftId: e.providerDraftId,
     providerDraftUrl: e.providerDraftUrl,
     attemptCount: e.attemptCount ?? 0,
+    syncUncertain: e.syncUncertain ?? false,
     lastAttemptAt: e.lastAttemptAt?.toISOString() ?? null,
     matchId: e.matchId,
     outreachId: e.outreachId,
@@ -416,7 +417,7 @@ router.post("/emails/:id/provider-draft", async (req, res) => {
     return;
   }
   try {
-    await saveOwnedProviderDraft(req.user!.id, id, parsed.data.provider);
+    await saveOwnedProviderDraft(req.user!.id, id, parsed.data.provider, parsed.data.acknowledgeUncertain);
     const row = await own(req, id);
     if (!row) {
       res.status(404).json({ error: "Email not found." });

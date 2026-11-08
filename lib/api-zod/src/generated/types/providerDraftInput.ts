@@ -9,4 +9,6 @@ import type { MailboxProvider } from './mailboxProvider';
 
 export interface ProviderDraftInput {
   provider: MailboxProvider;
+  /** Set true only after the customer has checked the mailbox Drafts folder. */
+  acknowledgeUncertain?: boolean;
 }

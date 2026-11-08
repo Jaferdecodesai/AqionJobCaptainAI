@@ -37,6 +37,8 @@ export interface EmailSummary {
      */
   providerDraftUrl: string | null;
   attemptCount: number;
+  /** True when a provider call may have saved a draft even though the response was lost. Another draft is not created until the customer confirms. */
+  syncUncertain: boolean;
   /** @nullable */
   lastAttemptAt: Date | null;
   /** @nullable */

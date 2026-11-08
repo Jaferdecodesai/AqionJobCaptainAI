@@ -124,7 +124,12 @@ authed.post("/mailboxes/:provider/disconnect", async (req, res) => {
   res.json(DisconnectMailboxResponse.parse(row));
 });
 
-export async function saveOwnedProviderDraft(userId: number, emailId: number, provider: MailboxProviderName) {
+export async function saveOwnedProviderDraft(
+  userId: number,
+  emailId: number,
+  provider: MailboxProviderName,
+  acknowledgeUncertain = false,
+) {
   const [row] = await db
     .select()
     .from(emailsTable)
@@ -136,6 +141,7 @@ export async function saveOwnedProviderDraft(userId: number, emailId: number, pr
     emailId,
     provider,
     attachment: pdf,
+    acknowledgeUncertain,
   });
 }
 

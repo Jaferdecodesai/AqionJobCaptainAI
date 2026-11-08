@@ -17,6 +17,7 @@ import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
+import { MobileFixture } from '@/components/MobileFixture';
 import { SecurityProvider } from '@/lib/security';
 import colors from '@/constants/colors';
 
@@ -25,7 +26,7 @@ SplashScreen.preventAutoHideAsync();
 const domain = process.env.EXPO_PUBLIC_DOMAIN;
 if (domain) setBaseUrl(`https://${domain}`);
 
-const publishableKey = process.env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY!;
+const publishableKey = process.env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY;
 const proxyUrl = process.env.EXPO_PUBLIC_CLERK_PROXY_URL || undefined;
 
 const queryClient = new QueryClient({
@@ -61,18 +62,22 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <ErrorBoundary>
         <QueryClientProvider client={queryClient}>
-          <ClerkProvider publishableKey={publishableKey} tokenCache={tokenCache} proxyUrl={proxyUrl}>
-            <ClerkLoaded>
-              <GestureHandlerRootView style={{ flex: 1, backgroundColor: colors.dark.background }}>
-                <KeyboardProvider>
-                  <SecurityProvider>
-                    <StatusBar style="light" />
-                    <RootLayoutNav />
-                  </SecurityProvider>
-                </KeyboardProvider>
-              </GestureHandlerRootView>
-            </ClerkLoaded>
-          </ClerkProvider>
+          <GestureHandlerRootView style={{ flex: 1, backgroundColor: colors.dark.background }}>
+            <KeyboardProvider>
+              <SecurityProvider>
+                <StatusBar style="light" />
+                {publishableKey ? (
+                  <ClerkProvider publishableKey={publishableKey} tokenCache={tokenCache} proxyUrl={proxyUrl}>
+                    <ClerkLoaded>
+                      <RootLayoutNav />
+                    </ClerkLoaded>
+                  </ClerkProvider>
+                ) : (
+                  <MobileFixture />
+                )}
+              </SecurityProvider>
+            </KeyboardProvider>
+          </GestureHandlerRootView>
         </QueryClientProvider>
       </ErrorBoundary>
     </SafeAreaProvider>

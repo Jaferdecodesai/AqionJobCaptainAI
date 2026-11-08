@@ -22,13 +22,14 @@ import ProfilePage from "@/pages/profile";
 import Outreach from "@/pages/outreach";
 import Insights from "@/pages/insights";
 import DraftsPage from "@/pages/drafts";
+import FixturesPage from "@/pages/fixtures";
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: 15_000, retry: 1, refetchOnWindowFocus: true } } });
 
-const clerkPubKey = publishableKeyFromHost(
-  window.location.hostname,
-  import.meta.env.VITE_CLERK_PUBLISHABLE_KEY,
-);
+const clerkConfigured = Boolean(import.meta.env.VITE_CLERK_PUBLISHABLE_KEY);
+const clerkPubKey = clerkConfigured
+  ? publishableKeyFromHost(window.location.hostname, import.meta.env.VITE_CLERK_PUBLISHABLE_KEY)
+  : "";
 
 const clerkProxyUrl = import.meta.env.VITE_CLERK_PROXY_URL;
 
@@ -40,8 +41,31 @@ function stripBase(path: string): string {
     : path;
 }
 
-if (!clerkPubKey) {
-  throw new Error("Missing VITE_CLERK_PUBLISHABLE_KEY in .env file");
+function PublicRoutes() {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <TooltipProvider>
+        <Switch>
+          <Route path="/" component={Landing} />
+          <Route path="/fixtures" component={FixturesPage} />
+          <Route path="/sign-in/*?" component={SignInUnavailable} />
+          <Route path="/sign-up/*?" component={SignInUnavailable} />
+          <Route component={SignInUnavailable} />
+        </Switch>
+        <Toaster />
+      </TooltipProvider>
+    </QueryClientProvider>
+  );
+}
+
+function SignInUnavailable() {
+  return (
+    <div className="mx-auto max-w-lg px-5 py-16">
+      <h1 className="text-[28px]">Customer sign-in is not available</h1>
+      <p className="mt-3 text-[14px] text-dim">This build has no Clerk publishable key. JobCaptain does not substitute a test login for a customer session. The labeled fixture is separate.</p>
+      <a href="/fixtures" className="hr-btn hr-btn-primary mt-6 inline-flex">Open the labeled test fixture</a>
+    </div>
+  );
 }
 
 const clerkAppearance = {
@@ -266,6 +290,7 @@ function ClerkProviderWithRoutes() {
           <RoutedErrorBoundary>
             <Switch>
               <Route path="/" component={HomeRedirect} />
+              <Route path="/fixtures" component={FixturesPage} />
               <Route path="/sign-in/*?" component={SignInPage} />
               <Route path="/sign-up/*?" component={SignUpPage} />
               <Route path="/onboarding" component={OnboardingGate} />
@@ -292,7 +317,7 @@ function ClerkProviderWithRoutes() {
 function App() {
   return (
     <WouterRouter base={basePath}>
-      <ClerkProviderWithRoutes />
+      {clerkPubKey ? <ClerkProviderWithRoutes /> : <PublicRoutes />}
     </WouterRouter>
   );
 }

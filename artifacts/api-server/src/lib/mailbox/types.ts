@@ -28,6 +28,8 @@ export interface EmailRecord {
   mailboxProvider: MailboxProviderName | null;
   providerDraftId: string | null;
   attemptCount: number;
+  /** True when a provider call may have succeeded but no reliable response came back. */
+  syncUncertain: boolean;
 }
 
 export interface AuditEvent {
@@ -72,6 +74,9 @@ export interface MailboxStore {
     countAsNew: boolean;
   }): Promise<void>;
   failSave(input: { userId: number; emailId: number; message: string }): Promise<void>;
+  markUncertain(input: { userId: number; emailId: number; message: string; draftId?: string | null; webUrl?: string | null }): Promise<void>;
+  clearUncertain(userId: number, emailId: number): Promise<void>;
+  releaseSave(userId: number, emailId: number): Promise<void>;
   audit(event: { userId: number; provider: MailboxProviderName | null; action: string; detail: string; emailId?: number | null }): Promise<void>;
   listAudit(userId: number, limit: number): Promise<AuditEvent[]>;
   enqueueRetry(input: { userId: number; emailId: number; provider: MailboxProviderName; runAt: Date }): Promise<"queued" | "already">;
@@ -86,6 +91,8 @@ export interface SaveInput {
   provider: MailboxProviderName;
   attachment: Uint8Array;
   fromJob?: boolean;
+  /** Customer checked the mailbox and accepts one more create after an uncertain attempt. */
+  acknowledgeUncertain?: boolean;
 }
 
 export function draftMessageOf(email: EmailRecord, attachment: Uint8Array, fromAddress: string): DraftMessage {

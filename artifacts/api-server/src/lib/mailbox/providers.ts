@@ -52,6 +52,35 @@ export class ProviderHttpError extends Error {
   }
 }
 
+/** The request left our server and the provider response was lost or a 5xx came back.
+ * A draft might exist. Callers must not create another one. */
+export class AmbiguousProviderError extends Error {
+  constructor(
+    message: string,
+    readonly draftId: string | null = null,
+  ) {
+    super(message);
+    this.name = "AmbiguousProviderError";
+  }
+}
+
+/** The provider created the draft, then the CV attachment upload failed. */
+export class PartialDraftError extends Error {
+  constructor(
+    readonly draftId: string,
+    readonly webUrl: string,
+    message: string,
+  ) {
+    super(message);
+    this.name = "PartialDraftError";
+  }
+}
+
+export function isAmbiguousStatus(status: number | null): boolean {
+  if (status == null) return true;
+  return status === 408 || status >= 500;
+}
+
 export interface OAuthAppConfig {
   clientId: string;
   clientSecret: string;
@@ -163,7 +192,15 @@ export class GmailProvider implements ProviderClient {
   private async writeDraft(accessToken: string, message: DraftMessage, draftId?: string): Promise<SavedDraft> {
     const req = gmailDraftRequest(accessToken, message, draftId);
     if (req.url.includes("/send")) throw new Error("Refusing to call a Gmail send endpoint.");
-    const res = await this.fetchImpl(req.url, { method: req.method, headers: req.headers, body: req.body });
+    let res: Response;
+    try {
+      res = await this.fetchImpl(req.url, { method: req.method, headers: req.headers, body: req.body });
+    } catch {
+      throw new AmbiguousProviderError("The Gmail connection dropped before a draft id came back.", draftId ?? null);
+    }
+    if (isAmbiguousStatus(res.status) && !res.ok) {
+      throw new AmbiguousProviderError(`Gmail responded ${res.status} without a reliable draft id.`, draftId ?? null);
+    }
     const data = await readJson(res);
     const id = typeof data.id === "string" ? data.id : "";
     if (!id) throw new ProviderHttpError("Gmail did not return a draft id.", 502);
@@ -238,13 +275,21 @@ export class OutlookProvider implements ProviderClient {
     const created = await this.graph(accessToken, "POST", "https://graph.microsoft.com/v1.0/me/messages", outlookMessageBody(message));
     const id = typeof created.id === "string" ? created.id : "";
     if (!id) throw new ProviderHttpError("Outlook did not return a draft id.", 502);
-    await this.graph(
-      accessToken,
-      "POST",
-      `https://graph.microsoft.com/v1.0/me/messages/${encodeURIComponent(id)}/attachments`,
-      outlookAttachmentBody(message),
-    );
     const webLink = typeof created.webLink === "string" ? created.webLink : OUTLOOK_DRAFTS_URL;
+    try {
+      await this.graph(
+        accessToken,
+        "POST",
+        `https://graph.microsoft.com/v1.0/me/messages/${encodeURIComponent(id)}/attachments`,
+        outlookAttachmentBody(message),
+      );
+    } catch {
+      throw new PartialDraftError(
+        id,
+        webLink,
+        "Outlook created the draft, but the CV attachment did not upload. JobCaptain kept that draft and will not create a second one.",
+      );
+    }
     return { id, webUrl: webLink };
   }
 
@@ -290,15 +335,23 @@ export class OutlookProvider implements ProviderClient {
     if (/\/send($|\?)/.test(url) || url.includes("/sendMail")) {
       throw new Error("Refusing to call a Microsoft send endpoint.");
     }
-    const res = await this.fetchImpl(url, {
-      method,
-      headers: {
-        Authorization: `Bearer ${accessToken}`,
-        ...(body ? { "Content-Type": "application/json" } : {}),
-      },
-      body: body ? JSON.stringify(body) : undefined,
-    });
+    let res: Response;
+    try {
+      res = await this.fetchImpl(url, {
+        method,
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          ...(body ? { "Content-Type": "application/json" } : {}),
+        },
+        body: body ? JSON.stringify(body) : undefined,
+      });
+    } catch {
+      throw new AmbiguousProviderError("The Outlook connection dropped.");
+    }
     if (res.status === 204) return {};
+    if (!res.ok && isAmbiguousStatus(res.status)) {
+      throw new AmbiguousProviderError(`Outlook responded ${res.status}.`);
+    }
     return readJson(res);
   }
 }

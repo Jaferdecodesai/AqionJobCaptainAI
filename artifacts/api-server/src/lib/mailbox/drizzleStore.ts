@@ -79,6 +79,7 @@ function toEmail(row: typeof emailsTable.$inferSelect): EmailRecord {
     mailboxProvider: asProvider(row.mailboxProvider),
     providerDraftId: row.providerDraftId,
     attemptCount: row.attemptCount,
+    syncUncertain: row.syncUncertain,
   };
 }
 
@@ -221,6 +222,7 @@ export const drizzleMailboxStore: MailboxStore = {
         mode: "own_email",
         error: null,
         savingUntil: null,
+        syncUncertain: false,
       })
       .where(and(eq(emailsTable.id, input.emailId), eq(emailsTable.userId, input.userId)));
     if (input.countAsNew) {
@@ -244,6 +246,33 @@ export const drizzleMailboxStore: MailboxStore = {
         savingUntil: null,
       })
       .where(and(eq(emailsTable.id, input.emailId), eq(emailsTable.userId, input.userId)));
+  },
+
+  async markUncertain(input) {
+    await db
+      .update(emailsTable)
+      .set({
+        syncUncertain: true,
+        error: input.message.slice(0, 300),
+        savingUntil: null,
+        status: input.draftId ? "provider_draft" : "failed",
+        ...(input.draftId ? { providerDraftId: input.draftId, placement: "provider" } : {}),
+      })
+      .where(and(eq(emailsTable.id, input.emailId), eq(emailsTable.userId, input.userId)));
+  },
+
+  async clearUncertain(userId, emailId) {
+    await db
+      .update(emailsTable)
+      .set({ syncUncertain: false })
+      .where(and(eq(emailsTable.id, emailId), eq(emailsTable.userId, userId)));
+  },
+
+  async releaseSave(userId, emailId) {
+    await db
+      .update(emailsTable)
+      .set({ savingUntil: null })
+      .where(and(eq(emailsTable.id, emailId), eq(emailsTable.userId, userId)));
   },
 
   async audit(event) {

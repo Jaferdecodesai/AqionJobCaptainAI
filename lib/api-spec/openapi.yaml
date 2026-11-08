@@ -1299,12 +1299,13 @@ components:
         providerDraftId: { type: [string, "null"], description: Provider draft id. Not a token. }
         providerDraftUrl: { type: [string, "null"], description: Link to the mailbox drafts folder or the provider draft. }
         attemptCount: { type: integer }
+        syncUncertain: { type: boolean, description: True when a provider call may have saved a draft even though the response was lost. Another draft is not created until the customer confirms. }
         lastAttemptAt: { type: [string, "null"], format: date-time }
         matchId: { type: [integer, "null"] }
         outreachId: { type: [integer, "null"] }
         sentAt: { type: [string, "null"], format: date-time }
         createdAt: { type: string, format: date-time }
-      required: [id, toEmail, company, role, subject, preview, attachmentName, mode, status, stage, placement, mailboxProvider, providerDraftId, providerDraftUrl, attemptCount, lastAttemptAt, matchId, outreachId, sentAt, createdAt]
+      required: [id, toEmail, company, role, subject, preview, attachmentName, mode, status, stage, placement, mailboxProvider, providerDraftId, providerDraftUrl, attemptCount, syncUncertain, lastAttemptAt, matchId, outreachId, sentAt, createdAt]
     Email:
       allOf:
         - $ref: "#/components/schemas/EmailSummary"
@@ -1340,6 +1341,7 @@ components:
       type: object
       properties:
         provider: { $ref: "#/components/schemas/MailboxProvider" }
+        acknowledgeUncertain: { type: boolean, description: Set true only after the customer has checked the mailbox Drafts folder. }
       required: [provider]
     MailboxConnectInput:
       type: object

@@ -1,7 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { loadEncryptionKey } from "./crypto";
 import { signOAuthState, verifyOAuthState, type MailboxProviderName, type OAuthClient } from "./oauthState";
-import { mailboxSetup, type ProviderClient } from "./providers";
+import { AmbiguousProviderError, mailboxSetup, PartialDraftError, type ProviderClient } from "./providers";
 import { draftMessageOf, type MailboxStore, type SaveInput, type StoredConnection } from "./types";
 
 export type MailboxErrorCode =
@@ -13,6 +13,7 @@ export type MailboxErrorCode =
   | "needs_reauth"
   | "retryable"
   | "provider_rejected"
+  | "uncertain"
   | "invalid_state";
 
 export class MailboxError extends Error {
@@ -28,7 +29,14 @@ export class MailboxError extends Error {
 export function mailboxHttpStatus(code: MailboxErrorCode): number {
   if (code === "not_found") return 404;
   if (code === "not_configured") return 503;
-  if (code === "final" || code === "busy" || code === "not_connected" || code === "needs_reauth" || code === "invalid_state")
+  if (
+    code === "final" ||
+    code === "busy" ||
+    code === "not_connected" ||
+    code === "needs_reauth" ||
+    code === "uncertain" ||
+    code === "invalid_state"
+  )
     return 409;
   return 502;
 }
@@ -240,6 +248,14 @@ export async function saveProviderDraft(
   if (claim.kind === "busy") throw new MailboxError("busy", "A save to this mailbox is already in progress.");
 
   const email = claim.email;
+  if (email.syncUncertain && !email.providerDraftId && !input.acknowledgeUncertain) {
+    await store.releaseSave(input.userId, input.emailId);
+    throw new MailboxError(
+      "uncertain",
+      "The last save may have reached the mailbox. JobCaptain will not create another draft until you check Drafts and confirm this retry.",
+    );
+  }
+  if (input.acknowledgeUncertain) await store.clearUncertain(input.userId, input.emailId);
   const fromAddress = conn.accountEmail ?? "me";
   const message = draftMessageOf(email, input.attachment, fromAddress);
   const updating = Boolean(email.providerDraftId && email.mailboxProvider === input.provider);
@@ -267,6 +283,44 @@ export async function saveProviderDraft(
     });
     return { draftId: saved.id, webUrl: saved.webUrl, updatedExisting: updating };
   } catch (err) {
+    if (err instanceof PartialDraftError) {
+      await store.completeSave({
+        userId: input.userId,
+        emailId: input.emailId,
+        provider: input.provider,
+        draftId: err.draftId,
+        webUrl: err.webUrl,
+        countAsNew: !email.providerDraftId,
+      });
+      await store.failSave({ userId: input.userId, emailId: input.emailId, message: err.message });
+      await store.audit({
+        userId: input.userId,
+        provider: input.provider,
+        action: "draft_attachment_failed",
+        emailId: input.emailId,
+        detail: err.message,
+      });
+      throw new MailboxError("retryable", err.message);
+    }
+    if (err instanceof AmbiguousProviderError) {
+      const message = email.providerDraftId || err.draftId
+        ? "The mailbox update may or may not have been saved. The existing draft was kept and no second draft was created."
+        : "The mailbox connection dropped before a reliable response. A draft might exist. JobCaptain will not create another until you confirm.";
+      await store.markUncertain({
+        userId: input.userId,
+        emailId: input.emailId,
+        message,
+        draftId: err.draftId ?? email.providerDraftId,
+      });
+      await store.audit({
+        userId: input.userId,
+        provider: input.provider,
+        action: "draft_uncertain",
+        emailId: input.emailId,
+        detail: message,
+      });
+      throw new MailboxError("uncertain", message);
+    }
     if (err instanceof MailboxError) {
       await store.failSave({ userId: input.userId, emailId: input.emailId, message: err.message });
       throw err;

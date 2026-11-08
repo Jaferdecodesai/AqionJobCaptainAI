@@ -1,0 +1,28 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "jobcaptain",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-08",
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1
+  },
+  "assets": {
+    "directory": "../../artifacts/hirerun/dist/public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "jobcaptain",
+      "database_id": "4865141d-51a8-4014-bcc3-5a06571a46f9"
+    }
+  ],
+  "triggers": {
+    "crons": ["*/15 * * * *"]
+  },
+  "vars": {
+    "FIXTURE_MODE": "0"
+  }
+}

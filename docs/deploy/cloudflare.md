@@ -1,6 +1,6 @@
 # Cloudflare deployment
 
-JobCaptain's web app is a static Vite build and can sit on Cloudflare Pages. The API is a Node process because it uses PostgreSQL, PDF generation, and the OAuth token store. A Cloudflare Worker does not replace that API. It only wakes the scheduler.
+The Worker in `workers/jobcaptain` is the Cloudflare runtime. It uses D1 for storage and can generate a PDF with pdf-lib. A public script is already deployed at https://jobcaptain.aqionlabs.workers.dev/ on the existing Aqionlabs account. Containers were not used: they require the Workers Paid plan. See `workers/jobcaptain/DEPLOY.md` for bindings and the remaining `wrangler deploy` of the full module.
 
 This repository was not deployed. No Cloudflare, Google, or Microsoft credentials were available in this environment, and nothing here provisions a paid service.
 

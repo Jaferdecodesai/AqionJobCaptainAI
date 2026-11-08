@@ -1162,6 +1162,7 @@ export const ListEmailsResponseItem = zod.object({
   "providerDraftId": zod.string().nullable().describe('Provider draft id. Not a token.'),
   "providerDraftUrl": zod.string().nullable().describe('Link to the mailbox drafts folder or the provider draft.'),
   "attemptCount": zod.number().int(),
+  "syncUncertain": zod.boolean().describe('True when a provider call may have saved a draft even though the response was lost. Another draft is not created until the customer confirms.'),
   "lastAttemptAt": zod.coerce.date().nullable(),
   "matchId": zod.number().int().nullable(),
   "outreachId": zod.number().int().nullable(),
@@ -1200,6 +1201,7 @@ export const CreateEmailResponse = zod.object({
   "providerDraftId": zod.string().nullable().describe('Provider draft id. Not a token.'),
   "providerDraftUrl": zod.string().nullable().describe('Link to the mailbox drafts folder or the provider draft.'),
   "attemptCount": zod.number().int(),
+  "syncUncertain": zod.boolean().describe('True when a provider call may have saved a draft even though the response was lost. Another draft is not created until the customer confirms.'),
   "lastAttemptAt": zod.coerce.date().nullable(),
   "matchId": zod.number().int().nullable(),
   "outreachId": zod.number().int().nullable(),
@@ -1277,6 +1279,7 @@ export const GetEmailResponse = zod.object({
   "providerDraftId": zod.string().nullable().describe('Provider draft id. Not a token.'),
   "providerDraftUrl": zod.string().nullable().describe('Link to the mailbox drafts folder or the provider draft.'),
   "attemptCount": zod.number().int(),
+  "syncUncertain": zod.boolean().describe('True when a provider call may have saved a draft even though the response was lost. Another draft is not created until the customer confirms.'),
   "lastAttemptAt": zod.coerce.date().nullable(),
   "matchId": zod.number().int().nullable(),
   "outreachId": zod.number().int().nullable(),
@@ -1351,6 +1354,7 @@ export const UpdateEmailResponse = zod.object({
   "providerDraftId": zod.string().nullable().describe('Provider draft id. Not a token.'),
   "providerDraftUrl": zod.string().nullable().describe('Link to the mailbox drafts folder or the provider draft.'),
   "attemptCount": zod.number().int(),
+  "syncUncertain": zod.boolean().describe('True when a provider call may have saved a draft even though the response was lost. Another draft is not created until the customer confirms.'),
   "lastAttemptAt": zod.coerce.date().nullable(),
   "matchId": zod.number().int().nullable(),
   "outreachId": zod.number().int().nullable(),
@@ -1421,6 +1425,7 @@ export const SendEmailResponse = zod.object({
   "providerDraftId": zod.string().nullable().describe('Provider draft id. Not a token.'),
   "providerDraftUrl": zod.string().nullable().describe('Link to the mailbox drafts folder or the provider draft.'),
   "attemptCount": zod.number().int(),
+  "syncUncertain": zod.boolean().describe('True when a provider call may have saved a draft even though the response was lost. Another draft is not created until the customer confirms.'),
   "lastAttemptAt": zod.coerce.date().nullable(),
   "matchId": zod.number().int().nullable(),
   "outreachId": zod.number().int().nullable(),
@@ -1481,6 +1486,7 @@ export const MarkEmailSentResponse = zod.object({
   "providerDraftId": zod.string().nullable().describe('Provider draft id. Not a token.'),
   "providerDraftUrl": zod.string().nullable().describe('Link to the mailbox drafts folder or the provider draft.'),
   "attemptCount": zod.number().int(),
+  "syncUncertain": zod.boolean().describe('True when a provider call may have saved a draft even though the response was lost. Another draft is not created until the customer confirms.'),
   "lastAttemptAt": zod.coerce.date().nullable(),
   "matchId": zod.number().int().nullable(),
   "outreachId": zod.number().int().nullable(),
@@ -1526,7 +1532,8 @@ export const SaveEmailProviderDraftParams = zod.object({
 })
 
 export const SaveEmailProviderDraftBody = zod.object({
-  "provider": zod.enum(['gmail', 'outlook'])
+  "provider": zod.enum(['gmail', 'outlook']),
+  "acknowledgeUncertain": zod.boolean().optional().describe('Set true only after the customer has checked the mailbox Drafts folder.')
 })
 
 export const SaveEmailProviderDraftResponse = zod.object({
@@ -1545,6 +1552,7 @@ export const SaveEmailProviderDraftResponse = zod.object({
   "providerDraftId": zod.string().nullable().describe('Provider draft id. Not a token.'),
   "providerDraftUrl": zod.string().nullable().describe('Link to the mailbox drafts folder or the provider draft.'),
   "attemptCount": zod.number().int(),
+  "syncUncertain": zod.boolean().describe('True when a provider call may have saved a draft even though the response was lost. Another draft is not created until the customer confirms.'),
   "lastAttemptAt": zod.coerce.date().nullable(),
   "matchId": zod.number().int().nullable(),
   "outreachId": zod.number().int().nullable(),
