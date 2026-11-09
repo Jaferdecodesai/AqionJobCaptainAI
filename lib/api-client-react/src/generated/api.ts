@@ -137,10 +137,7 @@ export type HealthCheckQueryResult = NonNullable<Awaited<ReturnType<typeof healt
 export type HealthCheckQueryError = ErrorType<unknown>
 
 
-/**
- * @summary Health check
- */
-
+/** @summary Health check */
 export function useHealthCheck<TData = Awaited<ReturnType<typeof healthCheck>>, TError = ErrorType<unknown>>(
   options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 
@@ -214,10 +211,7 @@ export type GetProfileQueryResult = NonNullable<Awaited<ReturnType<typeof getPro
 export type GetProfileQueryError = ErrorType<unknown>
 
 
-/**
- * @summary Get the signed-in user's profile (created on first call)
- */
-
+/** @summary Get the signed-in user's profile (created on first call) */
 export function useGetProfile<TData = Awaited<ReturnType<typeof getProfile>>, TError = ErrorType<unknown>>(
   options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getProfile>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 
@@ -310,9 +304,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type UpdateProfileMutationError = ErrorType<unknown>
     export type UpdateProfileMutationVariables = {data: BodyType<ProfileInput>}
 
-    /**
- * @summary Update profile, targets and preferences
- */
+    /** @summary Update profile, targets and preferences */
 export const useUpdateProfile = <TError = ErrorType<unknown>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateProfile>>, TError,UpdateProfileMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
@@ -379,10 +371,7 @@ export type ListCvsQueryResult = NonNullable<Awaited<ReturnType<typeof listCvs>>
 export type ListCvsQueryError = ErrorType<unknown>
 
 
-/**
- * @summary List CV versions
- */
-
+/** @summary List CV versions */
 export function useListCvs<TData = Awaited<ReturnType<typeof listCvs>>, TError = ErrorType<unknown>>(
   options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listCvs>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 
@@ -475,9 +464,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type UploadCvMutationError = ErrorType<ErrorResponse>
     export type UploadCvMutationVariables = {data: BodyType<CvUpload>}
 
-    /**
- * @summary Upload a CV (PDF, DOCX or TXT as base64). Max 3 per user.
- */
+    /** @summary Upload a CV (PDF, DOCX or TXT as base64). Max 3 per user. */
 export const useUploadCv = <TError = ErrorType<ErrorResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof uploadCv>>, TError,UploadCvMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
@@ -564,9 +551,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type UpdateCvMutationError = ErrorType<unknown>
     export type UpdateCvMutationVariables = {id: number;data: BodyType<CvUpdate>}
 
-    /**
- * @summary Rename a CV or make it the default
- */
+    /** @summary Rename a CV or make it the default */
 export const useUpdateCv = <TError = ErrorType<unknown>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateCv>>, TError,UpdateCvMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
@@ -638,9 +623,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type DeleteCvMutationError = ErrorType<unknown>
     export type DeleteCvMutationVariables = {id: number}
 
-    /**
- * @summary Delete a CV
- */
+    /** @summary Delete a CV */
 export const useDeleteCv = <TError = ErrorType<unknown>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteCv>>, TError,DeleteCvMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
@@ -712,9 +695,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type ReviewCvMutationError = ErrorType<unknown>
     export type ReviewCvMutationVariables = {id: number}
 
-    /**
- * @summary AI CV check (ATS readiness and clarity) with concrete, truthful fixes
- */
+    /** @summary AI CV check (ATS readiness and clarity) with concrete, truthful fixes */
 export const useReviewCv = <TError = ErrorType<unknown>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reviewCv>>, TError,ReviewCvMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
@@ -781,10 +762,7 @@ export type ListAnswersQueryResult = NonNullable<Awaited<ReturnType<typeof listA
 export type ListAnswersQueryError = ErrorType<unknown>
 
 
-/**
- * @summary List answers bank entries
- */
-
+/** @summary List answers bank entries */
 export function useListAnswers<TData = Awaited<ReturnType<typeof listAnswers>>, TError = ErrorType<unknown>>(
   options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listAnswers>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 
@@ -877,9 +855,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type CreateAnswerMutationError = ErrorType<unknown>
     export type CreateAnswerMutationVariables = {data: BodyType<AnswerInput>}
 
-    /**
- * @summary Add an answer
- */
+    /** @summary Add an answer */
 export const useCreateAnswer = <TError = ErrorType<unknown>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createAnswer>>, TError,CreateAnswerMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
@@ -966,9 +942,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type UpdateAnswerMutationError = ErrorType<unknown>
     export type UpdateAnswerMutationVariables = {id: number;data: BodyType<AnswerInput>}
 
-    /**
- * @summary Update an answer
- */
+    /** @summary Update an answer */
 export const useUpdateAnswer = <TError = ErrorType<unknown>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateAnswer>>, TError,UpdateAnswerMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
@@ -1040,9 +1014,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type DeleteAnswerMutationError = ErrorType<unknown>
     export type DeleteAnswerMutationVariables = {id: number}
 
-    /**
- * @summary Delete an answer
- */
+    /** @summary Delete an answer */
 export const useDeleteAnswer = <TError = ErrorType<unknown>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteAnswer>>, TError,DeleteAnswerMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
@@ -1116,10 +1088,7 @@ export type ListMatchesQueryResult = NonNullable<Awaited<ReturnType<typeof listM
 export type ListMatchesQueryError = ErrorType<unknown>
 
 
-/**
- * @summary List job matches, optionally filtered by status
- */
-
+/** @summary List job matches, optionally filtered by status */
 export function useListMatches<TData = Awaited<ReturnType<typeof listMatches>>, TError = ErrorType<unknown>>(
  params?: ListMatchesParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listMatches>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 
@@ -1193,10 +1162,7 @@ export type GetMatchQueryResult = NonNullable<Awaited<ReturnType<typeof getMatch
 export type GetMatchQueryError = ErrorType<ErrorResponse>
 
 
-/**
- * @summary Get one match with job description and tailored material
- */
-
+/** @summary Get one match with job description and tailored material */
 export function useGetMatch<TData = Awaited<ReturnType<typeof getMatch>>, TError = ErrorType<ErrorResponse>>(
  id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMatch>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 
@@ -1275,9 +1241,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type TailorMatchMutationError = ErrorType<unknown>
     export type TailorMatchMutationVariables = {id: number}
 
-    /**
- * @summary Generate truthful tailored summary, highlights and cover note for this job
- */
+    /** @summary Generate truthful tailored summary, highlights and cover note for this job */
 export const useTailorMatch = <TError = ErrorType<unknown>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof tailorMatch>>, TError,TailorMatchMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
@@ -1349,9 +1313,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type BuildApplicationKitMutationError = ErrorType<unknown>
     export type BuildApplicationKitMutationVariables = {id: number}
 
-    /**
- * @summary Prepare answers to common application form questions from the answers bank and CV
- */
+    /** @summary Prepare answers to common application form questions from the answers bank and CV */
 export const useBuildApplicationKit = <TError = ErrorType<unknown>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof buildApplicationKit>>, TError,BuildApplicationKitMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
@@ -1423,9 +1385,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type PrepareInterviewMutationError = ErrorType<unknown>
     export type PrepareInterviewMutationVariables = {id: number}
 
-    /**
- * @summary Interview prep for this job (intro, likely questions with answer pointers, questions to ask)
- */
+    /** @summary Interview prep for this job (intro, likely questions with answer pointers, questions to ask) */
 export const usePrepareInterview = <TError = ErrorType<unknown>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof prepareInterview>>, TError,PrepareInterviewMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
@@ -1497,9 +1457,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type ApproveMatchMutationError = ErrorType<unknown>
     export type ApproveMatchMutationVariables = {id: number}
 
-    /**
- * @summary Approve a match; creates an application ready to submit
- */
+    /** @summary Approve a match; creates an application ready to submit */
 export const useApproveMatch = <TError = ErrorType<unknown>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof approveMatch>>, TError,ApproveMatchMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
@@ -1586,9 +1544,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type SkipMatchMutationError = ErrorType<unknown>
     export type SkipMatchMutationVariables = {id: number;data?: BodyType<SkipInput>}
 
-    /**
- * @summary Skip a match
- */
+    /** @summary Skip a match */
 export const useSkipMatch = <TError = ErrorType<unknown>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof skipMatch>>, TError,SkipMatchMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
@@ -1662,10 +1618,7 @@ export type ListQuestionsQueryResult = NonNullable<Awaited<ReturnType<typeof lis
 export type ListQuestionsQueryError = ErrorType<unknown>
 
 
-/**
- * @summary List questions the agent needs answered
- */
-
+/** @summary List questions the agent needs answered */
 export function useListQuestions<TData = Awaited<ReturnType<typeof listQuestions>>, TError = ErrorType<unknown>>(
  params?: ListQuestionsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listQuestions>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 
@@ -1759,9 +1712,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type AnswerQuestionMutationError = ErrorType<unknown>
     export type AnswerQuestionMutationVariables = {id: number;data: BodyType<QuestionAnswerInput>}
 
-    /**
- * @summary Answer a pending question, optionally saving it to the answers bank
- */
+    /** @summary Answer a pending question, optionally saving it to the answers bank */
 export const useAnswerQuestion = <TError = ErrorType<unknown>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof answerQuestion>>, TError,AnswerQuestionMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
@@ -1828,10 +1779,7 @@ export type ListApplicationsQueryResult = NonNullable<Awaited<ReturnType<typeof 
 export type ListApplicationsQueryError = ErrorType<unknown>
 
 
-/**
- * @summary List applications
- */
-
+/** @summary List applications */
 export function useListApplications<TData = Awaited<ReturnType<typeof listApplications>>, TError = ErrorType<unknown>>(
   options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listApplications>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 
@@ -1925,9 +1873,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type UpdateApplicationMutationError = ErrorType<unknown>
     export type UpdateApplicationMutationVariables = {id: number;data: BodyType<ApplicationUpdate>}
 
-    /**
- * @summary Update application status or notes
- */
+    /** @summary Update application status or notes */
 export const useUpdateApplication = <TError = ErrorType<unknown>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateApplication>>, TError,UpdateApplicationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
@@ -1994,10 +1940,7 @@ export type ListOutreachQueryResult = NonNullable<Awaited<ReturnType<typeof list
 export type ListOutreachQueryError = ErrorType<unknown>
 
 
-/**
- * @summary List hiring posts and freelance jobs the user has analysed
- */
-
+/** @summary List hiring posts and freelance jobs the user has analysed */
 export function useListOutreach<TData = Awaited<ReturnType<typeof listOutreach>>, TError = ErrorType<unknown>>(
   options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listOutreach>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 
@@ -2090,9 +2033,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type CreateOutreachMutationError = ErrorType<ErrorResponse>
     export type CreateOutreachMutationVariables = {data: BodyType<OutreachInput>}
 
-    /**
- * @summary Analyse a pasted hiring post or freelance job; score it and draft an email, DM or proposal
- */
+    /** @summary Analyse a pasted hiring post or freelance job; score it and draft an email, DM or proposal */
 export const useCreateOutreach = <TError = ErrorType<ErrorResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createOutreach>>, TError,CreateOutreachMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
@@ -2179,9 +2120,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type UpdateOutreachMutationError = ErrorType<unknown>
     export type UpdateOutreachMutationVariables = {id: number;data: BodyType<OutreachUpdate>}
 
-    /**
- * @summary Edit the draft or mark it sent or skipped
- */
+    /** @summary Edit the draft or mark it sent or skipped */
 export const useUpdateOutreach = <TError = ErrorType<unknown>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateOutreach>>, TError,UpdateOutreachMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
@@ -2253,9 +2192,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type DeleteOutreachMutationError = ErrorType<unknown>
     export type DeleteOutreachMutationVariables = {id: number}
 
-    /**
- * @summary Delete an outreach item
- */
+    /** @summary Delete an outreach item */
 export const useDeleteOutreach = <TError = ErrorType<unknown>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteOutreach>>, TError,DeleteOutreachMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
@@ -2322,10 +2259,7 @@ export type ListEmailsQueryResult = NonNullable<Awaited<ReturnType<typeof listEm
 export type ListEmailsQueryError = ErrorType<unknown>
 
 
-/**
- * @summary Outbox of emails to recruiters, newest first
- */
-
+/** @summary Outbox of emails to recruiters, newest first */
 export function useListEmails<TData = Awaited<ReturnType<typeof listEmails>>, TError = ErrorType<unknown>>(
   options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listEmails>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 
@@ -2418,9 +2352,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type CreateEmailMutationError = ErrorType<ErrorResponse>
     export type CreateEmailMutationVariables = {data: BodyType<EmailInput>}
 
-    /**
- * @summary Draft an email to a recruiter from a match or hiring post (tailors the CV and cover letter if needed)
- */
+    /** @summary Draft an email to a recruiter from a match or hiring post (tailors the CV and cover letter if needed) */
 export const useCreateEmail = <TError = ErrorType<ErrorResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createEmail>>, TError,CreateEmailMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
@@ -2487,10 +2419,7 @@ export type GetEmailStatsQueryResult = NonNullable<Awaited<ReturnType<typeof get
 export type GetEmailStatsQueryError = ErrorType<unknown>
 
 
-/**
- * @summary Outbox numbers and whether automatic sending is available
- */
-
+/** @summary Outbox numbers and whether automatic sending is available */
 export function useGetEmailStats<TData = Awaited<ReturnType<typeof getEmailStats>>, TError = ErrorType<unknown>>(
   options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getEmailStats>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 
@@ -2564,10 +2493,7 @@ export type GetEmailQueryResult = NonNullable<Awaited<ReturnType<typeof getEmail
 export type GetEmailQueryError = ErrorType<ErrorResponse>
 
 
-/**
- * @summary One email with full body and the attached CV
- */
-
+/** @summary One email with full body and the attached CV */
 export function useGetEmail<TData = Awaited<ReturnType<typeof getEmail>>, TError = ErrorType<ErrorResponse>>(
  id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getEmail>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 
@@ -2661,9 +2587,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type UpdateEmailMutationError = ErrorType<unknown>
     export type UpdateEmailMutationVariables = {id: number;data: BodyType<EmailUpdate>}
 
-    /**
- * @summary Edit a draft (recipient, subject, body)
- */
+    /** @summary Edit a draft (recipient, subject, body) */
 export const useUpdateEmail = <TError = ErrorType<unknown>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateEmail>>, TError,UpdateEmailMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
@@ -2735,9 +2659,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type DeleteEmailMutationError = ErrorType<unknown>
     export type DeleteEmailMutationVariables = {id: number}
 
-    /**
- * @summary Delete a draft
- */
+    /** @summary Delete a draft */
 export const useDeleteEmail = <TError = ErrorType<unknown>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteEmail>>, TError,DeleteEmailMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
@@ -2809,9 +2731,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type SendEmailMutationError = ErrorType<ErrorResponse>
     export type SendEmailMutationVariables = {id: number}
 
-    /**
- * @summary Send automatically from the JobCaptain address, replies go to the user's email
- */
+    /** @summary Send automatically from the JobCaptain address, replies go to the user's email */
 export const useSendEmail = <TError = ErrorType<ErrorResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sendEmail>>, TError,SendEmailMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
@@ -2883,9 +2803,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type MarkEmailSentMutationError = ErrorType<unknown>
     export type MarkEmailSentMutationVariables = {id: number}
 
-    /**
- * @summary Record that the user sent this email from their own mail app
- */
+    /** @summary Record that the user sent this email from their own mail app */
 export const useMarkEmailSent = <TError = ErrorType<unknown>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof markEmailSent>>, TError,MarkEmailSentMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
@@ -2957,9 +2875,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type DeleteAccountMutationError = ErrorType<unknown>
 
 
-    /**
- * @summary Permanently delete the account and all its data
- */
+    /** @summary Permanently delete the account and all its data */
 export const useDeleteAccount = <TError = ErrorType<unknown>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteAccount>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
@@ -3026,10 +2942,7 @@ export type GetInsightsQueryResult = NonNullable<Awaited<ReturnType<typeof getIn
 export type GetInsightsQueryError = ErrorType<unknown>
 
 
-/**
- * @summary Skills employers ask for across your scored jobs, and how each CV performs
- */
-
+/** @summary Skills employers ask for across your scored jobs, and how each CV performs */
 export function useGetInsights<TData = Awaited<ReturnType<typeof getInsights>>, TError = ErrorType<unknown>>(
   options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getInsights>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 
@@ -3103,10 +3016,7 @@ export type ListConnectionsQueryResult = NonNullable<Awaited<ReturnType<typeof l
 export type ListConnectionsQueryError = ErrorType<unknown>
 
 
-/**
- * @summary Portals and channels with status and today's usage
- */
-
+/** @summary Portals and channels with status and today's usage */
 export function useListConnections<TData = Awaited<ReturnType<typeof listConnections>>, TError = ErrorType<unknown>>(
   options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listConnections>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 
@@ -3180,10 +3090,7 @@ export type ListEmployersQueryResult = NonNullable<Awaited<ReturnType<typeof lis
 export type ListEmployersQueryError = ErrorType<unknown>
 
 
-/**
- * @summary UAE employer career sites the agent scans
- */
-
+/** @summary UAE employer career sites the agent scans */
 export function useListEmployers<TData = Awaited<ReturnType<typeof listEmployers>>, TError = ErrorType<unknown>>(
   options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listEmployers>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 
@@ -3257,10 +3164,7 @@ export type GetDashboardSummaryQueryResult = NonNullable<Awaited<ReturnType<type
 export type GetDashboardSummaryQueryError = ErrorType<unknown>
 
 
-/**
- * @summary Today's numbers for the dashboard
- */
-
+/** @summary Today's numbers for the dashboard */
 export function useGetDashboardSummary<TData = Awaited<ReturnType<typeof getDashboardSummary>>, TError = ErrorType<unknown>>(
   options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getDashboardSummary>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 
@@ -3341,10 +3245,7 @@ export type ListActivityQueryResult = NonNullable<Awaited<ReturnType<typeof list
 export type ListActivityQueryError = ErrorType<unknown>
 
 
-/**
- * @summary Recent agent activity feed
- */
-
+/** @summary Recent agent activity feed */
 export function useListActivity<TData = Awaited<ReturnType<typeof listActivity>>, TError = ErrorType<unknown>>(
  params?: ListActivityParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listActivity>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 
@@ -3418,10 +3319,7 @@ export type ListRunsQueryResult = NonNullable<Awaited<ReturnType<typeof listRuns
 export type ListRunsQueryError = ErrorType<unknown>
 
 
-/**
- * @summary Recent agent runs
- */
-
+/** @summary Recent agent runs */
 export function useListRuns<TData = Awaited<ReturnType<typeof listRuns>>, TError = ErrorType<unknown>>(
   options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listRuns>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 
@@ -3500,9 +3398,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type StartRunMutationError = ErrorType<ErrorResponse>
 
 
-    /**
- * @summary Start an agent run now (scan employers, score matches)
- */
+    /** @summary Start an agent run now (scan employers, score matches) */
 export const useStartRun = <TError = ErrorType<ErrorResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof startRun>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<

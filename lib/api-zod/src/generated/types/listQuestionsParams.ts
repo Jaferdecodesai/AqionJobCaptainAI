@@ -8,5 +8,5 @@
 import type { ListQuestionsStatus } from './listQuestionsStatus';
 
 export type ListQuestionsParams = {
-status?: ListQuestionsStatus;
+  status?: ListQuestionsStatus;
 };

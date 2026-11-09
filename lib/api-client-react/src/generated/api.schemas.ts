@@ -892,11 +892,11 @@ export interface Run {
 }
 
 export type ListMatchesParams = {
-status?: MatchStatus;
+  status?: MatchStatus;
 };
 
 export type ListQuestionsParams = {
-status?: ListQuestionsStatus;
+  status?: ListQuestionsStatus;
 };
 
 export type ListQuestionsStatus = typeof ListQuestionsStatus[keyof typeof ListQuestionsStatus];
@@ -908,10 +908,10 @@ export const ListQuestionsStatus = {
 } as const;
 
 export type ListActivityParams = {
-/**
- * @minimum 1
- * @maximum 100
- */
-limit?: number;
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  limit?: number;
 };
 

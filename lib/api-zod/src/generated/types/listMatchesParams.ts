@@ -8,5 +8,5 @@
 import type { MatchStatus } from './matchStatus';
 
 export type ListMatchesParams = {
-status?: MatchStatus;
+  status?: MatchStatus;
 };

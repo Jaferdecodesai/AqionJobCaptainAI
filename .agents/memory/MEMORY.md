@@ -4,3 +4,4 @@
 - [JobCaptain mobile](jobcaptain-mobile.md) — dark graffiti Expo app; "Both" email modes; outbox is shareable, so no screenshot blocking.
 - [Handover pack + GitHub](handover-pack.md) — PDFs rebuilt from docs/handover/src; zips in generated-artifacts; repo is Jaferdecodesai/JobCaptainAI.
 - [HireHunt visual direction](hirehunt-design.md) — Hostinger type (DM Sans) on beige dotted grid; purple accent; nav + hero CTA use violet-to-black glow like Mass-apply panel.
+- [Dependency upgrades](dependency-upgrades.md) — preserve release-age protection; prefer mature patched releases over newly published patches.
