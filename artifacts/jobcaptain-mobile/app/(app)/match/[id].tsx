@@ -13,11 +13,15 @@ import {
   useApproveMatch,
   useCreateEmail,
   useGetMatch,
+  useGetProfile,
   useSkipMatch,
+  useTailorMatch,
 } from '@workspace/api-client-react';
 import { Banner, Button, Card, Chip, CompanyAvatar, EmptyState, ScoreBadge, SectionLabel, T, tap } from '@/components/ui';
+import { LowFitNote } from '@/components/LowFitNote';
 import { useColors } from '@/hooks/useColors';
 import { errorMessage } from '@/lib/api';
+import { isLowFit } from '@/lib/fit';
 import { fonts } from '@/constants/colors';
 
 export default function MatchDetail() {
@@ -29,6 +33,8 @@ export default function MatchDetail() {
   const match = useGetMatch(matchId, { query: { enabled: Number.isFinite(matchId), queryKey: getGetMatchQueryKey(matchId) } });
   const approve = useApproveMatch();
   const skip = useSkipMatch();
+  const tailor = useTailorMatch();
+  const profile = useGetProfile();
   const createEmail = useCreateEmail();
   const [toEmail, setToEmail] = useState<string>('');
   const [problem, setProblem] = useState<string | null>(null);
@@ -41,6 +47,28 @@ export default function MatchDetail() {
   const refresh = () => {
     void qc.invalidateQueries({ queryKey: getGetMatchQueryKey(matchId) });
     void qc.invalidateQueries({ queryKey: getListMatchesQueryKey() });
+  };
+
+  const tailorApply = () => {
+    setProblem(null);
+    tailor.mutate(
+      { id: matchId },
+      {
+        onSuccess: () => {
+          approve.mutate(
+            { id: matchId },
+            {
+              onSuccess: () => {
+                tap('success');
+                refresh();
+              },
+              onError: (e) => setProblem(errorMessage(e)),
+            },
+          );
+        },
+        onError: (e) => setProblem(errorMessage(e)),
+      },
+    );
   };
 
   const writeEmail = () => {
@@ -90,6 +118,11 @@ export default function MatchDetail() {
 
       <Card style={{ marginTop: 16 }}>
         <T size={15}>{m.verdict}</T>
+        <LowFitNote
+          show={isLowFit(m.score, profile.data?.minMatchScore ?? 60)}
+          pending={tailor.isPending || approve.isPending}
+          onApply={tailorApply}
+        />
       </Card>
 
       {m.strengths.length > 0 && (

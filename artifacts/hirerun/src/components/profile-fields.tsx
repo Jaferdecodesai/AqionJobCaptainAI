@@ -164,7 +164,7 @@ export function ProfileFields({ value: d, onChange }: { value: ProfileDraft; onC
         <Field label="Never apply to" hint="Current employer, places you have left, anyone you would rather avoid.">
           <TagInput testId="input-excluded" value={d.excludedCompanies} onChange={(v) => set("excludedCompanies", v)} placeholder="Company name" />
         </Field>
-        <Field label={`Minimum match score · ${d.minMatchScore}`} className="sm:col-span-2" hint="Matches below this are hidden. 60 to 70 is a good balance.">
+        <Field label={`Minimum match score · ${d.minMatchScore}`} className="sm:col-span-2" hint="Jobs below this still show in your list, with a short note. You decide whether to tailor and apply.">
           <input
             type="range"
             min={0}

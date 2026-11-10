@@ -7,13 +7,17 @@ import {
   getGetDashboardSummaryQueryKey,
   getListMatchesQueryKey,
   useApproveMatch,
+  useGetProfile,
   useListMatches,
   useSkipMatch,
+  useTailorMatch,
   type Match,
 } from '@workspace/api-client-react';
 import { Banner, Card, Chip, CompanyAvatar, Display, EmptyState, ScoreBadge, T, tap, useTabBarSpace, useTopInset } from '@/components/ui';
+import { LowFitNote } from '@/components/LowFitNote';
 import { useColors } from '@/hooks/useColors';
 import { errorMessage } from '@/lib/api';
+import { isLowFit } from '@/lib/fit';
 import { fonts } from '@/constants/colors';
 
 const SWIPE_OUT = 110;
@@ -28,6 +32,9 @@ export default function MatchesScreen() {
   const approved = useListMatches({ status: 'approved' });
   const approve = useApproveMatch();
   const skip = useSkipMatch();
+  const tailor = useTailorMatch();
+  const profile = useGetProfile();
+  const minMatchScore = profile.data?.minMatchScore ?? 60;
   const [gone, setGone] = useState<Set<number>>(new Set());
   const [problem, setProblem] = useState<string | null>(null);
 
@@ -39,6 +46,29 @@ export default function MatchesScreen() {
   const invalidate = () => {
     void qc.invalidateQueries({ queryKey: getListMatchesQueryKey() });
     void qc.invalidateQueries({ queryKey: getGetDashboardSummaryQueryKey() });
+  };
+
+  const tailorApply = (m: Match) => {
+    setProblem(null);
+    tailor.mutate(
+      { id: m.id },
+      {
+        onSuccess: () => {
+          approve.mutate(
+            { id: m.id },
+            {
+              onSuccess: () => {
+                tap('success');
+                setGone((prev) => new Set(prev).add(m.id));
+                invalidate();
+              },
+              onError: (e) => setProblem(errorMessage(e)),
+            },
+          );
+        },
+        onError: (e) => setProblem(errorMessage(e)),
+      },
+    );
   };
 
   const decide = (m: Match, yes: boolean) => {
@@ -97,7 +127,15 @@ export default function MatchesScreen() {
                   .slice(0, 3)
                   .reverse()
                   .map((m, i, arr) => (
-                    <SwipeCard key={m.id} match={m} depth={arr.length - 1 - i} onDecide={(yes) => decide(m, yes)} />
+                    <SwipeCard
+                      key={m.id}
+                      match={m}
+                      depth={arr.length - 1 - i}
+                      lowFit={isLowFit(m.score, minMatchScore)}
+                      pending={tailor.isPending || approve.isPending}
+                      onTailorApply={() => tailorApply(m)}
+                      onDecide={(yes) => decide(m, yes)}
+                    />
                   ))}
               </View>
               <View style={styles.actions}>
@@ -152,7 +190,21 @@ export default function MatchesScreen() {
   );
 }
 
-function SwipeCard({ match, depth, onDecide }: { match: Match; depth: number; onDecide: (yes: boolean) => void }) {
+function SwipeCard({
+  match,
+  depth,
+  lowFit,
+  pending,
+  onTailorApply,
+  onDecide,
+}: {
+  match: Match;
+  depth: number;
+  lowFit: boolean;
+  pending: boolean;
+  onTailorApply: () => void;
+  onDecide: (yes: boolean) => void;
+}) {
   const colors = useColors();
   const pos = useRef(new Animated.ValueXY()).current;
   const width = Dimensions.get('window').width;
@@ -223,6 +275,7 @@ function SwipeCard({ match, depth, onDecide }: { match: Match; depth: number; on
         <T size={14} style={{ marginTop: 14 }} numberOfLines={3}>
           {m.verdict}
         </T>
+        <LowFitNote show={lowFit} pending={pending} onApply={onTailorApply} />
         <View style={{ marginTop: 12, gap: 6 }}>
           {m.strengths.slice(0, 3).map((s, i) => (
             <View key={`s${i}`} style={{ flexDirection: 'row', gap: 8 }}>

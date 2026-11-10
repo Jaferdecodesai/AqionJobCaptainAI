@@ -46,7 +46,7 @@ export interface Profile {
      * @nullable
      */
   autoPrepareScore: number | null;
-  /** Matches below this score are hidden (0-100) */
+  /** Jobs below this score stay in the list, with a short note (0-100) */
   minMatchScore: number;
   plan: Plan;
   selectedPortal: Portal | null;
