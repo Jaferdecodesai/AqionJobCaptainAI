@@ -14,6 +14,7 @@ import {
 import { Banner, Button, Card, Chip, ScoreBadge, T, tap } from '@/components/ui';
 import { useColors } from '@/hooks/useColors';
 import { errorMessage } from '@/lib/api';
+import { isLowFitOutreach, LOW_FIT_NOTE } from '@/lib/fit';
 import { fonts } from '@/constants/colors';
 
 export default function NewPostScreen() {
@@ -64,7 +65,7 @@ export default function NewPostScreen() {
   };
 
   const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(toEmail.trim());
-  const tooWeak = post?.channel === 'none';
+  const lowFit = post ? isLowFitOutreach(post.score, post.scoreScale) : false;
 
   return (
     <ScrollView
@@ -121,6 +122,11 @@ export default function NewPostScreen() {
             </View>
           </Card>
           <T>{post.verdict}</T>
+          {lowFit && (
+            <T size={13} color={colors.mutedForeground}>
+              {LOW_FIT_NOTE}
+            </T>
+          )}
           {post.flags.length > 0 && (
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
               {post.flags.map((f, i) => (
@@ -128,10 +134,7 @@ export default function NewPostScreen() {
               ))}
             </View>
           )}
-          {tooWeak ? (
-            <Banner tone="warn" text="This one is too weak a fit to write an honest email for. Try a post closer to your experience." />
-          ) : (
-            <Card style={{ gap: 12 }}>
+          <Card style={{ gap: 12 }}>
               <T weight="semibold">Send to</T>
               <TextInput
                 testID="post-recruiter-email"
@@ -159,7 +162,6 @@ export default function NewPostScreen() {
                 disabled={!validEmail}
               />
             </Card>
-          )}
           <Button label="Paste a different post" variant="outline" onPress={() => { setPost(null); setText(''); setProblem(null); }} />
         </>
       )}

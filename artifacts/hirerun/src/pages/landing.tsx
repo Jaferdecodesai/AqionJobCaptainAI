@@ -145,7 +145,7 @@ export default function Landing() {
               <div className="eyebrow">JobCaptain</div>
               <h2 className="mt-4 text-[24px] leading-[32px] md:text-[32px] md:leading-[40px]">Fewer, better, <span className="serif-mint">all true</span>.</h2>
               <ul className="mt-6 grid gap-2.5 text-[14px]">
-                {["Only roles that clear your score threshold", "Each claim backed by a line in your CV", "Gaps stated plainly, never hidden"].map((t) => <li key={t} className="flex gap-2.5"><Check size={15} className="mt-0.5 shrink-0 text-mint" />{t}</li>)}
+                {["Every scored role stays in your list", "Each claim backed by a line in your CV", "Gaps stated plainly, never hidden"].map((t) => <li key={t} className="flex gap-2.5"><Check size={15} className="mt-0.5 shrink-0 text-mint" />{t}</li>)}
               </ul>
             </motion.div>
           </div>
@@ -233,10 +233,10 @@ export default function Landing() {
           <div>
             <div className="eyebrow !text-[#9D99FF]">Outreach</div>
             <h2 className="mt-4 text-[32px] leading-[40px] md:text-[36px] md:leading-[44px]">For jobs that never reach a careers page.</h2>
-            <p className="mt-5 text-[14.5px] leading-relaxed text-[#C6C6CC]">Paste a "we are hiring" post and get a fit score out of 100 with a short email or DM. Paste a freelance job and get a 1 to 10 rating with client red flags. A proposal is written only at 7 or above.</p>
+            <p className="mt-5 text-[14.5px] leading-relaxed text-[#C6C6CC]">Paste a "we are hiring" post and get a fit score out of 100 with a short email or DM. Paste a freelance job and get a 1 to 10 rating with client red flags. A proposal is written either way.</p>
           </div>
           <div className="grid gap-2">
-            {[["Hiring post", "Fit 82/100 · email draft ready"], ["Freelance job", "Rated 5/10 · no proposal, two red flags"], ["Freelance job", "Rated 8/10 · proposal and call prep"]].map(([a, b]) => (
+            {[["Hiring post", "Fit 82/100 · email draft ready"], ["Freelance job", "Rated 5/10 · proposal ready"], ["Freelance job", "Rated 8/10 · proposal and call prep"]].map(([a, b]) => (
               <div key={b} className="flex items-center gap-3 rounded-[16px] border border-white/10 bg-white/[0.06] p-4">
                 <span className="grid h-9 w-9 place-items-center rounded-full bg-indigo text-white"><Megaphone size={15} /></span>
                 <div><div className="text-[10.5px] text-[#9D9EA4]">{a}</div><div className="text-[13.5px]">{b}</div></div>

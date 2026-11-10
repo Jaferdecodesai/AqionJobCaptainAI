@@ -12,6 +12,7 @@ import type {
   TailoredCv,
   User,
 } from "@workspace/db";
+import { keepFreelanceDraft, keepHiringDraft } from "./fitGate";
 
 const SCORING_MODEL = "gpt-5.6-luna";
 const WRITING_MODEL = "gpt-5.6-terra";
@@ -578,7 +579,7 @@ Return:
   const { score } = computeScore(reqs, readFlags(out.flags));
   const proposed = str(out.contactEmail, 200);
   const contactEmail = emails.find((e) => e.toLowerCase() === proposed.toLowerCase()) ?? emails[0] ?? null;
-  const weak = score < 50;
+  const draft = keepHiringDraft(score, contactEmail, str(out.subject, 120) || null, str(out.message, 4000) || null);
   return {
     company: str(out.company, 120) || null,
     role: str(out.role, 160) || "Role in hiring post",
@@ -588,10 +589,10 @@ Return:
     verdict: str(out.verdict, 400) || "Scored against your CV.",
     strengths: strArr(out.strengths, 3),
     gaps: strArr(out.gaps, 3),
-    flags: weak ? ["Weak fit: no draft written. Add real experience to your CV if this role matters to you."] : [],
-    channel: weak ? "none" : contactEmail ? "email" : "dm",
-    subject: weak || !contactEmail ? null : str(out.subject, 120) || null,
-    message: weak ? null : str(out.message, 4000) || null,
+    flags: [],
+    channel: draft.channel,
+    subject: draft.subject,
+    message: draft.message,
     prep: null,
   };
 }
@@ -617,21 +618,18 @@ ${text.slice(0, 8000)}
 
 Score 1-10. Weigh profile relevance most, then complexity fit, rate versus market, and client quality (payment verified, total spend, hire rate, reviews, member since). Subtract 2 for each red flag: payment not verified, $0 spent with no reviews, unrealistic scope for the budget. Only use what is in the text; unknown client data is not a red flag but say it is unknown.
 
-If the score is 7 or more, write a proposal under 150 words: open on the client's problem, 2-3 short bullets of relevant past work with results from the CV, answer every requirement, screening question and code word in the post, friendly call to action, sign with the freelancer's name if known. Simple casual tone, no filler, nothing invented. Also write client-call prep.
-If under 7, no proposal and no prep.
+Always write a proposal under 150 words, including when the score is under 7. The candidate decides whether to send it. Open on the client's problem, 2-3 short bullets of relevant past work with results from the CV, answer every requirement, screening question and code word in the post, friendly call to action, sign with the freelancer's name if known. Simple casual tone, no filler, nothing invented. Also write client-call prep.
 
 Return:
 {"role": "job title", "company": "client name or null",
  "score": 1-10, "verdict": "one or two sentences of reasoning",
  "strengths": ["up to 3 reasons it fits"], "gaps": ["up to 3 concerns"],
  "flags": ["red flags or unknowns about the client"],
- "proposal": "text or null",
+ "proposal": "the proposal text",
  "prep": null or ${PREP_SHAPE}}`,
   );
-  let score = Math.max(1, Math.min(10, Math.round(Number(out.score) || 1)));
-  const proposal = str(out.proposal, 2000);
-  const ok = score >= 7 && !!proposal;
-  if (score >= 7 && !proposal) score = 6;
+  const score = Math.max(1, Math.min(10, Math.round(Number(out.score) || 1)));
+  const draft = keepFreelanceDraft(score, str(out.proposal, 2000) || null);
   return {
     company: str(out.company, 120) || null,
     role: str(out.role, 160) || "Freelance job",
@@ -642,10 +640,10 @@ Return:
     strengths: strArr(out.strengths, 3),
     gaps: strArr(out.gaps, 3),
     flags: strArr(out.flags, 5),
-    channel: ok ? "proposal" : "none",
+    channel: draft.channel,
     subject: null,
-    message: ok ? proposal : null,
-    prep: ok && out.prep ? normalisePrep(out.prep) : null,
+    message: draft.message,
+    prep: out.prep ? normalisePrep(out.prep) : null,
   };
 }
 

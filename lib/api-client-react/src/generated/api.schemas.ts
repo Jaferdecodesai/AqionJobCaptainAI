@@ -106,7 +106,7 @@ export interface Profile {
      * @nullable
      */
   autoPrepareScore: number | null;
-  /** Matches below this score are hidden (0-100) */
+  /** Jobs below this score stay in the list, with a short note (0-100) */
   minMatchScore: number;
   plan: Plan;
   selectedPortal: Portal | null;
@@ -564,7 +564,7 @@ export const OutreachKind = {
 } as const;
 
 /**
- * none when the fit is too weak to draft
+ * none only when no message was written
  */
 export type OutreachChannel = typeof OutreachChannel[keyof typeof OutreachChannel];
 
@@ -603,7 +603,7 @@ export interface Outreach {
   gaps: string[];
   /** Client or post risk flags */
   flags: string[];
-  /** none when the fit is too weak to draft */
+  /** none only when no message was written */
   channel: OutreachChannel;
   /** @nullable */
   subject: string | null;

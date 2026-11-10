@@ -242,7 +242,7 @@ router.post("/emails", async (req, res) => {
     const t = await tailorForJob(user, cvs[0], answers, pseudoJob, []);
     const body = post.channel === "email" && post.message ? post.message : t.coverNote;
     if (!body) {
-      res.status(400).json({ error: "This post is too weak a fit to write an honest email for." });
+      res.status(400).json({ error: "The message was empty, so no email was saved." });
       return;
     }
     const [created] = await db

@@ -898,7 +898,7 @@ components:
         excludedCompanies: { type: array, items: { type: string } }
         excludedTitles: { type: array, items: { type: string }, description: Job titles (or words in titles) to never match }
         autoPrepareScore: { type: [integer, "null"], description: Matches at or above this score are prepared automatically and queued as ready to apply. Null means off. }
-        minMatchScore: { type: integer, description: Matches below this score are hidden (0-100) }
+        minMatchScore: { type: integer, description: Jobs below this score stay in the list, with a short note (0-100) }
         plan: { $ref: "#/components/schemas/Plan" }
         selectedPortal: { oneOf: [{ $ref: "#/components/schemas/Portal" }, { type: "null" }] }
         agentPaused: { type: boolean }
@@ -1244,7 +1244,7 @@ components:
         strengths: { type: array, items: { type: string } }
         gaps: { type: array, items: { type: string } }
         flags: { type: array, items: { type: string }, description: Client or post risk flags }
-        channel: { type: string, enum: [email, dm, proposal, none], description: none when the fit is too weak to draft }
+        channel: { type: string, enum: [email, dm, proposal, none], description: none only when no message was written }
         subject: { type: [string, "null"] }
         message: { type: [string, "null"] }
         prep: { oneOf: [{ $ref: "#/components/schemas/InterviewPrep" }, { type: "null" }] }

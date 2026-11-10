@@ -199,7 +199,7 @@ export function Chip({ label, tone = 'neutral', icon }: { label: string; tone?: 
 
 export function ScoreBadge({ score, size = 54 }: { score: number; size?: number }) {
   const colors = useColors();
-  const tone = score >= 75 ? colors.accent : score >= 60 ? colors.primary : colors.warning;
+  const tone = score >= 75 ? colors.accent : score >= 60 ? colors.primary : colors.mutedForeground;
   return (
     <View style={[styles.score, { width: size, height: size, borderRadius: size / 2, borderColor: tone }]}>
       <Text style={{ fontFamily: fonts.bold, fontSize: size * 0.34, color: tone }}>{score}</Text>
