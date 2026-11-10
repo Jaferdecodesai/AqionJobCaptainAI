@@ -1,0 +1,12 @@
+{
+  "name": "@workspace/clerk-publishable-key",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/configuredPublishableKey.ts"
+  },
+  "scripts": {
+    "test": "node --test src/configuredPublishableKey.test.ts"
+  }
+}

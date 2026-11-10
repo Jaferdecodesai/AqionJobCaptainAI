@@ -1,7 +1,7 @@
 import { useEffect, useRef, type ComponentType, type ReactNode } from "react";
 import { QueryClient, QueryClientProvider, useQueryClient } from "@tanstack/react-query";
-import { ClerkProvider, SignIn, SignUp, Show, useClerk } from "@clerk/react";
-import { publishableKeyFromHost } from "@clerk/react/internal";
+import { ClerkFailed, ClerkLoaded, ClerkLoading, ClerkProvider, SignIn, SignUp, Show, useClerk } from "@clerk/react";
+import { configuredPublishableKey } from "@workspace/clerk-publishable-key";
 import { Redirect, Route, Switch, useLocation, Router as WouterRouter } from "wouter";
 import { useGetProfile } from "@workspace/api-client-react";
 import { ErrorBoundary } from "@/components/error-boundary";
@@ -26,10 +26,7 @@ import FixturesPage from "@/pages/fixtures";
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: 15_000, retry: 1, refetchOnWindowFocus: true } } });
 
-const clerkConfigured = Boolean(import.meta.env.VITE_CLERK_PUBLISHABLE_KEY);
-const clerkPubKey = clerkConfigured
-  ? publishableKeyFromHost(window.location.hostname, import.meta.env.VITE_CLERK_PUBLISHABLE_KEY)
-  : "";
+const clerkPubKey = configuredPublishableKey(import.meta.env.VITE_CLERK_PUBLISHABLE_KEY);
 
 const clerkProxyUrl = import.meta.env.VITE_CLERK_PROXY_URL;
 
@@ -39,33 +36,6 @@ function stripBase(path: string): string {
   return basePath && path.startsWith(basePath)
     ? path.slice(basePath.length) || "/"
     : path;
-}
-
-function PublicRoutes() {
-  return (
-    <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
-        <Switch>
-          <Route path="/" component={Landing} />
-          <Route path="/fixtures" component={FixturesPage} />
-          <Route path="/sign-in/*?" component={SignInUnavailable} />
-          <Route path="/sign-up/*?" component={SignInUnavailable} />
-          <Route component={SignInUnavailable} />
-        </Switch>
-        <Toaster />
-      </TooltipProvider>
-    </QueryClientProvider>
-  );
-}
-
-function SignInUnavailable() {
-  return (
-    <div className="mx-auto max-w-lg px-5 py-16">
-      <h1 className="text-[28px]">Customer sign-in is not available</h1>
-      <p className="mt-3 text-[14px] text-dim">This build has no Clerk publishable key. JobCaptain does not substitute a test login for a customer session. The labeled fixture is separate.</p>
-      <a href="/fixtures" className="hr-btn hr-btn-primary mt-6 inline-flex">Open the labeled test fixture</a>
-    </div>
-  );
 }
 
 const clerkAppearance = {
@@ -174,10 +144,67 @@ function ClerkQueryClientCacheInvalidator() {
 
 function BootScreen() {
   return (
-    <div className="flex min-h-[100dvh] flex-col items-center justify-center gap-5">
+    <div className="flex min-h-[100dvh] flex-col items-center justify-center gap-5" data-testid="boot-screen">
       <LogoMark size={40} className="hr-pulse" />
       <Skel className="h-1.5 w-40" />
     </div>
+  );
+}
+
+function ClerkStatusScreen({
+  title,
+  detail,
+  reload = false,
+  testId,
+  children,
+}: {
+  title: string;
+  detail: string;
+  reload?: boolean;
+  testId: string;
+  children?: ReactNode;
+}) {
+  return (
+    <div className="flex min-h-[100dvh] flex-col items-center justify-center gap-4 px-6 text-center" data-testid={testId}>
+      <LogoMark size={40} />
+      <h1 className="text-[22px] text-text">{title}</h1>
+      <p className="max-w-sm text-[14px] leading-6 text-dim">{detail}</p>
+      {reload ? (
+        <button type="button" className="hr-btn hr-btn-dark" onClick={() => window.location.reload()}>
+          Reload
+        </button>
+      ) : null}
+      {children}
+    </div>
+  );
+}
+
+function PublicRoutes() {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <TooltipProvider>
+        <Switch>
+          <Route path="/" component={Landing} />
+          <Route path="/fixtures" component={FixturesPage} />
+          <Route path="/sign-in/*?" component={SignInUnavailable} />
+          <Route path="/sign-up/*?" component={SignInUnavailable} />
+          <Route component={SignInUnavailable} />
+        </Switch>
+        <Toaster />
+      </TooltipProvider>
+    </QueryClientProvider>
+  );
+}
+
+function SignInUnavailable() {
+  return (
+    <ClerkStatusScreen
+      title="Sign-in is not configured"
+      detail="This build has no Clerk publishable key, so sign-in cannot start. The labeled fixture is separate and is not a customer session."
+      testId="clerk-missing-key"
+    >
+      <a href="/fixtures" className="hr-btn hr-btn-primary">Open the labeled test fixture</a>
+    </ClerkStatusScreen>
   );
 }
 
@@ -257,12 +284,12 @@ function RoutedErrorBoundary({ children }: { children: ReactNode }) {
   return <ErrorBoundary resetKey={location}>{children}</ErrorBoundary>;
 }
 
-function ClerkProviderWithRoutes() {
+function ClerkProviderWithRoutes({ publishableKey }: { publishableKey: string }) {
   const [, setLocation] = useLocation();
 
   return (
     <ClerkProvider
-      publishableKey={clerkPubKey}
+      publishableKey={publishableKey}
       proxyUrl={clerkProxyUrl}
       appearance={clerkAppearance}
       signInUrl={`${basePath}/sign-in`}
@@ -284,32 +311,45 @@ function ClerkProviderWithRoutes() {
       routerPush={(to) => setLocation(stripBase(to))}
       routerReplace={(to) => setLocation(stripBase(to), { replace: true })}
     >
-      <QueryClientProvider client={queryClient}>
-        <ClerkQueryClientCacheInvalidator />
-        <TooltipProvider>
-          <RoutedErrorBoundary>
-            <Switch>
-              <Route path="/" component={HomeRedirect} />
-              <Route path="/fixtures" component={FixturesPage} />
-              <Route path="/sign-in/*?" component={SignInPage} />
-              <Route path="/sign-up/*?" component={SignUpPage} />
-              <Route path="/onboarding" component={OnboardingGate} />
-              <Route path="/app" component={TodayRoute} />
-              <Route path="/app/approvals" component={ApprovalsRoute} />
-              <Route path="/app/matches/:id" component={MatchRoute} />
-              <Route path="/app/pending" component={PendingRoute} />
-              <Route path="/app/applications" component={ApplicationsRoute} />
-              <Route path="/app/outreach" component={OutreachRoute} />
-              <Route path="/app/insights" component={InsightsRoute} />
-              <Route path="/app/drafts" component={DraftsRoute} />
-              <Route path="/app/connections" component={ConnectionsRoute} />
-              <Route path="/app/profile" component={ProfileRoute} />
-              <Route component={NotFound} />
-            </Switch>
-          </RoutedErrorBoundary>
-          <Toaster />
-        </TooltipProvider>
-      </QueryClientProvider>
+      <ClerkLoading>
+        <BootScreen />
+      </ClerkLoading>
+      <ClerkFailed>
+        <ClerkStatusScreen
+          title="Sign-in could not load"
+          detail="Clerk did not finish loading. Reload the page. If this keeps happening, the publishable key or this host is not accepted by the Clerk instance."
+          reload
+          testId="clerk-load-error"
+        />
+      </ClerkFailed>
+      <ClerkLoaded>
+        <QueryClientProvider client={queryClient}>
+          <ClerkQueryClientCacheInvalidator />
+          <TooltipProvider>
+            <RoutedErrorBoundary>
+              <Switch>
+                <Route path="/" component={HomeRedirect} />
+                <Route path="/fixtures" component={FixturesPage} />
+                <Route path="/sign-in/*?" component={SignInPage} />
+                <Route path="/sign-up/*?" component={SignUpPage} />
+                <Route path="/onboarding" component={OnboardingGate} />
+                <Route path="/app" component={TodayRoute} />
+                <Route path="/app/approvals" component={ApprovalsRoute} />
+                <Route path="/app/matches/:id" component={MatchRoute} />
+                <Route path="/app/pending" component={PendingRoute} />
+                <Route path="/app/applications" component={ApplicationsRoute} />
+                <Route path="/app/outreach" component={OutreachRoute} />
+                <Route path="/app/insights" component={InsightsRoute} />
+                <Route path="/app/drafts" component={DraftsRoute} />
+                <Route path="/app/connections" component={ConnectionsRoute} />
+                <Route path="/app/profile" component={ProfileRoute} />
+                <Route component={NotFound} />
+              </Switch>
+            </RoutedErrorBoundary>
+            <Toaster />
+          </TooltipProvider>
+        </QueryClientProvider>
+      </ClerkLoaded>
     </ClerkProvider>
   );
 }
@@ -349,7 +389,24 @@ function App() {
   const localPreview = import.meta.env.VITE_LOCAL_PREVIEW === "1";
   return (
     <WouterRouter base={basePath}>
-      {localPreview ? <LocalPreviewRoutes /> : clerkPubKey ? <ClerkProviderWithRoutes /> : <PublicRoutes />}
+      {localPreview ? (
+        <LocalPreviewRoutes />
+      ) : clerkPubKey ? (
+        <ErrorBoundary
+          FallbackComponent={() => (
+            <ClerkStatusScreen
+              title="Sign-in could not load"
+              detail="Clerk rejected the publishable key in this build. Use the key from the Clerk dashboard, unchanged, and allow this host there."
+              reload
+              testId="clerk-load-error"
+            />
+          )}
+        >
+          <ClerkProviderWithRoutes publishableKey={clerkPubKey} />
+        </ErrorBoundary>
+      ) : (
+        <PublicRoutes />
+      )}
     </WouterRouter>
   );
 }
