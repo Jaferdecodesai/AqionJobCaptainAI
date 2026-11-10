@@ -12,6 +12,7 @@ export type ConnectionKey = typeof ConnectionKey[keyof typeof ConnectionKey];
 export const ConnectionKey = {
   company_sites: 'company_sites',
   gmail: 'gmail',
+  outlook: 'outlook',
   indeed: 'indeed',
   naukrigulf: 'naukrigulf',
   bayt: 'bayt',

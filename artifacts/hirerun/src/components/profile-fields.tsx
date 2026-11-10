@@ -21,6 +21,9 @@ export type ProfileDraft = {
   excludedTitles: string[];
   autoPrepareScore: number | null;
   minMatchScore: number;
+  scheduleSlots: Array<"09:00" | "18:00">;
+  notifyMatches: boolean;
+  notifyDrafts: boolean;
 };
 
 export function toDraft(p?: Profile | null): ProfileDraft {
@@ -41,6 +44,9 @@ export function toDraft(p?: Profile | null): ProfileDraft {
     excludedTitles: p?.excludedTitles ?? [],
     autoPrepareScore: p?.autoPrepareScore ?? null,
     minMatchScore: p?.minMatchScore ?? 60,
+    scheduleSlots: p?.scheduleSlots ?? ["09:00", "18:00"],
+    notifyMatches: p?.notifyMatches ?? true,
+    notifyDrafts: p?.notifyDrafts ?? true,
   };
 }
 
@@ -65,6 +71,9 @@ export function fromDraft(d: ProfileDraft): ProfileInput {
     excludedTitles: d.excludedTitles,
     autoPrepareScore: d.autoPrepareScore == null ? null : Math.round(d.autoPrepareScore),
     minMatchScore: Math.round(d.minMatchScore),
+    scheduleSlots: d.scheduleSlots,
+    notifyMatches: d.notifyMatches,
+    notifyDrafts: d.notifyDrafts,
   };
 }
 
@@ -186,6 +195,43 @@ export function ProfileFields({ value: d, onChange }: { value: ProfileDraft; onC
             <input type="range" min={50} max={100} step={1} value={d.autoPrepareScore} onChange={(e) => set("autoPrepareScore", Number(e.target.value))} className="mt-4 w-full accent-[#673DE6]" data-testid="input-autoPrepareScore" />
           )}
           <p className="mt-2 text-[12px] text-dim">80 is a sensible start: it matches the Apply now bucket. Nothing is ever submitted for you.</p>
+        </div>
+      </Section>
+
+      <Section title="Scan schedule" sub="Gulf time only. Turning both off stops the automatic scans. Run now still works.">
+        <div className="sm:col-span-2 grid gap-3">
+          {(["09:00", "18:00"] as const).map((slot) => {
+            const on = d.scheduleSlots.includes(slot);
+            return (
+              <label key={slot} className="flex items-center justify-between gap-3 rounded-[12px] border border-line bg-white px-4 py-3">
+                <span>
+                  <span className="block text-[14px] font-medium">{slot} Gulf time</span>
+                  <span className="text-[12px] text-dim">{slot === "09:00" ? "Morning scan of employer career sites." : "Evening scan of employer career sites."}</span>
+                </span>
+                <input
+                  type="checkbox"
+                  className="h-4 w-4 accent-[#673DE6]"
+                  checked={on}
+                  data-testid={`input-schedule-${slot}`}
+                  onChange={() =>
+                    set(
+                      "scheduleSlots",
+                      on ? d.scheduleSlots.filter((item) => item !== slot) : [...d.scheduleSlots, slot].sort(),
+                    )
+                  }
+                />
+              </label>
+            );
+          })}
+          <p className="text-[12px] text-dim">In-app alerts only. Phone push is not configured in this build.</p>
+          <label className="flex items-center justify-between text-[13.5px]">
+            Strong-match alerts
+            <input type="checkbox" className="h-4 w-4 accent-[#673DE6]" checked={d.notifyMatches} onChange={(e) => set("notifyMatches", e.target.checked)} data-testid="input-notify-matches" />
+          </label>
+          <label className="flex items-center justify-between text-[13.5px]">
+            Mailbox-draft alerts
+            <input type="checkbox" className="h-4 w-4 accent-[#673DE6]" checked={d.notifyDrafts} onChange={(e) => set("notifyDrafts", e.target.checked)} data-testid="input-notify-drafts" />
+          </label>
         </div>
       </Section>
     </div>

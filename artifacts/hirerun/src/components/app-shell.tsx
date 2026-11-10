@@ -3,7 +3,7 @@ import { Link, useLocation } from "wouter";
 import { AnimatePresence, motion, type PanInfo } from "framer-motion";
 import { useClerk, useUser } from "@clerk/react";
 import { useQueryClient } from "@tanstack/react-query";
-import { BarChart3, BriefcaseBusiness, CheckCheck, ChevronDown, ChevronLeft, ChevronRight, CircleHelp, LayoutDashboard, Link2, LoaderCircle, LogOut, Megaphone, MoreHorizontal, Pause, Play, ShieldCheck, UserRound } from "lucide-react";
+import { BarChart3, BriefcaseBusiness, CheckCheck, ChevronDown, ChevronLeft, ChevronRight, CircleHelp, LayoutDashboard, Link2, LoaderCircle, LogOut, Mail, Megaphone, MoreHorizontal, Pause, Play, ShieldCheck, UserRound } from "lucide-react";
 import { useGetDashboardSummary, useGetProfile, useUpdateProfile, getGetDashboardSummaryQueryKey } from "@workspace/api-client-react";
 import { LogoMark, Wordmark } from "@/components/hr";
 import { cn } from "@/lib/utils";
@@ -24,6 +24,7 @@ const primary: NavItem[] = [
   { href: "/app/insights", label: "Insights", icon: BarChart3 },
 ];
 const secondary: NavItem[] = [
+  { href: "/app/drafts", label: "Drafts", icon: Mail },
   { href: "/app/connections", label: "Connections", icon: Link2 },
   { href: "/app/profile", label: "Profile", icon: UserRound },
 ];
@@ -35,7 +36,7 @@ function screenFor(loc: string): { title: string; back?: { href: string; label: 
   if (loc.startsWith("/app/matches/")) return { title: "Match", back: { href: "/app/approvals", label: "Approvals" } };
   const all = [...primary, ...secondary];
   const hit = all.find((n) => (n.exact ? loc === n.href : loc === n.href || loc.startsWith(n.href + "/")));
-  return { title: hit?.label ?? "HireHunt" };
+  return { title: hit?.label ?? "JobCaptain" };
 }
 
 /** Pull-to-refresh for touch screens below the desktop breakpoint. */
@@ -90,9 +91,27 @@ function usePullToRefresh(onRefresh: () => Promise<unknown>) {
 }
 
 export function AppShell({ children }: { children: ReactNode }) {
-  const [loc] = useLocation();
+  if (import.meta.env.VITE_LOCAL_PREVIEW === "1") {
+    return <AppShellFrame clerkName={null} onSignOut={null}>{children}</AppShellFrame>;
+  }
+  return <ClerkBoundShell>{children}</ClerkBoundShell>;
+}
+
+function ClerkBoundShell({ children }: { children: ReactNode }) {
   const { signOut } = useClerk();
   const { user } = useUser();
+  return (
+    <AppShellFrame
+      clerkName={user?.fullName || user?.primaryEmailAddress?.emailAddress || null}
+      onSignOut={() => signOut({ redirectUrl: basePath || "/" })}
+    >
+      {children}
+    </AppShellFrame>
+  );
+}
+
+function AppShellFrame({ children, clerkName, onSignOut }: { children: ReactNode; clerkName: string | null; onSignOut: (() => void) | null }) {
+  const [loc] = useLocation();
   const qc = useQueryClient();
   const { data: profile } = useGetProfile();
   const { data: summary } = useGetDashboardSummary({
@@ -128,7 +147,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     return () => { document.body.style.overflow = prev; };
   }, [sheet]);
 
-  const name = profile?.fullName || user?.fullName || user?.primaryEmailAddress?.emailAddress || "You";
+  const name = profile?.fullName || clerkName || "You";
   const paused = profile?.agentPaused ?? summary?.agentPaused ?? false;
   const running = summary?.runInProgress ?? false;
   const isActive = (href: string, exact?: boolean) => (exact ? loc === href : loc === href || loc.startsWith(href + "/") || (href === "/app/approvals" && loc.startsWith("/app/matches")));
@@ -150,7 +169,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         onError: (e) => toast({ title: "Could not change that", description: errMsg(e) }),
       },
     );
-  const out = () => signOut({ redirectUrl: basePath || "/" });
+  const out = onSignOut ?? (() => undefined);
   const planLine = profile ? (profile.plan === "all" ? "All portals · AED 100/mo" : `${profile.selectedPortal ? portalLabel[profile.selectedPortal] : "One portal"} · AED 50/mo`) : "";
   const onSheetDrag = (_: unknown, info: PanInfo) => { if (info.offset.y > 90 || info.velocity.y > 600) setSheet(false); };
 
@@ -198,9 +217,11 @@ export function AppShell({ children }: { children: ReactNode }) {
               {paused ? <Play size={13} /> : <Pause size={13} />} {paused ? "Resume" : "Pause"}
             </button>
             <div className="mono grid h-8 w-8 place-items-center rounded-full bg-pink-soft text-[11px] font-semibold text-[#331C74]" title={`${name} · ${planLine}`} data-testid="text-user-name">{initials(name)}</div>
-            <button className="hr-btn hr-btn-sm hr-btn-ghost !px-2" onClick={out} aria-label="Sign out" title="Sign out" data-testid="button-sign-out">
-              <LogOut size={15} />
-            </button>
+            {onSignOut && (
+              <button className="hr-btn hr-btn-sm hr-btn-ghost !px-2" onClick={out} aria-label="Sign out" title="Sign out" data-testid="button-sign-out">
+                <LogOut size={15} />
+              </button>
+            )}
           </div>
         </div>
       </header>
@@ -330,9 +351,11 @@ export function AppShell({ children }: { children: ReactNode }) {
                 })}
               </div>
 
-              <div className="mt-3 overflow-hidden rounded-[16px] bg-white">
-                <button className="hr-tap flex w-full items-center justify-center gap-2 px-4 py-3.5 text-[15px] font-medium text-[#E73A47]" onClick={out} data-testid="button-sign-out-mobile"><LogOut size={16} /> Sign out</button>
-              </div>
+              {onSignOut && (
+                <div className="mt-3 overflow-hidden rounded-[16px] bg-white">
+                  <button className="hr-tap flex w-full items-center justify-center gap-2 px-4 py-3.5 text-[15px] font-medium text-[#E73A47]" onClick={out} data-testid="button-sign-out-mobile"><LogOut size={16} /> Sign out</button>
+                </div>
+              )}
               <p className="mt-4 flex items-center justify-center gap-1.5 pb-2 text-[11.5px] text-dim"><ShieldCheck size={13} className="text-mint" /> Never invents experience · GST UTC+4</p>
             </motion.div>
           </>

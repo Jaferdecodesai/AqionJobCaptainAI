@@ -11,6 +11,10 @@ export interface EmailStats {
   sentToday: number;
   sentThisWeek: number;
   drafts: number;
+  /** Drafts that exist only in JobCaptain */
+  localDrafts: number;
+  /** Drafts saved in the customer mailbox and not marked submitted */
+  providerDrafts: number;
   companies: number;
   autoSent: number;
   dailyLimit: number;

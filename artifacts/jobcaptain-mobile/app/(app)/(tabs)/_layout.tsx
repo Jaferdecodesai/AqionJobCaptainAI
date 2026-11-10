@@ -15,7 +15,7 @@ export default function TabLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: colors.accent,
+        tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.mutedForeground,
         tabBarLabelStyle: { fontFamily: fonts.medium, fontSize: 11 },
         tabBarStyle: {
@@ -36,8 +36,8 @@ export default function TabLayout() {
     >
       <Tabs.Screen name="index" options={{ title: 'Home', tabBarIcon: ({ color }) => <Feather name="compass" size={22} color={color as string} /> }} />
       <Tabs.Screen name="matches" options={{ title: 'Matches', tabBarIcon: ({ color }) => <Feather name="layers" size={22} color={color as string} /> }} />
-      <Tabs.Screen name="outbox" options={{ title: 'Outbox', tabBarIcon: ({ color }) => <Feather name="send" size={22} color={color as string} /> }} />
-      <Tabs.Screen name="me" options={{ title: 'Me', tabBarIcon: ({ color }) => <Feather name="user" size={22} color={color as string} /> }} />
+      <Tabs.Screen name="outbox" options={{ title: 'Drafts', tabBarIcon: ({ color }) => <Feather name="edit-3" size={22} color={color as string} /> }} />
+      <Tabs.Screen name="me" options={{ title: 'You', tabBarIcon: ({ color }) => <Feather name="user" size={22} color={color as string} /> }} />
     </Tabs>
   );
 }

@@ -1,6 +1,7 @@
 import { db, employersTable, jobsTable } from "@workspace/db";
 import { and, eq, lt, notInArray, sql } from "drizzle-orm";
 import { fetchEmployerJobs, type JobSource } from "./sources";
+import { dedupeDiscoveredJobs } from "./dedupeJobs";
 import { logger } from "./logger";
 
 interface SeedEmployer {
@@ -83,7 +84,9 @@ async function doRefresh(force: boolean): Promise<number> {
   await Promise.all(
     due.map(async (employer) => {
       try {
-        const jobs = await fetchEmployerJobs(employer);
+        const jobs = dedupeDiscoveredJobs(
+          (await fetchEmployerJobs(employer)).map((job) => ({ ...job, source: employer.source })),
+        ).kept;
         const seenIds: string[] = [];
         for (const j of jobs) {
           if (!j.url || !j.title) continue;

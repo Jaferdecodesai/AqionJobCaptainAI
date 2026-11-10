@@ -12,6 +12,9 @@ interface ResendCreds {
 let cache: { at: number; creds: ResendCreds | null } | null = null;
 
 async function loadCreds(): Promise<ResendCreds | null> {
+  const apiKey = process.env.RESEND_API_KEY?.trim();
+  const fromEmail = process.env.RESEND_FROM_EMAIL?.trim();
+  if (apiKey && fromEmail) return { apiKey, fromEmail };
   const hostname = process.env.REPLIT_CONNECTORS_HOSTNAME;
   const token = process.env.REPL_IDENTITY
     ? `repl ${process.env.REPL_IDENTITY}`
@@ -26,9 +29,9 @@ async function loadCreds(): Promise<ResendCreds | null> {
   if (!res.ok) return null;
   const data = (await res.json()) as { items?: { settings?: Record<string, unknown> }[] };
   const s = data.items?.[0]?.settings;
-  const apiKey = typeof s?.api_key === "string" ? s.api_key : null;
-  const fromEmail = typeof s?.from_email === "string" ? s.from_email : null;
-  return apiKey && fromEmail ? { apiKey, fromEmail } : null;
+  const connectorKey = typeof s?.api_key === "string" ? s.api_key : null;
+  const connectorFrom = typeof s?.from_email === "string" ? s.from_email : null;
+  return connectorKey && connectorFrom ? { apiKey: connectorKey, fromEmail: connectorFrom } : null;
 }
 
 async function getCreds(): Promise<ResendCreds | null> {

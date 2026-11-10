@@ -3,6 +3,7 @@ import { clerkClient, getAuth } from "@clerk/express";
 import { db, usersTable, type User } from "@workspace/db";
 import { eq } from "drizzle-orm";
 import { logger } from "../lib/logger";
+import { localPreviewUserId } from "../lib/localPreview";
 
 declare global {
   // eslint-disable-next-line @typescript-eslint/no-namespace
@@ -16,10 +17,30 @@ declare global {
 /** Requires a Clerk session and loads (or creates on first visit) the local
  * HireHunt user row for it. */
 export async function requireUser(req: Request, res: Response, next: NextFunction) {
-  const auth = getAuth(req);
-  const clerkUserId = (auth?.sessionClaims?.userId as string | undefined) || auth?.userId;
+  let clerkUserId: string | undefined;
+  try {
+    const auth = getAuth(req);
+    clerkUserId = (auth?.sessionClaims?.userId as string | undefined) || auth?.userId || undefined;
+  } catch {
+    clerkUserId = undefined;
+  }
   if (!clerkUserId) {
-    res.status(401).json({ error: "Unauthorized" });
+    const previewId = localPreviewUserId(req);
+    if (!previewId) {
+      res.status(401).json({ error: "Unauthorized" });
+      return;
+    }
+    try {
+      const [previewUser] = await db.select().from(usersTable).where(eq(usersTable.id, previewId));
+      if (!previewUser) {
+        res.status(401).json({ error: "Unauthorized" });
+        return;
+      }
+      req.user = previewUser;
+      next();
+    } catch (err) {
+      next(err);
+    }
     return;
   }
   try {

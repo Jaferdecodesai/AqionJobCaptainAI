@@ -603,7 +603,7 @@ paths:
     post:
       operationId: markEmailSent
       tags: [emails]
-      summary: Record that the user sent this email from their own mail app
+      summary: Record that the customer confirmed they sent this email. Does not send anything.
       responses:
         "200":
           description: Updated
@@ -611,6 +611,107 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Email"
+  /emails/{id}/provider-draft:
+    parameters:
+      - $ref: "#/components/parameters/IdParam"
+    post:
+      operationId: saveEmailProviderDraft
+      tags: [emails]
+      summary: Save the cover letter and CV attachment into the customer's Gmail or Outlook Drafts. Does not send.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProviderDraftInput"
+      responses:
+        "200":
+          description: Provider draft saved or updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Email"
+        "409":
+          description: Not connected, already submitted, or a save is in progress
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "503":
+          description: OAuth app is not configured on the server
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /mailboxes:
+    get:
+      operationId: listMailboxes
+      tags: [mailboxes]
+      summary: Gmail and Outlook connection status. Tokens are never returned.
+      responses:
+        "200":
+          description: Both providers, including not-configured and disconnected
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MailboxConnection"
+  /mailboxes/audit:
+    get:
+      operationId: listMailboxAudit
+      tags: [mailboxes]
+      summary: Recent mailbox actions for this customer. No tokens or message bodies.
+      responses:
+        "200":
+          description: Audit events
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MailboxAuditEvent"
+  /mailboxes/{provider}/connect:
+    parameters:
+      - $ref: "#/components/parameters/MailboxProviderParam"
+    post:
+      operationId: startMailboxConnect
+      tags: [mailboxes]
+      summary: Start OAuth. Returns the provider consent URL. The secret stays on the server.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MailboxConnectInput"
+      responses:
+        "200":
+          description: Consent URL
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MailboxConnectStart"
+        "503":
+          description: Server is missing OAuth configuration
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /mailboxes/{provider}/disconnect:
+    parameters:
+      - $ref: "#/components/parameters/MailboxProviderParam"
+    post:
+      operationId: disconnectMailbox
+      tags: [mailboxes]
+      summary: Delete stored tokens and mark the mailbox disconnected. Does not delete drafts already in the mailbox.
+      responses:
+        "200":
+          description: Updated connection
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MailboxConnection"
 
   /account:
     delete:
@@ -739,6 +840,12 @@ components:
       required: true
       schema:
         type: integer
+    MailboxProviderParam:
+      name: provider
+      in: path
+      required: true
+      schema:
+        $ref: "#/components/schemas/MailboxProvider"
   schemas:
     HealthStatus:
       type: object
@@ -796,6 +903,12 @@ components:
         selectedPortal: { oneOf: [{ $ref: "#/components/schemas/Portal" }, { type: "null" }] }
         agentPaused: { type: boolean }
         onboardingComplete: { type: boolean }
+        scheduleSlots:
+          type: array
+          description: Gulf-time scans that are switched on. Empty means scheduled scans are off. Manual scan still works.
+          items: { type: string, enum: ["09:00", "18:00"] }
+        notifyMatches: { type: boolean, description: In-app alert preference for strong matches. Phone push is separate and not implied. }
+        notifyDrafts: { type: boolean, description: In-app alert preference when a mailbox draft is saved. }
         createdAt: { type: string, format: date-time }
       required:
         - id
@@ -820,6 +933,9 @@ components:
         - selectedPortal
         - agentPaused
         - onboardingComplete
+        - scheduleSlots
+        - notifyMatches
+        - notifyDrafts
         - createdAt
     ProfileInput:
       type: object
@@ -844,6 +960,11 @@ components:
         selectedPortal: { oneOf: [{ $ref: "#/components/schemas/Portal" }, { type: "null" }] }
         agentPaused: { type: boolean }
         onboardingComplete: { type: boolean }
+        scheduleSlots:
+          type: array
+          items: { type: string, enum: ["09:00", "18:00"] }
+        notifyMatches: { type: boolean }
+        notifyDrafts: { type: boolean }
 
     Cv:
       type: object
@@ -915,7 +1036,7 @@ components:
 
     JobSource:
       type: string
-      enum: [greenhouse, lever, ashby]
+      enum: [greenhouse, lever, ashby, linkedin, indeed, naukrigulf, bayt]
     Job:
       type: object
       properties:
@@ -1146,7 +1267,17 @@ components:
         message: { type: [string, "null"] }
     EmailStatus:
       type: string
-      enum: [draft, sent, failed]
+      enum: [draft, provider_draft, submitted, sent, failed]
+      description: draft is local only. provider_draft is in the customer mailbox and has not been sent. submitted means the customer confirmed they sent it. sent is a JobCaptain-address send. failed is a save or send that did not succeed.
+    EmailStage:
+      type: string
+      enum: [local_draft, provider_draft, submitted, sent_by_jobcaptain, failed]
+    EmailPlacement:
+      type: string
+      enum: [local, provider]
+    MailboxProvider:
+      type: string
+      enum: [gmail, outlook]
     EmailMode:
       type: string
       enum: [auto, own_email]
@@ -1162,11 +1293,19 @@ components:
         attachmentName: { type: string }
         mode: { oneOf: [{ $ref: "#/components/schemas/EmailMode" }, { type: "null" }] }
         status: { $ref: "#/components/schemas/EmailStatus" }
+        stage: { $ref: "#/components/schemas/EmailStage" }
+        placement: { $ref: "#/components/schemas/EmailPlacement" }
+        mailboxProvider: { oneOf: [{ $ref: "#/components/schemas/MailboxProvider" }, { type: "null" }] }
+        providerDraftId: { type: [string, "null"], description: Provider draft id. Not a token. }
+        providerDraftUrl: { type: [string, "null"], description: Link to the mailbox drafts folder or the provider draft. }
+        attemptCount: { type: integer }
+        syncUncertain: { type: boolean, description: True when a provider call may have saved a draft even though the response was lost. Another draft is not created until the customer confirms. }
+        lastAttemptAt: { type: [string, "null"], format: date-time }
         matchId: { type: [integer, "null"] }
         outreachId: { type: [integer, "null"] }
         sentAt: { type: [string, "null"], format: date-time }
         createdAt: { type: string, format: date-time }
-      required: [id, toEmail, company, role, subject, preview, attachmentName, mode, status, matchId, outreachId, sentAt, createdAt]
+      required: [id, toEmail, company, role, subject, preview, attachmentName, mode, status, stage, placement, mailboxProvider, providerDraftId, providerDraftUrl, attemptCount, syncUncertain, lastAttemptAt, matchId, outreachId, sentAt, createdAt]
     Email:
       allOf:
         - $ref: "#/components/schemas/EmailSummary"
@@ -1198,6 +1337,49 @@ components:
         toEmail: { type: string, format: email, maxLength: 200 }
         subject: { type: string, minLength: 1, maxLength: 160 }
         body: { type: string, minLength: 1, maxLength: 6000 }
+    ProviderDraftInput:
+      type: object
+      properties:
+        provider: { $ref: "#/components/schemas/MailboxProvider" }
+        acknowledgeUncertain: { type: boolean, description: Set true only after the customer has checked the mailbox Drafts folder. }
+      required: [provider]
+    MailboxConnectInput:
+      type: object
+      properties:
+        client: { type: string, enum: [web, mobile] }
+      required: [client]
+    MailboxConnectStart:
+      type: object
+      properties:
+        authorizeUrl: { type: string }
+        provider: { $ref: "#/components/schemas/MailboxProvider" }
+      required: [authorizeUrl, provider]
+    MailboxConnection:
+      type: object
+      properties:
+        provider: { $ref: "#/components/schemas/MailboxProvider" }
+        configured: { type: boolean, description: False when the server is missing OAuth credentials or the encryption key. }
+        missingConfig: { type: array, items: { type: string }, description: Environment variable names only. Never values. }
+        status: { type: string, enum: [disconnected, connected, needs_reauth, error] }
+        accountEmail: { type: [string, "null"] }
+        scopes: { type: array, items: { type: string } }
+        connectedAt: { type: [string, "null"], format: date-time }
+        lastError: { type: [string, "null"] }
+        draftsSaved: { type: integer }
+        canCreateDrafts: { type: boolean }
+        liveDraftVerified: { type: boolean, description: True only after this environment has saved at least one real provider draft for this mailbox. }
+        note: { type: string }
+      required: [provider, configured, missingConfig, status, accountEmail, scopes, connectedAt, lastError, draftsSaved, canCreateDrafts, liveDraftVerified, note]
+    MailboxAuditEvent:
+      type: object
+      properties:
+        id: { type: integer }
+        provider: { oneOf: [{ $ref: "#/components/schemas/MailboxProvider" }, { type: "null" }] }
+        action: { type: string }
+        detail: { type: string }
+        emailId: { type: [integer, "null"] }
+        createdAt: { type: string, format: date-time }
+      required: [id, provider, action, detail, emailId, createdAt]
     EmailStats:
       type: object
       properties:
@@ -1205,11 +1387,13 @@ components:
         sentToday: { type: integer }
         sentThisWeek: { type: integer }
         drafts: { type: integer }
+        localDrafts: { type: integer, description: Drafts that exist only in JobCaptain, including failed saves }
+        providerDrafts: { type: integer, description: Drafts saved in the customer mailbox and not marked submitted }
         companies: { type: integer }
         autoSent: { type: integer }
         dailyLimit: { type: integer }
         autoAvailable: { type: boolean, description: Whether the server can send automatically right now }
-      required: [sent, sentToday, sentThisWeek, drafts, companies, autoSent, dailyLimit, autoAvailable]
+      required: [sent, sentToday, sentThisWeek, drafts, localDrafts, providerDrafts, companies, autoSent, dailyLimit, autoAvailable]
 
     Insights:
       type: object
@@ -1251,10 +1435,10 @@ components:
     Connection:
       type: object
       properties:
-        key: { type: string, enum: [company_sites, gmail, indeed, naukrigulf, bayt, linkedin, whatsapp] }
+        key: { type: string, enum: [company_sites, gmail, outlook, indeed, naukrigulf, bayt, linkedin, whatsapp] }
         name: { type: string }
         description: { type: string }
-        state: { type: string, enum: [active, available_soon, not_in_plan] }
+        state: { type: string, enum: [active, available_soon, not_in_plan, connected, disconnected, needs_reauth, not_configured, error] }
         stage: { type: integer, description: Release stage where this becomes available (1, 2 or 3) }
         mode: { type: string, enum: [discover, auto, approve, assist, alerts] }
         usedToday: { type: integer }
@@ -1288,6 +1472,10 @@ components:
         cvCount: { type: integer }
         lastRunAt: { type: [string, "null"], format: date-time }
         nextRunAt: { type: string, format: date-time }
+        scheduleEnabled: { type: boolean, description: False when the customer has switched off both Gulf-time slots. }
+        scheduleSlots:
+          type: array
+          items: { type: string, enum: ["09:00", "18:00"] }
         runInProgress: { type: boolean }
         agentPaused: { type: boolean }
         setupChecklist:
@@ -1321,6 +1509,8 @@ components:
         - cvCount
         - lastRunAt
         - nextRunAt
+        - scheduleEnabled
+        - scheduleSlots
         - runInProgress
         - agentPaused
         - setupChecklist

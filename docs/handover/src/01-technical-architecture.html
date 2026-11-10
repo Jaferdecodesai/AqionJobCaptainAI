@@ -174,7 +174,7 @@
     </ul></li>
   <li>The outbox (<code>GET /api/emails</code>, <code>GET /api/emails/stats</code>) shows only real sends and drafts, never invented activity.</li>
 </ol>
-<div class="callout warn"><b>Status today</b>Automatic sending is fully coded but switched off until a Resend account is connected and the sending domain (for example <code>aqionlabs.ai</code>) is verified. <code>GET /api/emails/stats</code> returns <code>autoSendAvailable: false</code> and the apps show "Automatic sending coming soon". Sending from the user's own email works today.</div>
+<div class="callout warn"><b>Status today</b>Automatic sending through Resend stays off until <code>RESEND_API_KEY</code> and <code>RESEND_FROM_EMAIL</code> are set. The customer path is different: Gmail and Outlook OAuth can save the cover letter and CV into the customer's Drafts folder. That path is implemented and covered by mocked tests. It is not live until Google and Microsoft app credentials exist and a real mailbox save has been observed. The API reports <code>liveDraftVerified: false</code> until then. See <code>docs/mailbox-setup.md</code>.</div>
 
 <h2>8. Data model</h2>
 <p>PostgreSQL, defined in <code>lib/db/src/schema/hirerun.ts</code>. The full DDL is in <code>docs/handover/database-schema.sql</code>. Every user-owned table references <code>users.id</code> with <code>ON DELETE CASCADE</code>, so deleting a user removes all their data in one statement.</p>

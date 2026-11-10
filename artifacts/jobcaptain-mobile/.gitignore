@@ -9,9 +9,13 @@ dist/
 web-build/
 expo-env.d.ts
 
-# Native
+# Native build output. The android/ project is committed so Android Studio can import it.
 ios/
-android/
+android/local.properties
+android/.gradle/
+android/app/build/
+android/build/
+android/.idea/
 *.orig.*
 *.jks
 *.p8

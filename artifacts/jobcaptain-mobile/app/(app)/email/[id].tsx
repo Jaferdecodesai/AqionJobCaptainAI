@@ -14,7 +14,9 @@ import {
   useDeleteEmail,
   useGetEmail,
   useGetEmailStats,
+  useListMailboxes,
   useMarkEmailSent,
+  useSaveEmailProviderDraft,
   useSendEmail,
   useUpdateEmail,
 } from '@workspace/api-client-react';
@@ -37,6 +39,8 @@ export default function EmailScreen() {
   const update = useUpdateEmail();
   const send = useSendEmail();
   const markSent = useMarkEmailSent();
+  const mailboxes = useListMailboxes();
+  const saveDraft = useSaveEmailProviderDraft();
   const remove = useDeleteEmail();
 
   const [subject, setSubject] = useState<string>('');
@@ -56,7 +60,7 @@ export default function EmailScreen() {
 
   if (!e) return <EmptyState icon="loader" title={email.isError ? 'Could not load this email' : 'Loading…'} />;
 
-  const isDraft = e.status !== 'sent';
+  const isDraft = e.stage !== 'submitted' && e.stage !== 'sent_by_jobcaptain';
   const dirty = subject !== e.subject || body !== e.body;
   const autoAvailable = stats.data?.autoAvailable ?? false;
   const to = showcase ? maskEmail(e.toEmail) : e.toEmail;
@@ -169,9 +173,12 @@ export default function EmailScreen() {
       >
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 14 }}>
           {isDraft ? (
-            <Chip label={e.status === 'failed' ? 'Send failed' : 'Draft'} tone={e.status === 'failed' ? 'danger' : 'violet'} />
+            <Chip
+              label={e.stage === 'provider_draft' ? (e.mailboxProvider === 'outlook' ? 'In Outlook Drafts' : 'In Gmail Drafts') : e.stage === 'failed' ? 'Save failed' : 'Local draft'}
+              tone={e.stage === 'failed' ? 'danger' : 'violet'}
+            />
           ) : (
-            <Chip label={e.mode === 'auto' ? 'Sent by Captain' : 'Sent from your email'} tone="lime" icon="check" />
+            <Chip label={e.stage === 'sent_by_jobcaptain' ? 'Sent by JobCaptain' : 'Submitted by you'} tone="lime" icon="check" />
           )}
           {e.sentAt && (
             <T size={12} color={colors.mutedForeground}>
@@ -285,6 +292,23 @@ export default function EmailScreen() {
             </View>
           ) : (
             <View style={{ gap: 10 }}>
+              <Button
+                testID="save-gmail"
+                label="Save to Gmail Drafts"
+                icon="inbox"
+                onPress={() => saveDraft.mutate({ id: emailId, data: { provider: 'gmail' } }, { onSuccess: () => { setSuccess('Saved in Gmail Drafts. It was not sent.'); setProblem(null); void email.refetch(); }, onError: (err) => setProblem(errorMessage(err)) })}
+                loading={saveDraft.isPending}
+                disabled={!mailboxes.data?.some((row) => row.provider === 'gmail' && row.canCreateDrafts)}
+              />
+              <Button
+                testID="save-outlook"
+                label="Save to Outlook Drafts"
+                icon="inbox"
+                variant="outline"
+                onPress={() => saveDraft.mutate({ id: emailId, data: { provider: 'outlook' } }, { onSuccess: () => { setSuccess('Saved in Outlook Drafts. It was not sent.'); setProblem(null); void email.refetch(); }, onError: (err) => setProblem(errorMessage(err)) })}
+                loading={saveDraft.isPending}
+                disabled={!mailboxes.data?.some((row) => row.provider === 'outlook' && row.canCreateDrafts)}
+              />
               <Button
                 testID="send-auto"
                 label={autoAvailable ? 'Send now' : 'Automatic sending coming soon'}

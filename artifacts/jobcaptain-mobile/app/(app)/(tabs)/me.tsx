@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Platform, ScrollView, StyleSheet, Switch, TextInput, View } from 'react-native';
+import { router } from 'expo-router';
 import { useAuth, useUser } from '@clerk/expo';
 import { Feather } from '@expo/vector-icons';
 import { useQueryClient } from '@tanstack/react-query';
@@ -104,7 +105,7 @@ export default function MeScreen() {
       contentContainerStyle={{ paddingTop: top + 12, paddingBottom: bottom, paddingHorizontal: 20 }}
       keyboardShouldPersistTaps="handled"
     >
-      <Display size={32}>Me</Display>
+      <Display size={32}>You</Display>
       <Card style={{ marginTop: 14, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
         <View style={[styles.avatar, { backgroundColor: colors.primary }]}>
           <T size={22} style={{ fontFamily: fonts.display }} color={colors.accent}>
@@ -121,6 +122,37 @@ export default function MeScreen() {
         </View>
         {p && <Chip label={p.plan === 'all' ? 'All portals' : 'One portal'} tone="violet" />}
       </Card>
+
+      <View style={{ flexDirection: 'row', gap: 10, marginTop: 12 }}>
+        <Button label="Mailbox" small style={{ flex: 1 }} onPress={() => router.push('/mailbox')} />
+        <Button label="Tracking" variant="outline" small style={{ flex: 1 }} onPress={() => router.push('/tracking')} />
+      </View>
+      {p && (
+        <Card style={{ marginTop: 12, gap: 8 }}>
+          <T weight="semibold">Scan schedule</T>
+          <T size={12} color={colors.mutedForeground}>Gulf time. Both off means scheduled scans stop. Run now still works. Phone push is not configured.</T>
+          {(['09:00', '18:00'] as const).map((slot) => (
+            <View key={slot} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+              <T>{slot}</T>
+              <Switch
+                value={p.scheduleSlots.includes(slot)}
+                onValueChange={(on) => {
+                  const next = on ? [...p.scheduleSlots, slot] : p.scheduleSlots.filter((item) => item !== slot);
+                  saveProfile({ scheduleSlots: next.filter((item): item is '09:00' | '18:00' => item === '09:00' || item === '18:00') });
+                }}
+              />
+            </View>
+          ))}
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+            <T>Match alerts</T>
+            <Switch value={p.notifyMatches} onValueChange={(notifyMatches) => saveProfile({ notifyMatches })} />
+          </View>
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+            <T>Draft alerts</T>
+            <Switch value={p.notifyDrafts} onValueChange={(notifyDrafts) => saveProfile({ notifyDrafts })} />
+          </View>
+        </Card>
+      )}
 
       {notice && (
         <View style={{ marginTop: 14 }}>

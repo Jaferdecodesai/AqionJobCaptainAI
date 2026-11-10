@@ -21,13 +21,15 @@ import Connections from "@/pages/connections";
 import ProfilePage from "@/pages/profile";
 import Outreach from "@/pages/outreach";
 import Insights from "@/pages/insights";
+import DraftsPage from "@/pages/drafts";
+import FixturesPage from "@/pages/fixtures";
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: 15_000, retry: 1, refetchOnWindowFocus: true } } });
 
-const clerkPubKey = publishableKeyFromHost(
-  window.location.hostname,
-  import.meta.env.VITE_CLERK_PUBLISHABLE_KEY,
-);
+const clerkConfigured = Boolean(import.meta.env.VITE_CLERK_PUBLISHABLE_KEY);
+const clerkPubKey = clerkConfigured
+  ? publishableKeyFromHost(window.location.hostname, import.meta.env.VITE_CLERK_PUBLISHABLE_KEY)
+  : "";
 
 const clerkProxyUrl = import.meta.env.VITE_CLERK_PROXY_URL;
 
@@ -39,8 +41,31 @@ function stripBase(path: string): string {
     : path;
 }
 
-if (!clerkPubKey) {
-  throw new Error("Missing VITE_CLERK_PUBLISHABLE_KEY in .env file");
+function PublicRoutes() {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <TooltipProvider>
+        <Switch>
+          <Route path="/" component={Landing} />
+          <Route path="/fixtures" component={FixturesPage} />
+          <Route path="/sign-in/*?" component={SignInUnavailable} />
+          <Route path="/sign-up/*?" component={SignInUnavailable} />
+          <Route component={SignInUnavailable} />
+        </Switch>
+        <Toaster />
+      </TooltipProvider>
+    </QueryClientProvider>
+  );
+}
+
+function SignInUnavailable() {
+  return (
+    <div className="mx-auto max-w-lg px-5 py-16">
+      <h1 className="text-[28px]">Customer sign-in is not available</h1>
+      <p className="mt-3 text-[14px] text-dim">This build has no Clerk publishable key. JobCaptain does not substitute a test login for a customer session. The labeled fixture is separate.</p>
+      <a href="/fixtures" className="hr-btn hr-btn-primary mt-6 inline-flex">Open the labeled test fixture</a>
+    </div>
+  );
 }
 
 const clerkAppearance = {
@@ -104,7 +129,7 @@ function AuthFrame({ children }: { children: ReactNode }) {
           <span key={t} className="hr-chip !bg-white !border !border-[#E9E9EC]">{t}</span>
         ))}
       </div>
-      <p className="mt-4 max-w-sm text-center text-[12.5px] text-dim">HireHunt only writes what your CV or you can back up.</p>
+      <p className="mt-4 max-w-sm text-center text-[12.5px] text-dim">JobCaptain only writes what your CV or you can back up.</p>
     </div>
   );
 }
@@ -225,6 +250,7 @@ const ConnectionsRoute = protect(Connections);
 const ProfileRoute = protect(ProfilePage);
 const OutreachRoute = protect(Outreach);
 const InsightsRoute = protect(Insights);
+const DraftsRoute = protect(DraftsPage);
 
 function RoutedErrorBoundary({ children }: { children: ReactNode }) {
   const [location] = useLocation();
@@ -245,13 +271,13 @@ function ClerkProviderWithRoutes() {
         signIn: {
           start: {
             title: "Welcome back",
-            subtitle: "HireHunt kept working while you were away",
+            subtitle: "JobCaptain kept working while you were away",
           },
         },
         signUp: {
           start: {
             title: "Start your hunt",
-            subtitle: "Set up HireHunt, your truthful UAE job agent, in five minutes",
+            subtitle: "Set up JobCaptain, your truthful UAE job agent, in five minutes",
           },
         },
       }}
@@ -264,6 +290,7 @@ function ClerkProviderWithRoutes() {
           <RoutedErrorBoundary>
             <Switch>
               <Route path="/" component={HomeRedirect} />
+              <Route path="/fixtures" component={FixturesPage} />
               <Route path="/sign-in/*?" component={SignInPage} />
               <Route path="/sign-up/*?" component={SignUpPage} />
               <Route path="/onboarding" component={OnboardingGate} />
@@ -274,6 +301,7 @@ function ClerkProviderWithRoutes() {
               <Route path="/app/applications" component={ApplicationsRoute} />
               <Route path="/app/outreach" component={OutreachRoute} />
               <Route path="/app/insights" component={InsightsRoute} />
+              <Route path="/app/drafts" component={DraftsRoute} />
               <Route path="/app/connections" component={ConnectionsRoute} />
               <Route path="/app/profile" component={ProfileRoute} />
               <Route component={NotFound} />
@@ -286,10 +314,42 @@ function ClerkProviderWithRoutes() {
   );
 }
 
+function LocalPage({ page: Page }: { page: ComponentType }) {
+  return <AppGateInner page={Page} />;
+}
+
+/** Owner preview on this machine only. It is off unless the web build sets VITE_LOCAL_PREVIEW=1. */
+function LocalPreviewRoutes() {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <TooltipProvider>
+        <RoutedErrorBoundary>
+          <Switch>
+            <Route path="/" component={SignedInHome} />
+            <Route path="/app" component={() => <LocalPage page={Today} />} />
+            <Route path="/app/approvals" component={() => <LocalPage page={Approvals} />} />
+            <Route path="/app/matches/:id" component={() => <LocalPage page={MatchDetailPage} />} />
+            <Route path="/app/pending" component={() => <LocalPage page={Pending} />} />
+            <Route path="/app/applications" component={() => <LocalPage page={Applications} />} />
+            <Route path="/app/outreach" component={() => <LocalPage page={Outreach} />} />
+            <Route path="/app/insights" component={() => <LocalPage page={Insights} />} />
+            <Route path="/app/drafts" component={() => <LocalPage page={DraftsPage} />} />
+            <Route path="/app/connections" component={() => <LocalPage page={Connections} />} />
+            <Route path="/app/profile" component={() => <LocalPage page={ProfilePage} />} />
+            <Route component={NotFound} />
+          </Switch>
+        </RoutedErrorBoundary>
+        <Toaster />
+      </TooltipProvider>
+    </QueryClientProvider>
+  );
+}
+
 function App() {
+  const localPreview = import.meta.env.VITE_LOCAL_PREVIEW === "1";
   return (
     <WouterRouter base={basePath}>
-      <ClerkProviderWithRoutes />
+      {localPreview ? <LocalPreviewRoutes /> : clerkPubKey ? <ClerkProviderWithRoutes /> : <PublicRoutes />}
     </WouterRouter>
   );
 }
