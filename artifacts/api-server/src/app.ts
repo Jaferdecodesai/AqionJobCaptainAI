@@ -12,6 +12,7 @@ import {
 import router from "./routes";
 import { logger } from "./lib/logger";
 import { apiLimiter } from "./middlewares/rateLimits";
+import { localPreviewEnabled } from "./lib/localPreview";
 
 const app: Express = express();
 
@@ -68,7 +69,8 @@ function originAllowed(origin: string): boolean {
       allowedHosts.has(host) ||
       host === "aqionlabs.ai" ||
       host.endsWith(".aqionlabs.ai") ||
-      host === "localhost"
+      host === "localhost" ||
+      host === "127.0.0.1"
     );
   } catch {
     return false;
@@ -92,14 +94,16 @@ app.use("/api", apiLimiter);
 app.use(express.json({ limit: "8mb" }));
 app.use(express.urlencoded({ extended: true }));
 
-app.use(
-  clerkMiddleware((req) => ({
-    publishableKey: publishableKeyFromHost(
-      getClerkProxyHost(req) ?? "",
-      process.env.CLERK_PUBLISHABLE_KEY,
-    ),
-  })),
-);
+if (!localPreviewEnabled()) {
+  app.use(
+    clerkMiddleware((req) => ({
+      publishableKey: publishableKeyFromHost(
+        getClerkProxyHost(req) ?? "",
+        process.env.CLERK_PUBLISHABLE_KEY,
+      ),
+    })),
+  );
+}
 
 app.use("/api", router);
 

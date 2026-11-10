@@ -1036,7 +1036,7 @@ components:
 
     JobSource:
       type: string
-      enum: [greenhouse, lever, ashby]
+      enum: [greenhouse, lever, ashby, linkedin, indeed, naukrigulf, bayt]
     Job:
       type: object
       properties:

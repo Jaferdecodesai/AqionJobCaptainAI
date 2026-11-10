@@ -22,6 +22,7 @@ import { CoverLetter, FormAnswers, InterviewPrepView, KeywordCheckList } from "@
 import { ago, gulfDateTime, sourceLabel, workModeLabel } from "@/lib/format";
 import { useRefresh, errMsg, errStatus } from "@/lib/api";
 import { useToast } from "@/hooks/use-toast";
+import { HistoryNote } from "@/components/history-board";
 
 const TAILOR_STEPS = ["Re-reading your CV", "Ordering experience for this role", "Rewriting bullets you can back up", "Writing the cover letter", "Truth-checking every line"];
 const KIT_STEPS = ["Reading the posting's form questions", "Looking up your answers bank", "Pulling facts from your CV and profile", "Marking anything it cannot know", "Checking ATS keywords"];
@@ -91,6 +92,7 @@ export default function MatchDetailPage() {
   return (
     <div>
       <Link href="/app/approvals" className="no-print mb-5 hidden items-center lg:inline-flex gap-1.5 text-[11px] text-dim hover:text-text" data-testid="link-back-approvals"><ArrowLeft size={13} /> Approvals</Link>
+      <HistoryNote matchId={id} />
 
       <div className="hr-shell no-print hr-rise">
         <Card className="relative overflow-hidden p-5 md:p-8">

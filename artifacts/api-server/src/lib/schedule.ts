@@ -37,6 +37,7 @@ export async function catchUpMissedRun(user: {
   agentPaused: boolean;
   scheduleSlots?: string[] | null;
 }): Promise<void> {
+  if (process.env.LOCAL_PREVIEW_USER_ID?.trim()) return;
   if (!user.onboardingComplete || user.agentPaused) return;
   const parsed = readScheduleSlots(user.scheduleSlots);
   if (parsed.error) {

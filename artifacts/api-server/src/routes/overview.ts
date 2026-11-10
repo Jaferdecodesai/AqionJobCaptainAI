@@ -185,9 +185,11 @@ router.get("/dashboard/summary", async (req, res) => {
   const byMatch = Object.fromEntries(matchCounts.map((r) => [r.status, r.n]));
   const passing = matchCounts.filter((r) => r.status !== "skipped");
   const passingN = passing.reduce((s, r) => s + r.n, 0);
-  const averageScore = passingN
-    ? Math.round(passing.reduce((s, r) => s + (r.avg ?? 0) * r.n, 0) / passingN)
-    : null;
+  // Unscored imports store 0 because the column cannot be null. Average the rows that were actually scored.
+  const [{ averageScore }] = await db
+    .select({ averageScore: sql<number | null>`round(avg(${matchesTable.score}) FILTER (WHERE ${matchesTable.score} > 0))::int` })
+    .from(matchesTable)
+    .where(eq(matchesTable.userId, uid));
 
   const appCounts = await db
     .select({ status: applicationsTable.status, n: count })
@@ -287,6 +289,10 @@ router.get("/runs", async (req, res) => {
 });
 
 router.post("/runs", async (req, res) => {
+  if (process.env.LOCAL_PREVIEW_USER_ID?.trim()) {
+    res.status(409).json({ error: "Local preview does not scan employers or send mail." });
+    return;
+  }
   const run = await startRun(req.user!.id, "manual");
   if (!run) {
     res.status(409).json({ error: "A run is already in progress." });

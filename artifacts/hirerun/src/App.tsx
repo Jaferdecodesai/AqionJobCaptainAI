@@ -314,10 +314,42 @@ function ClerkProviderWithRoutes() {
   );
 }
 
+function LocalPage({ page: Page }: { page: ComponentType }) {
+  return <AppGateInner page={Page} />;
+}
+
+/** Owner preview on this machine only. It is off unless the web build sets VITE_LOCAL_PREVIEW=1. */
+function LocalPreviewRoutes() {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <TooltipProvider>
+        <RoutedErrorBoundary>
+          <Switch>
+            <Route path="/" component={SignedInHome} />
+            <Route path="/app" component={() => <LocalPage page={Today} />} />
+            <Route path="/app/approvals" component={() => <LocalPage page={Approvals} />} />
+            <Route path="/app/matches/:id" component={() => <LocalPage page={MatchDetailPage} />} />
+            <Route path="/app/pending" component={() => <LocalPage page={Pending} />} />
+            <Route path="/app/applications" component={() => <LocalPage page={Applications} />} />
+            <Route path="/app/outreach" component={() => <LocalPage page={Outreach} />} />
+            <Route path="/app/insights" component={() => <LocalPage page={Insights} />} />
+            <Route path="/app/drafts" component={() => <LocalPage page={DraftsPage} />} />
+            <Route path="/app/connections" component={() => <LocalPage page={Connections} />} />
+            <Route path="/app/profile" component={() => <LocalPage page={ProfilePage} />} />
+            <Route component={NotFound} />
+          </Switch>
+        </RoutedErrorBoundary>
+        <Toaster />
+      </TooltipProvider>
+    </QueryClientProvider>
+  );
+}
+
 function App() {
+  const localPreview = import.meta.env.VITE_LOCAL_PREVIEW === "1";
   return (
     <WouterRouter base={basePath}>
-      {clerkPubKey ? <ClerkProviderWithRoutes /> : <PublicRoutes />}
+      {localPreview ? <LocalPreviewRoutes /> : clerkPubKey ? <ClerkProviderWithRoutes /> : <PublicRoutes />}
     </WouterRouter>
   );
 }

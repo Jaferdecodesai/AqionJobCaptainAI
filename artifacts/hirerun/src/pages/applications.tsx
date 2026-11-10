@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import { BriefcaseBusiness, ExternalLink, Info, NotebookPen, Send } from "lucide-react";
 import { useListApplications, useUpdateApplication, type Application, type ApplicationStatus } from "@workspace/api-client-react";
 import { CompanyBadge, Empty, ErrorState, PageHeader, ScoreRing, Segmented, SkelCards } from "@/components/hr";
+import { HistoryBoard } from "@/components/history-board";
 import { ago, channelLabel, gulfDateTime } from "@/lib/format";
 import { useRefresh, errMsg } from "@/lib/api";
 import { useToast } from "@/hooks/use-toast";
@@ -33,6 +34,7 @@ export default function Applications() {
   return (
     <div>
       <PageHeader eyebrow="Applications" title={<>Every role you <span className="serif text-sand">said yes</span> to.</>} sub="Track each one from ready to offer. Notes stay private to you." />
+      <HistoryBoard />
       <div className="mb-6 flex items-start gap-3 rounded-[16px] border border-line bg-[#F5F5F6] p-4 text-[13px] text-pink-deep" data-testid="banner-submission">
         <Info size={16} className="mt-0.5 shrink-0 text-indigo-soft" />
         <p>In this release you submit on the company's own site using the job link, then mark it <span className="text-text">Submitted</span> here. Automatic submission comes next, and will still only send what you approved.</p>

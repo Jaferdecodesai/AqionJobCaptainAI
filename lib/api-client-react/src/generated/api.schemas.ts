@@ -272,6 +272,10 @@ export const JobSource = {
   greenhouse: 'greenhouse',
   lever: 'lever',
   ashby: 'ashby',
+  linkedin: 'linkedin',
+  indeed: 'indeed',
+  naukrigulf: 'naukrigulf',
+  bayt: 'bayt',
 } as const;
 
 export interface Job {
