@@ -3,11 +3,10 @@ import cors from "cors";
 import helmet from "helmet";
 import pinoHttp from "pino-http";
 import { clerkMiddleware } from "@clerk/express";
-import { publishableKeyFromHost } from "@clerk/shared/keys";
+import { configuredPublishableKey } from "@workspace/clerk-publishable-key";
 import {
   CLERK_PROXY_PATH,
   clerkProxyMiddleware,
-  getClerkProxyHost,
 } from "./middlewares/clerkProxyMiddleware";
 import router from "./routes";
 import { logger } from "./lib/logger";
@@ -94,15 +93,9 @@ app.use("/api", apiLimiter);
 app.use(express.json({ limit: "8mb" }));
 app.use(express.urlencoded({ extended: true }));
 
+const publishableKey = configuredPublishableKey(process.env.CLERK_PUBLISHABLE_KEY);
 if (!localPreviewEnabled()) {
-  app.use(
-    clerkMiddleware((req) => ({
-      publishableKey: publishableKeyFromHost(
-        getClerkProxyHost(req) ?? "",
-        process.env.CLERK_PUBLISHABLE_KEY,
-      ),
-    })),
-  );
+  app.use(clerkMiddleware(publishableKey ? { publishableKey } : {}));
 }
 
 app.use("/api", router);

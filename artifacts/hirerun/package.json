@@ -75,6 +75,7 @@
     "zod": "catalog:"
   },
   "dependencies": {
-    "@clerk/react": "^6.18.3"
+    "@clerk/react": "^6.18.3",
+    "@workspace/clerk-publishable-key": "workspace:*"
   }
 }
