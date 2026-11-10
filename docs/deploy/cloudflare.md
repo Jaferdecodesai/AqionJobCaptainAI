@@ -7,7 +7,7 @@ The public site is the Vite web app on a Worker with static assets and D1. It is
 - Missing configuration: https://jobcaptain.aqionlabs.workers.dev/api/public/status
 - D1 database `jobcaptain`: `4865141d-51a8-4014-bcc3-5a06571a46f9`
 - Account: Aqionlabs. Workers.dev subdomain: `aqionlabs`.
-- Module: `workers/jobcaptain/worker-bundle.js` (about 14 KB). Compatibility date `2026-11-08`, flag `nodejs_compat`.
+- Module: `workers/jobcaptain/src/index.ts`, built by Wrangler. Compatibility date `2026-11-08`, flag `nodejs_compat`.
 - Bindings: `DB` (D1), `ASSETS` (the built site), `FIXTURE_MODE` plain text `0`.
 - Cron: `*/15 * * * *` inserts a scheduler tick. It does not send mail and does not score jobs.
 

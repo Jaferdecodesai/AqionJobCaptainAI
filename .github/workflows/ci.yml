@@ -19,5 +19,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @workspace/api-server test
-      - run: pnpm --filter @workspace/api-server --filter @workspace/hirerun --filter @workspace/jobcaptain-mobile run typecheck
+      # App typechecks use TypeScript project references. Those projects must
+      # emit declarations before tsc --noEmit, or the apps fail with TS6305.
       - run: pnpm run typecheck:libs
+      - run: pnpm --filter @workspace/api-server --filter @workspace/hirerun --filter @workspace/jobcaptain-mobile run typecheck

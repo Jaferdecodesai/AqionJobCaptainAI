@@ -72,7 +72,7 @@ The public Worker on the Aqionlabs account is the real web build plus this modul
 
 D1 database `jobcaptain` is `4865141d-51a8-4014-bcc3-5a06571a46f9`. `schema.sql` is applied. Bindings on the live script are `DB` (D1), `ASSETS` (the static site), and plain text `FIXTURE_MODE=0`. Compatibility flag `nodejs_compat` is on. The cron `*/15 * * * *` records a scheduler tick and does not send mail. Workers.dev subdomain `aqionlabs` is enabled. No paid plan was changed.
 
-`worker-bundle.js` in this directory is the module that is deployed (about 14 KB). It does not include pdf-lib. Static files were uploaded with the Workers assets upload session, then the script was published with that completion token. A copy of the bundle and the static files is in the agent store package `jobcaptain-cloudflare-deploy.tar.gz` so a later upload does not have to inline the JavaScript.
+`npx wrangler deploy` builds from `src/index.ts`. Do not commit a generated bundle. The live module does not include pdf-lib. Static files are uploaded with the Workers assets upload session, then the script is published with that completion token.
 
 ## Still not on this Worker
 
