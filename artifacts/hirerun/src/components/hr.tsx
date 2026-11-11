@@ -6,13 +6,13 @@ import { bucketMeta, scoreTone } from "@/lib/format";
 
 export function LogoMark({ size = 28, className }: { size?: number; className?: string }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 64 64" fill="none" className={className} role="img" aria-label="JobCaptain">
-      <path d="M8 40c3.2-16 12-22 24-22s20.8 6 24 22c-7 2.6-15 4.2-24 4.2S15 42.6 8 40Z" fill="#673DE6" />
-      <path d="M6 38.5h52c1.6 7.2-2.4 13-11.5 15.2H17.5C8.4 51.5 4.4 45.7 6 38.5Z" fill="#673DE6" />
-      <rect x="14" y="36" width="36" height="4.5" rx="1.2" fill="#18181A" />
-      <circle cx="32" cy="27" r="6.2" fill="#F7F3EC" />
-      <path d="M32 22.4 33.5 26h3.7l-3 2.2 1.1 3.5L32 29.4l-3.3 2.3 1.1-3.5-3-2.2h3.7L32 22.4Z" fill="#673DE6" />
-    </svg>
+    <img
+      src={`${import.meta.env.BASE_URL}jobcaptain-graffiti.png`}
+      width={size}
+      height={size}
+      className={cn("shrink-0 object-contain", className)}
+      alt="JobCaptain graffiti icon"
+    />
   );
 }
 

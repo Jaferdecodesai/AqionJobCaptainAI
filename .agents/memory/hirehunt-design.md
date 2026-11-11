@@ -4,7 +4,9 @@ description: Which palette, fonts, logo and hero the user wants on the HireHunt 
 ---
 Follow the Hostinger agentic-ai page type and colour system exactly: DM Sans everywhere (headings weight 400, tracking -0.005em), DM Mono for mono, brand purple #673DE6, Hostinger neutral/success/warning/danger scales, 8/12/16/24px radii. No serif italic accents; highlighted words are purple DM Sans.
 Page background stays a beige dotted grid (#F7F3EC) wherever Hostinger would be white. Dark panels use #18181A with a purple radial glow like Hostinger's hero.
-Logo: original lightning-bolt mark, recoloured purple.
+Logo: retain the previously used purple-and-lime graffiti captain icon, including on the light web app.
+**Why:** the user explicitly asked to restore the previously used graffiti icon, without reversing the lighter app redesign.
+**How to apply:** reuse the original artwork across app branding and browser/home-screen icons; do not replace it with the simplified purple cap.
 Accent: purple #673DE6 everywhere, including the landing hero preview card. Exception: the nav "Start free setup" and hero "Start your job run" buttons use a violet-to-black glow (same look as the Mass-apply panel). Plain black accents were tried and rejected.
 Hero: "Automate your UAE Job Search using Agentic AI". Do not imply planned portal connections are already available.
 The user now requests a lighter, professional JobCaptain AI app, with the same design language across the web and native products.
