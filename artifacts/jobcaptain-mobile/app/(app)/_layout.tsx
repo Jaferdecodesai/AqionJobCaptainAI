@@ -53,6 +53,7 @@ function AuthedStack() {
       <Stack.Screen name="new-post" options={{ title: 'Paste a hiring post', presentation: 'modal' }} />
       <Stack.Screen name="mailbox" options={{ title: 'Mailbox' }} />
       <Stack.Screen name="tracking" options={{ title: 'Tracking' }} />
+      <Stack.Screen name="interview/[id]" options={{ title: 'Interview Coach' }} />
       <Stack.Screen name="onboarding" options={{ title: 'Setup', headerShown: false }} />
     </Stack>
   );

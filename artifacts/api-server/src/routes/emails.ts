@@ -336,57 +336,46 @@ router.get("/emails/:id/cv.pdf", async (req, res) => {
 
 router.post("/emails/:id/send", async (req: Request, res: Response) => {
   const { id } = SendEmailParams.parse(req.params);
-  const row = await own(req, id);
-  if (!row) {
-    res.status(404).json({ error: "Email not found." });
-    return;
-  }
-  if (emailIsFinal(row.status)) {
-    res.json(detail(row));
-    return;
-  }
-  const [{ n }] = await db
-    .select({ n: sql<number>`count(*)::int` })
-    .from(emailsTable)
-    .where(
-      and(
-        eq(emailsTable.userId, req.user!.id),
-        eq(emailsTable.mode, "auto"),
-        isNotNull(emailsTable.sentAt),
-        gte(emailsTable.sentAt, gulfDayStart()),
-      ),
-    );
-  if (n >= DAILY_AUTO_LIMIT) {
-    res.status(429).json({ error: `You've hit today's limit of ${DAILY_AUTO_LIMIT} automatic emails. It resets at midnight UAE time.` });
-    return;
-  }
-  try {
-    const pdf = await renderCvPdf(row.cvSnapshot, row.candidate);
-    const sent = await sendRecruiterEmail({
-      to: row.toEmail,
-      fromName: fromNameFor(row),
-      replyTo: row.candidate.email,
-      subject: row.subject,
-      body: row.body,
-      attachmentName: row.attachmentName,
-      attachment: pdf,
-    });
-    const [updated] = await db
-      .update(emailsTable)
-      .set({ status: "sent", mode: "auto", sentAt: new Date(), providerMessageId: sent.id, error: null })
-      .where(eq(emailsTable.id, id))
-      .returning();
-    await logActivity(req.user!.id, "application", `Emailed ${row.company ?? "a recruiter"} about ${row.role} with your tailored CV`);
-    res.json(detail(updated));
-  } catch (err) {
-    if (err instanceof MailerUnavailableError) {
-      res.status(503).json({ error: err.message });
-      return;
+  const userId = req.user!.id;
+  // Serialize sends for this customer across processes, including the daily cap.
+  // A stable provider key also protects a retry after a lost provider response.
+  const result = await db.transaction(async (tx) => {
+    await tx.execute(sql`select pg_advisory_xact_lock(740001, ${userId})`);
+    const [row] = await tx.select().from(emailsTable)
+      .where(and(eq(emailsTable.id, id), eq(emailsTable.userId, userId)));
+    if (!row) return { status: 404, data: { error: "Email not found." }, activity: null };
+    if (emailIsFinal(row.status)) return { status: 200, data: detail(row), activity: null };
+    const [{ n }] = await tx.select({ n: sql<number>`count(*)::int` }).from(emailsTable).where(and(
+      eq(emailsTable.userId, userId), eq(emailsTable.mode, "auto"),
+      isNotNull(emailsTable.sentAt), gte(emailsTable.sentAt, gulfDayStart()),
+    ));
+    if (n >= DAILY_AUTO_LIMIT) return { status: 429, data: { error: `You've hit today's limit of ${DAILY_AUTO_LIMIT} automatic emails. It resets at midnight UAE time.` }, activity: null };
+    try {
+      const pdf = await renderCvPdf(row.cvSnapshot, row.candidate);
+      const sent = await sendRecruiterEmail({
+        idempotencyKey: `jobcaptain-email-${userId}-${id}`,
+        to: row.toEmail, fromName: fromNameFor(row), replyTo: row.candidate.email,
+        subject: row.subject, body: row.body, attachmentName: row.attachmentName, attachment: pdf,
+      });
+      const [updated] = await tx.update(emailsTable)
+        .set({ status: "sent", mode: "auto", sentAt: new Date(), providerMessageId: sent.id, error: null })
+        .where(and(eq(emailsTable.id, id), eq(emailsTable.userId, userId))).returning();
+      return { status: 200, data: detail(updated), activity: `Emailed ${row.company ?? "a recruiter"} about ${row.role} with your tailored CV` };
+    } catch (err) {
+      if (err instanceof MailerUnavailableError) return { status: 503, data: { error: err.message }, activity: null };
+      const message = err instanceof Error ? err.message : "Sending failed.";
+      await tx.update(emailsTable).set({ status: "failed", error: message.slice(0, 300) })
+        .where(and(eq(emailsTable.id, id), eq(emailsTable.userId, userId)));
+      return { status: 502, data: { error: message }, activity: null };
     }
-    const message = err instanceof Error ? err.message : "Sending failed.";
-    await db.update(emailsTable).set({ status: "failed", error: message.slice(0, 300) }).where(eq(emailsTable.id, id));
-    res.status(502).json({ error: message });
+  });
+  if (result.activity) {
+    // A feed failure must never turn an actually sent email into a failed draft.
+    await logActivity(userId, "application", result.activity).catch((err) => {
+      req.log.warn({ err }, "Sent email activity could not be recorded");
+    });
   }
+  res.status(result.status).json(result.data);
 });
 
 router.post("/emails/:id/mark-sent", async (req, res) => {

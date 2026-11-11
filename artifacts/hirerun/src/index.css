@@ -266,7 +266,7 @@
   }
 }
 
-/* ---------- HireHunt (Hostinger type + colour system, beige dotted canvas) ---------- */
+/* ---------- JobCaptain AI (Hostinger type + colour system, beige dotted canvas) ---------- */
 html { color-scheme: light; background: #F7F3EC; }
 body { font-family: var(--app-font-sans); font-size: 16px; line-height: 1.5; font-weight: 400; letter-spacing: 0; color: #18181A;
   background-color: #F7F3EC;
@@ -366,4 +366,6 @@ html { -webkit-tap-highlight-color: transparent; }
   #print-cv, #print-cv * { visibility: visible !important; }
   #print-cv { position: absolute; left: 0; top: 0; width: 100%; border: 0 !important; box-shadow: none !important; padding: 0 !important; margin: 0 !important; }
   .no-print { display: none !important; }
+  .pv-print-title { display: block !important; margin: 14px 0 6px; }
+  .pv-section { break-inside: avoid; }
 }

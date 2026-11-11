@@ -37,6 +37,168 @@ tags:
   - name: emails
     description: Outbox of emails to recruiters (cover letter body, tailored CV attached)
 paths:
+  /interview-coach:
+    get:
+      operationId: listInterviewSessions
+      tags: [interview-coach]
+      summary: Saved preparation sessions for this customer
+      responses:
+        "200":
+          description: Sessions, newest first
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/InterviewSession" } }
+    post:
+      operationId: createInterviewSession
+      tags: [interview-coach]
+      summary: Research current guidance and generate exactly 50 questions
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/InterviewSessionInput" }
+      responses:
+        "201":
+          description: Saved preparation pack
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/InterviewSession" }
+        "502":
+          description: Research or generation failed; no partial pack saved
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
+  /interview-coach/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: integer, minimum: 1 }
+    get:
+      operationId: getInterviewSession
+      tags: [interview-coach]
+      responses:
+        "200":
+          description: Preparation pack
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/InterviewSession" }
+    patch:
+      operationId: updateInterviewProgress
+      tags: [interview-coach]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/InterviewProgressInput" }
+      responses:
+        "200":
+          description: Saved progress
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/InterviewSession" }
+    delete:
+      operationId: deleteInterviewSession
+      tags: [interview-coach]
+      responses:
+        "204": { description: Deleted }
+  /portfolio:
+    get:
+      operationId: getPortfolio
+      tags: [portfolio]
+      responses:
+        "200":
+          description: Private draft and publication state
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PortfolioResult" }
+    put:
+      operationId: savePortfolio
+      tags: [portfolio]
+      summary: Save a private draft without changing the public copy
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PortfolioContent" }
+      responses:
+        "200":
+          description: Saved draft
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Portfolio" }
+    delete:
+      operationId: deletePortfolio
+      tags: [portfolio]
+      responses:
+        "204": { description: "Deleted, including the public page" }
+  /portfolio/generate:
+    post:
+      operationId: generatePortfolio
+      tags: [portfolio]
+      summary: Polish a summary using supplied facts and save a private draft
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PortfolioContent" }
+      responses:
+        "200":
+          description: Saved portfolio for review
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Portfolio" }
+  /portfolio/publish:
+    post:
+      operationId: publishPortfolio
+      tags: [portfolio]
+      summary: Explicitly publish a snapshot of the saved draft
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PortfolioPublicationInput" }
+      responses:
+        "200":
+          description: Published
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Portfolio" }
+        "409":
+          description: Address already in use
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
+    delete:
+      operationId: unpublishPortfolio
+      tags: [portfolio]
+      responses:
+        "200":
+          description: Public page removed, draft retained
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Portfolio" }
+  /public/portfolios/{slug}:
+    get:
+      operationId: getPublicPortfolio
+      tags: [portfolio]
+      summary: Only the explicitly published snapshot; no sign-in required
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema: { type: string, pattern: "^[a-z0-9][a-z0-9-]{2,59}$" }
+      responses:
+        "200":
+          description: Public snapshot only
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PublicPortfolio" }
+        "404":
+          description: Unpublished or unknown
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
   /healthz:
     get:
       operationId: healthCheck
@@ -847,6 +1009,137 @@ components:
       schema:
         $ref: "#/components/schemas/MailboxProvider"
   schemas:
+    InterviewSessionInput:
+      type: object
+      required: [role, jobDescription]
+      properties:
+        role: { type: string, minLength: 2, maxLength: 160 }
+        jobDescription: { type: string, minLength: 50, maxLength: 16000 }
+        company: { type: string, maxLength: 160, default: "" }
+        location: { type: string, maxLength: 160, default: "" }
+        language: { type: string, enum: [English, Arabic, Hindi, French, Spanish], default: English }
+    InterviewSource:
+      type: object
+      required: [title, url]
+      properties:
+        title: { type: string }
+        url: { type: string, format: uri }
+    CoachQuestion:
+      type: object
+      required: [id, category, question, whyAsked, answerGuide, followUp, difficulty]
+      properties:
+        id: { type: integer, minimum: 1, maximum: 50 }
+        category: { type: string, enum: [Behavioral, Technical, Situational, Company, AI literacy, Closing] }
+        question: { type: string, minLength: 8, maxLength: 700 }
+        whyAsked: { type: string, minLength: 8, maxLength: 700 }
+        answerGuide: { type: string, minLength: 8, maxLength: 1600 }
+        followUp: { type: string, minLength: 8, maxLength: 700 }
+        difficulty: { type: string, enum: [Foundation, Intermediate, Advanced] }
+    InterviewSession:
+      type: object
+      required: [id, role, jobDescription, company, location, language, summary, researchNote, researchedAt, sources, questions, practicedQuestionIds, createdAt]
+      properties:
+        id: { type: integer }
+        role: { type: string }
+        jobDescription: { type: string }
+        company: { type: string }
+        location: { type: string }
+        language: { type: string }
+        summary: { type: string }
+        researchNote: { type: string }
+        researchedAt: { type: string, format: date-time }
+        sources: { type: array, items: { $ref: "#/components/schemas/InterviewSource" } }
+        questions:
+          type: array
+          minItems: 50
+          maxItems: 50
+          items: { $ref: "#/components/schemas/CoachQuestion" }
+        practicedQuestionIds: { type: array, items: { type: integer, minimum: 1, maximum: 50 } }
+        createdAt: { type: string, format: date-time }
+    InterviewProgressInput:
+      type: object
+      required: [practicedQuestionIds]
+      properties:
+        practicedQuestionIds:
+          type: array
+          maxItems: 50
+          uniqueItems: true
+          items: { type: integer, minimum: 1, maximum: 50 }
+    PortfolioExperience:
+      type: object
+      required: [title, company, period, highlights]
+      properties:
+        title: { type: string, maxLength: 160 }
+        company: { type: string, maxLength: 160 }
+        period: { type: string, maxLength: 100 }
+        highlights: { type: array, maxItems: 12, items: { type: string, maxLength: 1500 } }
+    PortfolioProject:
+      type: object
+      required: [name, role, description, technologies, outcome, url]
+      properties:
+        name: { type: string, maxLength: 160 }
+        role: { type: string, maxLength: 160 }
+        description: { type: string, maxLength: 3000 }
+        technologies: { type: array, maxItems: 20, items: { type: string, maxLength: 100 } }
+        outcome: { type: string, maxLength: 1500 }
+        url: { type: string, maxLength: 500 }
+    PortfolioEducation:
+      type: object
+      required: [qualification, institution, period]
+      properties:
+        qualification: { type: string, maxLength: 200 }
+        institution: { type: string, maxLength: 200 }
+        period: { type: string, maxLength: 100 }
+    PortfolioContent:
+      type: object
+      required: [fullName, headline, location, email, website, linkedin, github, avatarUrl, summary, skills, achievements, experience, projects, education, certifications]
+      properties:
+        fullName: { type: string, minLength: 1, maxLength: 120 }
+        headline: { type: string, minLength: 1, maxLength: 200 }
+        location: { type: string, maxLength: 160 }
+        email: { type: string, maxLength: 254 }
+        website: { type: string, maxLength: 500 }
+        linkedin: { type: string, maxLength: 500 }
+        github: { type: string, maxLength: 500 }
+        avatarUrl: { type: string, maxLength: 500 }
+        summary: { type: string, maxLength: 6000 }
+        skills: { type: array, maxItems: 40, items: { type: string, maxLength: 100 } }
+        achievements: { type: array, maxItems: 20, items: { type: string, maxLength: 1500 } }
+        experience: { type: array, maxItems: 20, items: { $ref: "#/components/schemas/PortfolioExperience" } }
+        projects: { type: array, maxItems: 20, items: { $ref: "#/components/schemas/PortfolioProject" } }
+        education: { type: array, maxItems: 12, items: { $ref: "#/components/schemas/PortfolioEducation" } }
+        certifications: { type: array, maxItems: 30, items: { type: string, maxLength: 300 } }
+    Portfolio:
+      type: object
+      required: [id, content, slug, published, publishedAt, updatedAt]
+      properties:
+        id: { type: integer }
+        content: { $ref: "#/components/schemas/PortfolioContent" }
+        slug: { type: ["string", "null"] }
+        published: { type: boolean }
+        publishedAt: { type: ["string", "null"], format: date-time }
+        updatedAt: { type: string, format: date-time }
+    PortfolioResult:
+      type: object
+      required: [portfolio]
+      properties:
+        portfolio:
+          oneOf:
+            - { $ref: "#/components/schemas/Portfolio" }
+            - { type: "null" }
+    PortfolioPublicationInput:
+      type: object
+      required: [slug, consent]
+      properties:
+        slug: { type: string, pattern: "^[a-z0-9][a-z0-9-]{2,59}$" }
+        consent: { type: boolean }
+    PublicPortfolio:
+      type: object
+      required: [slug, content, publishedAt]
+      properties:
+        slug: { type: string }
+        content: { $ref: "#/components/schemas/PortfolioContent" }
+        publishedAt: { type: string, format: date-time }
     HealthStatus:
       type: object
       properties:

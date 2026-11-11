@@ -117,7 +117,7 @@ export function Button({
     accent: colors.accent,
     ghost: colors.secondary,
     danger: colors.destructive,
-    outline: 'transparent',
+    outline: colors.card,
   }[variant];
   const fg = {
     primary: colors.primaryForeground,
@@ -140,7 +140,7 @@ export function Button({
         small && styles.buttonSmall,
         {
           backgroundColor: bg,
-          borderColor: variant === 'outline' ? colors.border : bg,
+          borderColor: variant === 'outline' ? colors.input : bg,
           opacity: off ? 0.45 : pressed ? 0.85 : 1,
           transform: [{ scale: pressed ? 0.97 : 1 }],
         },
@@ -182,10 +182,10 @@ export function Chip({ label, tone = 'neutral', icon }: { label: string; tone?: 
   const colors = useColors();
   const map = {
     neutral: [colors.secondary, colors.secondaryForeground],
-    lime: ['rgba(198,255,61,0.14)', colors.accent],
-    violet: ['rgba(139,92,246,0.18)', '#C4B5FD'],
-    warn: ['rgba(255,176,32,0.14)', colors.warning],
-    danger: ['rgba(255,77,109,0.14)', colors.destructive],
+    lime: [colors.accentSoft, '#007A49'],
+    violet: [colors.primarySoft, colors.primaryDeep],
+    warn: [colors.warningSoft, '#9B4600'],
+    danger: [colors.destructiveSoft, colors.destructive],
   }[tone];
   return (
     <View style={[styles.chip, { backgroundColor: map[0] }]}>
@@ -211,22 +211,23 @@ export function CompanyAvatar({ name, size = 44 }: { name: string | null | undef
   const letter = (name ?? '?').trim().charAt(0).toUpperCase() || '?';
   return (
     <LinearGradient
-      colors={['#8B5CF6', '#4C1D95']}
+      colors={['#E6E8FF', '#D4D0FF']}
       start={{ x: 0, y: 0 }}
       end={{ x: 1, y: 1 }}
       style={{ width: size, height: size, borderRadius: size * 0.3, alignItems: 'center', justifyContent: 'center' }}
     >
-      <Text style={{ fontFamily: fonts.display, fontSize: size * 0.5, color: '#C6FF3D' }}>{letter}</Text>
+      <Text style={{ fontFamily: fonts.semibold, fontSize: size * 0.44, color: '#331C74' }}>{letter}</Text>
     </LinearGradient>
   );
 }
 
-export function Stat({ value, label, accent }: { value: number | string; label: string; accent?: boolean }) {
+export function Stat({ value, label, accent, inverse }: { value: number | string; label: string; accent?: boolean; inverse?: boolean }) {
   const colors = useColors();
+  const valueColor = inverse ? '#FFFFFF' : accent ? colors.accent : colors.foreground;
   return (
     <View style={styles.stat}>
-      <Text style={{ fontFamily: fonts.bold, fontSize: 26, color: accent ? colors.accent : colors.foreground }}>{value}</Text>
-      <Text style={{ fontFamily: fonts.medium, fontSize: 12, color: colors.mutedForeground }}>{label}</Text>
+      <Text style={{ fontFamily: fonts.bold, fontSize: 26, color: valueColor }}>{value}</Text>
+      <Text style={{ fontFamily: fonts.medium, fontSize: 12, color: inverse ? 'rgba(255,255,255,0.75)' : colors.mutedForeground }}>{label}</Text>
     </View>
   );
 }
@@ -235,12 +236,12 @@ export function SectionLabel({ children, action, onAction }: { children: React.R
   const colors = useColors();
   return (
     <View style={styles.sectionRow}>
-      <Text style={{ fontFamily: fonts.semibold, fontSize: 13, color: colors.mutedForeground, letterSpacing: 1.2, textTransform: 'uppercase' }}>
+      <Text style={{ fontFamily: fonts.semibold, fontSize: 13, color: colors.mutedForeground, letterSpacing: 0.6, textTransform: 'uppercase' }}>
         {children}
       </Text>
       {action && onAction && (
         <Pressable onPress={onAction} hitSlop={8}>
-          <Text style={{ fontFamily: fonts.semibold, fontSize: 13, color: colors.accent }}>{action}</Text>
+          <Text style={{ fontFamily: fonts.semibold, fontSize: 13, color: colors.primary }}>{action}</Text>
         </Pressable>
       )}
     </View>
@@ -251,8 +252,8 @@ export function EmptyState({ icon, title, body }: { icon: FeatherName; title: st
   const colors = useColors();
   return (
     <View style={styles.empty}>
-      <View style={[styles.emptyIcon, { backgroundColor: colors.secondary }]}>
-        <Feather name={icon} size={26} color={colors.accent} />
+      <View style={[styles.emptyIcon, { backgroundColor: colors.primarySoft }]}>
+        <Feather name={icon} size={26} color={colors.primary} />
       </View>
       <T weight="semibold" size={17} style={{ textAlign: 'center' }}>
         {title}
@@ -280,18 +281,18 @@ export function Banner({ text, tone = 'danger' }: { text: string; tone?: 'danger
 }
 
 const styles = StyleSheet.create({
-  card: { borderWidth: 1, padding: 16 },
+  card: { borderWidth: 1, padding: 16, shadowColor: '#18181A', shadowOpacity: 0.04, shadowRadius: 8, shadowOffset: { width: 0, height: 2 } },
   button: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
     paddingHorizontal: 20,
-    height: 54,
-    borderRadius: 999,
+    height: 52,
+    borderRadius: 14,
     borderWidth: 1,
   },
-  buttonSmall: { height: 40, paddingHorizontal: 14 },
+  buttonSmall: { height: 40, paddingHorizontal: 14, borderRadius: 12 },
   iconBtn: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   chip: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999, alignSelf: 'flex-start' },
   score: { borderWidth: 3, alignItems: 'center', justifyContent: 'center' },

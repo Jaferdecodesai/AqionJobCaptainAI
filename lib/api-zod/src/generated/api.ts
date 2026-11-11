@@ -9,6 +9,1158 @@ import * as zod from 'zod';
 
 
 /**
+ * @summary Saved preparation sessions for this customer
+ */
+export const listInterviewSessionsResponseQuestionsItemIdMax = 50;
+
+export const listInterviewSessionsResponseQuestionsItemQuestionMin = 8;
+export const listInterviewSessionsResponseQuestionsItemQuestionMax = 700;
+
+export const listInterviewSessionsResponseQuestionsItemWhyAskedMin = 8;
+export const listInterviewSessionsResponseQuestionsItemWhyAskedMax = 700;
+
+export const listInterviewSessionsResponseQuestionsItemAnswerGuideMin = 8;
+export const listInterviewSessionsResponseQuestionsItemAnswerGuideMax = 1600;
+
+export const listInterviewSessionsResponseQuestionsItemFollowUpMin = 8;
+export const listInterviewSessionsResponseQuestionsItemFollowUpMax = 700;
+
+export const listInterviewSessionsResponseQuestionsMin = 50;
+export const listInterviewSessionsResponseQuestionsMax = 50;
+
+export const listInterviewSessionsResponsePracticedQuestionIdsItemMax = 50;
+
+
+
+export const ListInterviewSessionsResponseItem = zod.object({
+  "id": zod.int(),
+  "role": zod.string(),
+  "jobDescription": zod.string(),
+  "company": zod.string(),
+  "location": zod.string(),
+  "language": zod.string(),
+  "summary": zod.string(),
+  "researchNote": zod.string(),
+  "researchedAt": zod.coerce.date(),
+  "sources": zod.array(zod.object({
+  "title": zod.string(),
+  "url": zod.url()
+})),
+  "questions": zod.array(zod.object({
+  "id": zod.int().min(1).max(listInterviewSessionsResponseQuestionsItemIdMax),
+  "category": zod.enum(['Behavioral', 'Technical', 'Situational', 'Company', 'AI literacy', 'Closing']),
+  "question": zod.string().min(listInterviewSessionsResponseQuestionsItemQuestionMin).max(listInterviewSessionsResponseQuestionsItemQuestionMax),
+  "whyAsked": zod.string().min(listInterviewSessionsResponseQuestionsItemWhyAskedMin).max(listInterviewSessionsResponseQuestionsItemWhyAskedMax),
+  "answerGuide": zod.string().min(listInterviewSessionsResponseQuestionsItemAnswerGuideMin).max(listInterviewSessionsResponseQuestionsItemAnswerGuideMax),
+  "followUp": zod.string().min(listInterviewSessionsResponseQuestionsItemFollowUpMin).max(listInterviewSessionsResponseQuestionsItemFollowUpMax),
+  "difficulty": zod.enum(['Foundation', 'Intermediate', 'Advanced'])
+})).min(listInterviewSessionsResponseQuestionsMin).max(listInterviewSessionsResponseQuestionsMax),
+  "practicedQuestionIds": zod.array(zod.int().min(1).max(listInterviewSessionsResponsePracticedQuestionIdsItemMax)),
+  "createdAt": zod.coerce.date()
+})
+export const ListInterviewSessionsResponse = zod.array(ListInterviewSessionsResponseItem)
+
+
+/**
+ * @summary Research current guidance and generate exactly 50 questions
+ */
+export const createInterviewSessionBodyRoleMin = 2;
+export const createInterviewSessionBodyRoleMax = 160;
+
+export const createInterviewSessionBodyJobDescriptionMin = 50;
+export const createInterviewSessionBodyJobDescriptionMax = 16000;
+
+export const createInterviewSessionBodyCompanyDefault = ``;
+export const createInterviewSessionBodyCompanyMax = 160;
+
+export const createInterviewSessionBodyLocationDefault = ``;
+export const createInterviewSessionBodyLocationMax = 160;
+
+export const createInterviewSessionBodyLanguageDefault = `English`;
+
+export const CreateInterviewSessionBody = zod.object({
+  "role": zod.string().min(createInterviewSessionBodyRoleMin).max(createInterviewSessionBodyRoleMax),
+  "jobDescription": zod.string().min(createInterviewSessionBodyJobDescriptionMin).max(createInterviewSessionBodyJobDescriptionMax),
+  "company": zod.string().max(createInterviewSessionBodyCompanyMax).default(createInterviewSessionBodyCompanyDefault),
+  "location": zod.string().max(createInterviewSessionBodyLocationMax).default(createInterviewSessionBodyLocationDefault),
+  "language": zod.enum(['English', 'Arabic', 'Hindi', 'French', 'Spanish']).default(createInterviewSessionBodyLanguageDefault)
+})
+
+export const createInterviewSessionResponseQuestionsItemIdMax = 50;
+
+export const createInterviewSessionResponseQuestionsItemQuestionMin = 8;
+export const createInterviewSessionResponseQuestionsItemQuestionMax = 700;
+
+export const createInterviewSessionResponseQuestionsItemWhyAskedMin = 8;
+export const createInterviewSessionResponseQuestionsItemWhyAskedMax = 700;
+
+export const createInterviewSessionResponseQuestionsItemAnswerGuideMin = 8;
+export const createInterviewSessionResponseQuestionsItemAnswerGuideMax = 1600;
+
+export const createInterviewSessionResponseQuestionsItemFollowUpMin = 8;
+export const createInterviewSessionResponseQuestionsItemFollowUpMax = 700;
+
+export const createInterviewSessionResponseQuestionsMin = 50;
+export const createInterviewSessionResponseQuestionsMax = 50;
+
+export const createInterviewSessionResponsePracticedQuestionIdsItemMax = 50;
+
+
+
+export const CreateInterviewSessionResponse = zod.object({
+  "id": zod.int(),
+  "role": zod.string(),
+  "jobDescription": zod.string(),
+  "company": zod.string(),
+  "location": zod.string(),
+  "language": zod.string(),
+  "summary": zod.string(),
+  "researchNote": zod.string(),
+  "researchedAt": zod.coerce.date(),
+  "sources": zod.array(zod.object({
+  "title": zod.string(),
+  "url": zod.url()
+})),
+  "questions": zod.array(zod.object({
+  "id": zod.int().min(1).max(createInterviewSessionResponseQuestionsItemIdMax),
+  "category": zod.enum(['Behavioral', 'Technical', 'Situational', 'Company', 'AI literacy', 'Closing']),
+  "question": zod.string().min(createInterviewSessionResponseQuestionsItemQuestionMin).max(createInterviewSessionResponseQuestionsItemQuestionMax),
+  "whyAsked": zod.string().min(createInterviewSessionResponseQuestionsItemWhyAskedMin).max(createInterviewSessionResponseQuestionsItemWhyAskedMax),
+  "answerGuide": zod.string().min(createInterviewSessionResponseQuestionsItemAnswerGuideMin).max(createInterviewSessionResponseQuestionsItemAnswerGuideMax),
+  "followUp": zod.string().min(createInterviewSessionResponseQuestionsItemFollowUpMin).max(createInterviewSessionResponseQuestionsItemFollowUpMax),
+  "difficulty": zod.enum(['Foundation', 'Intermediate', 'Advanced'])
+})).min(createInterviewSessionResponseQuestionsMin).max(createInterviewSessionResponseQuestionsMax),
+  "practicedQuestionIds": zod.array(zod.int().min(1).max(createInterviewSessionResponsePracticedQuestionIdsItemMax)),
+  "createdAt": zod.coerce.date()
+})
+
+
+
+
+
+export const GetInterviewSessionParams = zod.object({
+  "id": zod.coerce.number().int().min(1)
+})
+
+export const getInterviewSessionResponseQuestionsItemIdMax = 50;
+
+export const getInterviewSessionResponseQuestionsItemQuestionMin = 8;
+export const getInterviewSessionResponseQuestionsItemQuestionMax = 700;
+
+export const getInterviewSessionResponseQuestionsItemWhyAskedMin = 8;
+export const getInterviewSessionResponseQuestionsItemWhyAskedMax = 700;
+
+export const getInterviewSessionResponseQuestionsItemAnswerGuideMin = 8;
+export const getInterviewSessionResponseQuestionsItemAnswerGuideMax = 1600;
+
+export const getInterviewSessionResponseQuestionsItemFollowUpMin = 8;
+export const getInterviewSessionResponseQuestionsItemFollowUpMax = 700;
+
+export const getInterviewSessionResponseQuestionsMin = 50;
+export const getInterviewSessionResponseQuestionsMax = 50;
+
+export const getInterviewSessionResponsePracticedQuestionIdsItemMax = 50;
+
+
+
+export const GetInterviewSessionResponse = zod.object({
+  "id": zod.int(),
+  "role": zod.string(),
+  "jobDescription": zod.string(),
+  "company": zod.string(),
+  "location": zod.string(),
+  "language": zod.string(),
+  "summary": zod.string(),
+  "researchNote": zod.string(),
+  "researchedAt": zod.coerce.date(),
+  "sources": zod.array(zod.object({
+  "title": zod.string(),
+  "url": zod.url()
+})),
+  "questions": zod.array(zod.object({
+  "id": zod.int().min(1).max(getInterviewSessionResponseQuestionsItemIdMax),
+  "category": zod.enum(['Behavioral', 'Technical', 'Situational', 'Company', 'AI literacy', 'Closing']),
+  "question": zod.string().min(getInterviewSessionResponseQuestionsItemQuestionMin).max(getInterviewSessionResponseQuestionsItemQuestionMax),
+  "whyAsked": zod.string().min(getInterviewSessionResponseQuestionsItemWhyAskedMin).max(getInterviewSessionResponseQuestionsItemWhyAskedMax),
+  "answerGuide": zod.string().min(getInterviewSessionResponseQuestionsItemAnswerGuideMin).max(getInterviewSessionResponseQuestionsItemAnswerGuideMax),
+  "followUp": zod.string().min(getInterviewSessionResponseQuestionsItemFollowUpMin).max(getInterviewSessionResponseQuestionsItemFollowUpMax),
+  "difficulty": zod.enum(['Foundation', 'Intermediate', 'Advanced'])
+})).min(getInterviewSessionResponseQuestionsMin).max(getInterviewSessionResponseQuestionsMax),
+  "practicedQuestionIds": zod.array(zod.int().min(1).max(getInterviewSessionResponsePracticedQuestionIdsItemMax)),
+  "createdAt": zod.coerce.date()
+})
+
+
+
+
+
+export const UpdateInterviewProgressParams = zod.object({
+  "id": zod.coerce.number().int().min(1)
+})
+
+export const updateInterviewProgressBodyPracticedQuestionIdsItemMax = 50;
+
+export const updateInterviewProgressBodyPracticedQuestionIdsMax = 50;
+
+
+
+export const UpdateInterviewProgressBody = zod.object({
+  "practicedQuestionIds": zod.array(zod.int().min(1).max(updateInterviewProgressBodyPracticedQuestionIdsItemMax)).max(updateInterviewProgressBodyPracticedQuestionIdsMax)
+})
+
+export const updateInterviewProgressResponseQuestionsItemIdMax = 50;
+
+export const updateInterviewProgressResponseQuestionsItemQuestionMin = 8;
+export const updateInterviewProgressResponseQuestionsItemQuestionMax = 700;
+
+export const updateInterviewProgressResponseQuestionsItemWhyAskedMin = 8;
+export const updateInterviewProgressResponseQuestionsItemWhyAskedMax = 700;
+
+export const updateInterviewProgressResponseQuestionsItemAnswerGuideMin = 8;
+export const updateInterviewProgressResponseQuestionsItemAnswerGuideMax = 1600;
+
+export const updateInterviewProgressResponseQuestionsItemFollowUpMin = 8;
+export const updateInterviewProgressResponseQuestionsItemFollowUpMax = 700;
+
+export const updateInterviewProgressResponseQuestionsMin = 50;
+export const updateInterviewProgressResponseQuestionsMax = 50;
+
+export const updateInterviewProgressResponsePracticedQuestionIdsItemMax = 50;
+
+
+
+export const UpdateInterviewProgressResponse = zod.object({
+  "id": zod.int(),
+  "role": zod.string(),
+  "jobDescription": zod.string(),
+  "company": zod.string(),
+  "location": zod.string(),
+  "language": zod.string(),
+  "summary": zod.string(),
+  "researchNote": zod.string(),
+  "researchedAt": zod.coerce.date(),
+  "sources": zod.array(zod.object({
+  "title": zod.string(),
+  "url": zod.url()
+})),
+  "questions": zod.array(zod.object({
+  "id": zod.int().min(1).max(updateInterviewProgressResponseQuestionsItemIdMax),
+  "category": zod.enum(['Behavioral', 'Technical', 'Situational', 'Company', 'AI literacy', 'Closing']),
+  "question": zod.string().min(updateInterviewProgressResponseQuestionsItemQuestionMin).max(updateInterviewProgressResponseQuestionsItemQuestionMax),
+  "whyAsked": zod.string().min(updateInterviewProgressResponseQuestionsItemWhyAskedMin).max(updateInterviewProgressResponseQuestionsItemWhyAskedMax),
+  "answerGuide": zod.string().min(updateInterviewProgressResponseQuestionsItemAnswerGuideMin).max(updateInterviewProgressResponseQuestionsItemAnswerGuideMax),
+  "followUp": zod.string().min(updateInterviewProgressResponseQuestionsItemFollowUpMin).max(updateInterviewProgressResponseQuestionsItemFollowUpMax),
+  "difficulty": zod.enum(['Foundation', 'Intermediate', 'Advanced'])
+})).min(updateInterviewProgressResponseQuestionsMin).max(updateInterviewProgressResponseQuestionsMax),
+  "practicedQuestionIds": zod.array(zod.int().min(1).max(updateInterviewProgressResponsePracticedQuestionIdsItemMax)),
+  "createdAt": zod.coerce.date()
+})
+
+
+
+
+
+export const DeleteInterviewSessionParams = zod.object({
+  "id": zod.coerce.number().int().min(1)
+})
+
+export const DeleteInterviewSessionResponse = zod.void()
+
+
+export const getPortfolioResponsePortfolioOneContentFullNameMax = 120;
+
+export const getPortfolioResponsePortfolioOneContentHeadlineMax = 200;
+
+export const getPortfolioResponsePortfolioOneContentLocationMax = 160;
+
+export const getPortfolioResponsePortfolioOneContentEmailMax = 254;
+
+export const getPortfolioResponsePortfolioOneContentWebsiteMax = 500;
+
+export const getPortfolioResponsePortfolioOneContentLinkedinMax = 500;
+
+export const getPortfolioResponsePortfolioOneContentGithubMax = 500;
+
+export const getPortfolioResponsePortfolioOneContentAvatarUrlMax = 500;
+
+export const getPortfolioResponsePortfolioOneContentSummaryMax = 6000;
+
+export const getPortfolioResponsePortfolioOneContentSkillsItemMax = 100;
+
+export const getPortfolioResponsePortfolioOneContentSkillsMax = 40;
+
+export const getPortfolioResponsePortfolioOneContentAchievementsItemMax = 1500;
+
+export const getPortfolioResponsePortfolioOneContentAchievementsMax = 20;
+
+export const getPortfolioResponsePortfolioOneContentExperienceItemTitleMax = 160;
+
+export const getPortfolioResponsePortfolioOneContentExperienceItemCompanyMax = 160;
+
+export const getPortfolioResponsePortfolioOneContentExperienceItemPeriodMax = 100;
+
+export const getPortfolioResponsePortfolioOneContentExperienceItemHighlightsItemMax = 1500;
+
+export const getPortfolioResponsePortfolioOneContentExperienceItemHighlightsMax = 12;
+
+export const getPortfolioResponsePortfolioOneContentExperienceMax = 20;
+
+export const getPortfolioResponsePortfolioOneContentProjectsItemNameMax = 160;
+
+export const getPortfolioResponsePortfolioOneContentProjectsItemRoleMax = 160;
+
+export const getPortfolioResponsePortfolioOneContentProjectsItemDescriptionMax = 3000;
+
+export const getPortfolioResponsePortfolioOneContentProjectsItemTechnologiesItemMax = 100;
+
+export const getPortfolioResponsePortfolioOneContentProjectsItemTechnologiesMax = 20;
+
+export const getPortfolioResponsePortfolioOneContentProjectsItemOutcomeMax = 1500;
+
+export const getPortfolioResponsePortfolioOneContentProjectsItemUrlMax = 500;
+
+export const getPortfolioResponsePortfolioOneContentProjectsMax = 20;
+
+export const getPortfolioResponsePortfolioOneContentEducationItemQualificationMax = 200;
+
+export const getPortfolioResponsePortfolioOneContentEducationItemInstitutionMax = 200;
+
+export const getPortfolioResponsePortfolioOneContentEducationItemPeriodMax = 100;
+
+export const getPortfolioResponsePortfolioOneContentEducationMax = 12;
+
+export const getPortfolioResponsePortfolioOneContentCertificationsItemMax = 300;
+
+export const getPortfolioResponsePortfolioOneContentCertificationsMax = 30;
+
+
+
+export const GetPortfolioResponse = zod.object({
+  "portfolio": zod.union([zod.object({
+  "id": zod.int(),
+  "content": zod.object({
+  "fullName": zod.string().min(1).max(getPortfolioResponsePortfolioOneContentFullNameMax),
+  "headline": zod.string().min(1).max(getPortfolioResponsePortfolioOneContentHeadlineMax),
+  "location": zod.string().max(getPortfolioResponsePortfolioOneContentLocationMax),
+  "email": zod.string().max(getPortfolioResponsePortfolioOneContentEmailMax),
+  "website": zod.string().max(getPortfolioResponsePortfolioOneContentWebsiteMax),
+  "linkedin": zod.string().max(getPortfolioResponsePortfolioOneContentLinkedinMax),
+  "github": zod.string().max(getPortfolioResponsePortfolioOneContentGithubMax),
+  "avatarUrl": zod.string().max(getPortfolioResponsePortfolioOneContentAvatarUrlMax),
+  "summary": zod.string().max(getPortfolioResponsePortfolioOneContentSummaryMax),
+  "skills": zod.array(zod.string().max(getPortfolioResponsePortfolioOneContentSkillsItemMax)).max(getPortfolioResponsePortfolioOneContentSkillsMax),
+  "achievements": zod.array(zod.string().max(getPortfolioResponsePortfolioOneContentAchievementsItemMax)).max(getPortfolioResponsePortfolioOneContentAchievementsMax),
+  "experience": zod.array(zod.object({
+  "title": zod.string().max(getPortfolioResponsePortfolioOneContentExperienceItemTitleMax),
+  "company": zod.string().max(getPortfolioResponsePortfolioOneContentExperienceItemCompanyMax),
+  "period": zod.string().max(getPortfolioResponsePortfolioOneContentExperienceItemPeriodMax),
+  "highlights": zod.array(zod.string().max(getPortfolioResponsePortfolioOneContentExperienceItemHighlightsItemMax)).max(getPortfolioResponsePortfolioOneContentExperienceItemHighlightsMax)
+})).max(getPortfolioResponsePortfolioOneContentExperienceMax),
+  "projects": zod.array(zod.object({
+  "name": zod.string().max(getPortfolioResponsePortfolioOneContentProjectsItemNameMax),
+  "role": zod.string().max(getPortfolioResponsePortfolioOneContentProjectsItemRoleMax),
+  "description": zod.string().max(getPortfolioResponsePortfolioOneContentProjectsItemDescriptionMax),
+  "technologies": zod.array(zod.string().max(getPortfolioResponsePortfolioOneContentProjectsItemTechnologiesItemMax)).max(getPortfolioResponsePortfolioOneContentProjectsItemTechnologiesMax),
+  "outcome": zod.string().max(getPortfolioResponsePortfolioOneContentProjectsItemOutcomeMax),
+  "url": zod.string().max(getPortfolioResponsePortfolioOneContentProjectsItemUrlMax)
+})).max(getPortfolioResponsePortfolioOneContentProjectsMax),
+  "education": zod.array(zod.object({
+  "qualification": zod.string().max(getPortfolioResponsePortfolioOneContentEducationItemQualificationMax),
+  "institution": zod.string().max(getPortfolioResponsePortfolioOneContentEducationItemInstitutionMax),
+  "period": zod.string().max(getPortfolioResponsePortfolioOneContentEducationItemPeriodMax)
+})).max(getPortfolioResponsePortfolioOneContentEducationMax),
+  "certifications": zod.array(zod.string().max(getPortfolioResponsePortfolioOneContentCertificationsItemMax)).max(getPortfolioResponsePortfolioOneContentCertificationsMax)
+}),
+  "slug": zod.string().nullable(),
+  "published": zod.boolean(),
+  "publishedAt": zod.coerce.date().nullable(),
+  "updatedAt": zod.coerce.date()
+}),zod.null()])
+})
+
+
+/**
+ * @summary Save a private draft without changing the public copy
+ */
+export const savePortfolioBodyFullNameMax = 120;
+
+export const savePortfolioBodyHeadlineMax = 200;
+
+export const savePortfolioBodyLocationMax = 160;
+
+export const savePortfolioBodyEmailMax = 254;
+
+export const savePortfolioBodyWebsiteMax = 500;
+
+export const savePortfolioBodyLinkedinMax = 500;
+
+export const savePortfolioBodyGithubMax = 500;
+
+export const savePortfolioBodyAvatarUrlMax = 500;
+
+export const savePortfolioBodySummaryMax = 6000;
+
+export const savePortfolioBodySkillsItemMax = 100;
+
+export const savePortfolioBodySkillsMax = 40;
+
+export const savePortfolioBodyAchievementsItemMax = 1500;
+
+export const savePortfolioBodyAchievementsMax = 20;
+
+export const savePortfolioBodyExperienceItemTitleMax = 160;
+
+export const savePortfolioBodyExperienceItemCompanyMax = 160;
+
+export const savePortfolioBodyExperienceItemPeriodMax = 100;
+
+export const savePortfolioBodyExperienceItemHighlightsItemMax = 1500;
+
+export const savePortfolioBodyExperienceItemHighlightsMax = 12;
+
+export const savePortfolioBodyExperienceMax = 20;
+
+export const savePortfolioBodyProjectsItemNameMax = 160;
+
+export const savePortfolioBodyProjectsItemRoleMax = 160;
+
+export const savePortfolioBodyProjectsItemDescriptionMax = 3000;
+
+export const savePortfolioBodyProjectsItemTechnologiesItemMax = 100;
+
+export const savePortfolioBodyProjectsItemTechnologiesMax = 20;
+
+export const savePortfolioBodyProjectsItemOutcomeMax = 1500;
+
+export const savePortfolioBodyProjectsItemUrlMax = 500;
+
+export const savePortfolioBodyProjectsMax = 20;
+
+export const savePortfolioBodyEducationItemQualificationMax = 200;
+
+export const savePortfolioBodyEducationItemInstitutionMax = 200;
+
+export const savePortfolioBodyEducationItemPeriodMax = 100;
+
+export const savePortfolioBodyEducationMax = 12;
+
+export const savePortfolioBodyCertificationsItemMax = 300;
+
+export const savePortfolioBodyCertificationsMax = 30;
+
+
+
+export const SavePortfolioBody = zod.object({
+  "fullName": zod.string().min(1).max(savePortfolioBodyFullNameMax),
+  "headline": zod.string().min(1).max(savePortfolioBodyHeadlineMax),
+  "location": zod.string().max(savePortfolioBodyLocationMax),
+  "email": zod.string().max(savePortfolioBodyEmailMax),
+  "website": zod.string().max(savePortfolioBodyWebsiteMax),
+  "linkedin": zod.string().max(savePortfolioBodyLinkedinMax),
+  "github": zod.string().max(savePortfolioBodyGithubMax),
+  "avatarUrl": zod.string().max(savePortfolioBodyAvatarUrlMax),
+  "summary": zod.string().max(savePortfolioBodySummaryMax),
+  "skills": zod.array(zod.string().max(savePortfolioBodySkillsItemMax)).max(savePortfolioBodySkillsMax),
+  "achievements": zod.array(zod.string().max(savePortfolioBodyAchievementsItemMax)).max(savePortfolioBodyAchievementsMax),
+  "experience": zod.array(zod.object({
+  "title": zod.string().max(savePortfolioBodyExperienceItemTitleMax),
+  "company": zod.string().max(savePortfolioBodyExperienceItemCompanyMax),
+  "period": zod.string().max(savePortfolioBodyExperienceItemPeriodMax),
+  "highlights": zod.array(zod.string().max(savePortfolioBodyExperienceItemHighlightsItemMax)).max(savePortfolioBodyExperienceItemHighlightsMax)
+})).max(savePortfolioBodyExperienceMax),
+  "projects": zod.array(zod.object({
+  "name": zod.string().max(savePortfolioBodyProjectsItemNameMax),
+  "role": zod.string().max(savePortfolioBodyProjectsItemRoleMax),
+  "description": zod.string().max(savePortfolioBodyProjectsItemDescriptionMax),
+  "technologies": zod.array(zod.string().max(savePortfolioBodyProjectsItemTechnologiesItemMax)).max(savePortfolioBodyProjectsItemTechnologiesMax),
+  "outcome": zod.string().max(savePortfolioBodyProjectsItemOutcomeMax),
+  "url": zod.string().max(savePortfolioBodyProjectsItemUrlMax)
+})).max(savePortfolioBodyProjectsMax),
+  "education": zod.array(zod.object({
+  "qualification": zod.string().max(savePortfolioBodyEducationItemQualificationMax),
+  "institution": zod.string().max(savePortfolioBodyEducationItemInstitutionMax),
+  "period": zod.string().max(savePortfolioBodyEducationItemPeriodMax)
+})).max(savePortfolioBodyEducationMax),
+  "certifications": zod.array(zod.string().max(savePortfolioBodyCertificationsItemMax)).max(savePortfolioBodyCertificationsMax)
+})
+
+export const savePortfolioResponseContentFullNameMax = 120;
+
+export const savePortfolioResponseContentHeadlineMax = 200;
+
+export const savePortfolioResponseContentLocationMax = 160;
+
+export const savePortfolioResponseContentEmailMax = 254;
+
+export const savePortfolioResponseContentWebsiteMax = 500;
+
+export const savePortfolioResponseContentLinkedinMax = 500;
+
+export const savePortfolioResponseContentGithubMax = 500;
+
+export const savePortfolioResponseContentAvatarUrlMax = 500;
+
+export const savePortfolioResponseContentSummaryMax = 6000;
+
+export const savePortfolioResponseContentSkillsItemMax = 100;
+
+export const savePortfolioResponseContentSkillsMax = 40;
+
+export const savePortfolioResponseContentAchievementsItemMax = 1500;
+
+export const savePortfolioResponseContentAchievementsMax = 20;
+
+export const savePortfolioResponseContentExperienceItemTitleMax = 160;
+
+export const savePortfolioResponseContentExperienceItemCompanyMax = 160;
+
+export const savePortfolioResponseContentExperienceItemPeriodMax = 100;
+
+export const savePortfolioResponseContentExperienceItemHighlightsItemMax = 1500;
+
+export const savePortfolioResponseContentExperienceItemHighlightsMax = 12;
+
+export const savePortfolioResponseContentExperienceMax = 20;
+
+export const savePortfolioResponseContentProjectsItemNameMax = 160;
+
+export const savePortfolioResponseContentProjectsItemRoleMax = 160;
+
+export const savePortfolioResponseContentProjectsItemDescriptionMax = 3000;
+
+export const savePortfolioResponseContentProjectsItemTechnologiesItemMax = 100;
+
+export const savePortfolioResponseContentProjectsItemTechnologiesMax = 20;
+
+export const savePortfolioResponseContentProjectsItemOutcomeMax = 1500;
+
+export const savePortfolioResponseContentProjectsItemUrlMax = 500;
+
+export const savePortfolioResponseContentProjectsMax = 20;
+
+export const savePortfolioResponseContentEducationItemQualificationMax = 200;
+
+export const savePortfolioResponseContentEducationItemInstitutionMax = 200;
+
+export const savePortfolioResponseContentEducationItemPeriodMax = 100;
+
+export const savePortfolioResponseContentEducationMax = 12;
+
+export const savePortfolioResponseContentCertificationsItemMax = 300;
+
+export const savePortfolioResponseContentCertificationsMax = 30;
+
+
+
+export const SavePortfolioResponse = zod.object({
+  "id": zod.int(),
+  "content": zod.object({
+  "fullName": zod.string().min(1).max(savePortfolioResponseContentFullNameMax),
+  "headline": zod.string().min(1).max(savePortfolioResponseContentHeadlineMax),
+  "location": zod.string().max(savePortfolioResponseContentLocationMax),
+  "email": zod.string().max(savePortfolioResponseContentEmailMax),
+  "website": zod.string().max(savePortfolioResponseContentWebsiteMax),
+  "linkedin": zod.string().max(savePortfolioResponseContentLinkedinMax),
+  "github": zod.string().max(savePortfolioResponseContentGithubMax),
+  "avatarUrl": zod.string().max(savePortfolioResponseContentAvatarUrlMax),
+  "summary": zod.string().max(savePortfolioResponseContentSummaryMax),
+  "skills": zod.array(zod.string().max(savePortfolioResponseContentSkillsItemMax)).max(savePortfolioResponseContentSkillsMax),
+  "achievements": zod.array(zod.string().max(savePortfolioResponseContentAchievementsItemMax)).max(savePortfolioResponseContentAchievementsMax),
+  "experience": zod.array(zod.object({
+  "title": zod.string().max(savePortfolioResponseContentExperienceItemTitleMax),
+  "company": zod.string().max(savePortfolioResponseContentExperienceItemCompanyMax),
+  "period": zod.string().max(savePortfolioResponseContentExperienceItemPeriodMax),
+  "highlights": zod.array(zod.string().max(savePortfolioResponseContentExperienceItemHighlightsItemMax)).max(savePortfolioResponseContentExperienceItemHighlightsMax)
+})).max(savePortfolioResponseContentExperienceMax),
+  "projects": zod.array(zod.object({
+  "name": zod.string().max(savePortfolioResponseContentProjectsItemNameMax),
+  "role": zod.string().max(savePortfolioResponseContentProjectsItemRoleMax),
+  "description": zod.string().max(savePortfolioResponseContentProjectsItemDescriptionMax),
+  "technologies": zod.array(zod.string().max(savePortfolioResponseContentProjectsItemTechnologiesItemMax)).max(savePortfolioResponseContentProjectsItemTechnologiesMax),
+  "outcome": zod.string().max(savePortfolioResponseContentProjectsItemOutcomeMax),
+  "url": zod.string().max(savePortfolioResponseContentProjectsItemUrlMax)
+})).max(savePortfolioResponseContentProjectsMax),
+  "education": zod.array(zod.object({
+  "qualification": zod.string().max(savePortfolioResponseContentEducationItemQualificationMax),
+  "institution": zod.string().max(savePortfolioResponseContentEducationItemInstitutionMax),
+  "period": zod.string().max(savePortfolioResponseContentEducationItemPeriodMax)
+})).max(savePortfolioResponseContentEducationMax),
+  "certifications": zod.array(zod.string().max(savePortfolioResponseContentCertificationsItemMax)).max(savePortfolioResponseContentCertificationsMax)
+}),
+  "slug": zod.string().nullable(),
+  "published": zod.boolean(),
+  "publishedAt": zod.coerce.date().nullable(),
+  "updatedAt": zod.coerce.date()
+})
+
+
+export const DeletePortfolioResponse = zod.void()
+
+
+/**
+ * @summary Polish a summary using supplied facts and save a private draft
+ */
+export const generatePortfolioBodyFullNameMax = 120;
+
+export const generatePortfolioBodyHeadlineMax = 200;
+
+export const generatePortfolioBodyLocationMax = 160;
+
+export const generatePortfolioBodyEmailMax = 254;
+
+export const generatePortfolioBodyWebsiteMax = 500;
+
+export const generatePortfolioBodyLinkedinMax = 500;
+
+export const generatePortfolioBodyGithubMax = 500;
+
+export const generatePortfolioBodyAvatarUrlMax = 500;
+
+export const generatePortfolioBodySummaryMax = 6000;
+
+export const generatePortfolioBodySkillsItemMax = 100;
+
+export const generatePortfolioBodySkillsMax = 40;
+
+export const generatePortfolioBodyAchievementsItemMax = 1500;
+
+export const generatePortfolioBodyAchievementsMax = 20;
+
+export const generatePortfolioBodyExperienceItemTitleMax = 160;
+
+export const generatePortfolioBodyExperienceItemCompanyMax = 160;
+
+export const generatePortfolioBodyExperienceItemPeriodMax = 100;
+
+export const generatePortfolioBodyExperienceItemHighlightsItemMax = 1500;
+
+export const generatePortfolioBodyExperienceItemHighlightsMax = 12;
+
+export const generatePortfolioBodyExperienceMax = 20;
+
+export const generatePortfolioBodyProjectsItemNameMax = 160;
+
+export const generatePortfolioBodyProjectsItemRoleMax = 160;
+
+export const generatePortfolioBodyProjectsItemDescriptionMax = 3000;
+
+export const generatePortfolioBodyProjectsItemTechnologiesItemMax = 100;
+
+export const generatePortfolioBodyProjectsItemTechnologiesMax = 20;
+
+export const generatePortfolioBodyProjectsItemOutcomeMax = 1500;
+
+export const generatePortfolioBodyProjectsItemUrlMax = 500;
+
+export const generatePortfolioBodyProjectsMax = 20;
+
+export const generatePortfolioBodyEducationItemQualificationMax = 200;
+
+export const generatePortfolioBodyEducationItemInstitutionMax = 200;
+
+export const generatePortfolioBodyEducationItemPeriodMax = 100;
+
+export const generatePortfolioBodyEducationMax = 12;
+
+export const generatePortfolioBodyCertificationsItemMax = 300;
+
+export const generatePortfolioBodyCertificationsMax = 30;
+
+
+
+export const GeneratePortfolioBody = zod.object({
+  "fullName": zod.string().min(1).max(generatePortfolioBodyFullNameMax),
+  "headline": zod.string().min(1).max(generatePortfolioBodyHeadlineMax),
+  "location": zod.string().max(generatePortfolioBodyLocationMax),
+  "email": zod.string().max(generatePortfolioBodyEmailMax),
+  "website": zod.string().max(generatePortfolioBodyWebsiteMax),
+  "linkedin": zod.string().max(generatePortfolioBodyLinkedinMax),
+  "github": zod.string().max(generatePortfolioBodyGithubMax),
+  "avatarUrl": zod.string().max(generatePortfolioBodyAvatarUrlMax),
+  "summary": zod.string().max(generatePortfolioBodySummaryMax),
+  "skills": zod.array(zod.string().max(generatePortfolioBodySkillsItemMax)).max(generatePortfolioBodySkillsMax),
+  "achievements": zod.array(zod.string().max(generatePortfolioBodyAchievementsItemMax)).max(generatePortfolioBodyAchievementsMax),
+  "experience": zod.array(zod.object({
+  "title": zod.string().max(generatePortfolioBodyExperienceItemTitleMax),
+  "company": zod.string().max(generatePortfolioBodyExperienceItemCompanyMax),
+  "period": zod.string().max(generatePortfolioBodyExperienceItemPeriodMax),
+  "highlights": zod.array(zod.string().max(generatePortfolioBodyExperienceItemHighlightsItemMax)).max(generatePortfolioBodyExperienceItemHighlightsMax)
+})).max(generatePortfolioBodyExperienceMax),
+  "projects": zod.array(zod.object({
+  "name": zod.string().max(generatePortfolioBodyProjectsItemNameMax),
+  "role": zod.string().max(generatePortfolioBodyProjectsItemRoleMax),
+  "description": zod.string().max(generatePortfolioBodyProjectsItemDescriptionMax),
+  "technologies": zod.array(zod.string().max(generatePortfolioBodyProjectsItemTechnologiesItemMax)).max(generatePortfolioBodyProjectsItemTechnologiesMax),
+  "outcome": zod.string().max(generatePortfolioBodyProjectsItemOutcomeMax),
+  "url": zod.string().max(generatePortfolioBodyProjectsItemUrlMax)
+})).max(generatePortfolioBodyProjectsMax),
+  "education": zod.array(zod.object({
+  "qualification": zod.string().max(generatePortfolioBodyEducationItemQualificationMax),
+  "institution": zod.string().max(generatePortfolioBodyEducationItemInstitutionMax),
+  "period": zod.string().max(generatePortfolioBodyEducationItemPeriodMax)
+})).max(generatePortfolioBodyEducationMax),
+  "certifications": zod.array(zod.string().max(generatePortfolioBodyCertificationsItemMax)).max(generatePortfolioBodyCertificationsMax)
+})
+
+export const generatePortfolioResponseContentFullNameMax = 120;
+
+export const generatePortfolioResponseContentHeadlineMax = 200;
+
+export const generatePortfolioResponseContentLocationMax = 160;
+
+export const generatePortfolioResponseContentEmailMax = 254;
+
+export const generatePortfolioResponseContentWebsiteMax = 500;
+
+export const generatePortfolioResponseContentLinkedinMax = 500;
+
+export const generatePortfolioResponseContentGithubMax = 500;
+
+export const generatePortfolioResponseContentAvatarUrlMax = 500;
+
+export const generatePortfolioResponseContentSummaryMax = 6000;
+
+export const generatePortfolioResponseContentSkillsItemMax = 100;
+
+export const generatePortfolioResponseContentSkillsMax = 40;
+
+export const generatePortfolioResponseContentAchievementsItemMax = 1500;
+
+export const generatePortfolioResponseContentAchievementsMax = 20;
+
+export const generatePortfolioResponseContentExperienceItemTitleMax = 160;
+
+export const generatePortfolioResponseContentExperienceItemCompanyMax = 160;
+
+export const generatePortfolioResponseContentExperienceItemPeriodMax = 100;
+
+export const generatePortfolioResponseContentExperienceItemHighlightsItemMax = 1500;
+
+export const generatePortfolioResponseContentExperienceItemHighlightsMax = 12;
+
+export const generatePortfolioResponseContentExperienceMax = 20;
+
+export const generatePortfolioResponseContentProjectsItemNameMax = 160;
+
+export const generatePortfolioResponseContentProjectsItemRoleMax = 160;
+
+export const generatePortfolioResponseContentProjectsItemDescriptionMax = 3000;
+
+export const generatePortfolioResponseContentProjectsItemTechnologiesItemMax = 100;
+
+export const generatePortfolioResponseContentProjectsItemTechnologiesMax = 20;
+
+export const generatePortfolioResponseContentProjectsItemOutcomeMax = 1500;
+
+export const generatePortfolioResponseContentProjectsItemUrlMax = 500;
+
+export const generatePortfolioResponseContentProjectsMax = 20;
+
+export const generatePortfolioResponseContentEducationItemQualificationMax = 200;
+
+export const generatePortfolioResponseContentEducationItemInstitutionMax = 200;
+
+export const generatePortfolioResponseContentEducationItemPeriodMax = 100;
+
+export const generatePortfolioResponseContentEducationMax = 12;
+
+export const generatePortfolioResponseContentCertificationsItemMax = 300;
+
+export const generatePortfolioResponseContentCertificationsMax = 30;
+
+
+
+export const GeneratePortfolioResponse = zod.object({
+  "id": zod.int(),
+  "content": zod.object({
+  "fullName": zod.string().min(1).max(generatePortfolioResponseContentFullNameMax),
+  "headline": zod.string().min(1).max(generatePortfolioResponseContentHeadlineMax),
+  "location": zod.string().max(generatePortfolioResponseContentLocationMax),
+  "email": zod.string().max(generatePortfolioResponseContentEmailMax),
+  "website": zod.string().max(generatePortfolioResponseContentWebsiteMax),
+  "linkedin": zod.string().max(generatePortfolioResponseContentLinkedinMax),
+  "github": zod.string().max(generatePortfolioResponseContentGithubMax),
+  "avatarUrl": zod.string().max(generatePortfolioResponseContentAvatarUrlMax),
+  "summary": zod.string().max(generatePortfolioResponseContentSummaryMax),
+  "skills": zod.array(zod.string().max(generatePortfolioResponseContentSkillsItemMax)).max(generatePortfolioResponseContentSkillsMax),
+  "achievements": zod.array(zod.string().max(generatePortfolioResponseContentAchievementsItemMax)).max(generatePortfolioResponseContentAchievementsMax),
+  "experience": zod.array(zod.object({
+  "title": zod.string().max(generatePortfolioResponseContentExperienceItemTitleMax),
+  "company": zod.string().max(generatePortfolioResponseContentExperienceItemCompanyMax),
+  "period": zod.string().max(generatePortfolioResponseContentExperienceItemPeriodMax),
+  "highlights": zod.array(zod.string().max(generatePortfolioResponseContentExperienceItemHighlightsItemMax)).max(generatePortfolioResponseContentExperienceItemHighlightsMax)
+})).max(generatePortfolioResponseContentExperienceMax),
+  "projects": zod.array(zod.object({
+  "name": zod.string().max(generatePortfolioResponseContentProjectsItemNameMax),
+  "role": zod.string().max(generatePortfolioResponseContentProjectsItemRoleMax),
+  "description": zod.string().max(generatePortfolioResponseContentProjectsItemDescriptionMax),
+  "technologies": zod.array(zod.string().max(generatePortfolioResponseContentProjectsItemTechnologiesItemMax)).max(generatePortfolioResponseContentProjectsItemTechnologiesMax),
+  "outcome": zod.string().max(generatePortfolioResponseContentProjectsItemOutcomeMax),
+  "url": zod.string().max(generatePortfolioResponseContentProjectsItemUrlMax)
+})).max(generatePortfolioResponseContentProjectsMax),
+  "education": zod.array(zod.object({
+  "qualification": zod.string().max(generatePortfolioResponseContentEducationItemQualificationMax),
+  "institution": zod.string().max(generatePortfolioResponseContentEducationItemInstitutionMax),
+  "period": zod.string().max(generatePortfolioResponseContentEducationItemPeriodMax)
+})).max(generatePortfolioResponseContentEducationMax),
+  "certifications": zod.array(zod.string().max(generatePortfolioResponseContentCertificationsItemMax)).max(generatePortfolioResponseContentCertificationsMax)
+}),
+  "slug": zod.string().nullable(),
+  "published": zod.boolean(),
+  "publishedAt": zod.coerce.date().nullable(),
+  "updatedAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Explicitly publish a snapshot of the saved draft
+ */
+export const publishPortfolioBodySlugRegExp = new RegExp('^[a-z0-9][a-z0-9-]{2,59}$');
+
+
+export const PublishPortfolioBody = zod.object({
+  "slug": zod.string().regex(publishPortfolioBodySlugRegExp),
+  "consent": zod.boolean()
+})
+
+export const publishPortfolioResponseContentFullNameMax = 120;
+
+export const publishPortfolioResponseContentHeadlineMax = 200;
+
+export const publishPortfolioResponseContentLocationMax = 160;
+
+export const publishPortfolioResponseContentEmailMax = 254;
+
+export const publishPortfolioResponseContentWebsiteMax = 500;
+
+export const publishPortfolioResponseContentLinkedinMax = 500;
+
+export const publishPortfolioResponseContentGithubMax = 500;
+
+export const publishPortfolioResponseContentAvatarUrlMax = 500;
+
+export const publishPortfolioResponseContentSummaryMax = 6000;
+
+export const publishPortfolioResponseContentSkillsItemMax = 100;
+
+export const publishPortfolioResponseContentSkillsMax = 40;
+
+export const publishPortfolioResponseContentAchievementsItemMax = 1500;
+
+export const publishPortfolioResponseContentAchievementsMax = 20;
+
+export const publishPortfolioResponseContentExperienceItemTitleMax = 160;
+
+export const publishPortfolioResponseContentExperienceItemCompanyMax = 160;
+
+export const publishPortfolioResponseContentExperienceItemPeriodMax = 100;
+
+export const publishPortfolioResponseContentExperienceItemHighlightsItemMax = 1500;
+
+export const publishPortfolioResponseContentExperienceItemHighlightsMax = 12;
+
+export const publishPortfolioResponseContentExperienceMax = 20;
+
+export const publishPortfolioResponseContentProjectsItemNameMax = 160;
+
+export const publishPortfolioResponseContentProjectsItemRoleMax = 160;
+
+export const publishPortfolioResponseContentProjectsItemDescriptionMax = 3000;
+
+export const publishPortfolioResponseContentProjectsItemTechnologiesItemMax = 100;
+
+export const publishPortfolioResponseContentProjectsItemTechnologiesMax = 20;
+
+export const publishPortfolioResponseContentProjectsItemOutcomeMax = 1500;
+
+export const publishPortfolioResponseContentProjectsItemUrlMax = 500;
+
+export const publishPortfolioResponseContentProjectsMax = 20;
+
+export const publishPortfolioResponseContentEducationItemQualificationMax = 200;
+
+export const publishPortfolioResponseContentEducationItemInstitutionMax = 200;
+
+export const publishPortfolioResponseContentEducationItemPeriodMax = 100;
+
+export const publishPortfolioResponseContentEducationMax = 12;
+
+export const publishPortfolioResponseContentCertificationsItemMax = 300;
+
+export const publishPortfolioResponseContentCertificationsMax = 30;
+
+
+
+export const PublishPortfolioResponse = zod.object({
+  "id": zod.int(),
+  "content": zod.object({
+  "fullName": zod.string().min(1).max(publishPortfolioResponseContentFullNameMax),
+  "headline": zod.string().min(1).max(publishPortfolioResponseContentHeadlineMax),
+  "location": zod.string().max(publishPortfolioResponseContentLocationMax),
+  "email": zod.string().max(publishPortfolioResponseContentEmailMax),
+  "website": zod.string().max(publishPortfolioResponseContentWebsiteMax),
+  "linkedin": zod.string().max(publishPortfolioResponseContentLinkedinMax),
+  "github": zod.string().max(publishPortfolioResponseContentGithubMax),
+  "avatarUrl": zod.string().max(publishPortfolioResponseContentAvatarUrlMax),
+  "summary": zod.string().max(publishPortfolioResponseContentSummaryMax),
+  "skills": zod.array(zod.string().max(publishPortfolioResponseContentSkillsItemMax)).max(publishPortfolioResponseContentSkillsMax),
+  "achievements": zod.array(zod.string().max(publishPortfolioResponseContentAchievementsItemMax)).max(publishPortfolioResponseContentAchievementsMax),
+  "experience": zod.array(zod.object({
+  "title": zod.string().max(publishPortfolioResponseContentExperienceItemTitleMax),
+  "company": zod.string().max(publishPortfolioResponseContentExperienceItemCompanyMax),
+  "period": zod.string().max(publishPortfolioResponseContentExperienceItemPeriodMax),
+  "highlights": zod.array(zod.string().max(publishPortfolioResponseContentExperienceItemHighlightsItemMax)).max(publishPortfolioResponseContentExperienceItemHighlightsMax)
+})).max(publishPortfolioResponseContentExperienceMax),
+  "projects": zod.array(zod.object({
+  "name": zod.string().max(publishPortfolioResponseContentProjectsItemNameMax),
+  "role": zod.string().max(publishPortfolioResponseContentProjectsItemRoleMax),
+  "description": zod.string().max(publishPortfolioResponseContentProjectsItemDescriptionMax),
+  "technologies": zod.array(zod.string().max(publishPortfolioResponseContentProjectsItemTechnologiesItemMax)).max(publishPortfolioResponseContentProjectsItemTechnologiesMax),
+  "outcome": zod.string().max(publishPortfolioResponseContentProjectsItemOutcomeMax),
+  "url": zod.string().max(publishPortfolioResponseContentProjectsItemUrlMax)
+})).max(publishPortfolioResponseContentProjectsMax),
+  "education": zod.array(zod.object({
+  "qualification": zod.string().max(publishPortfolioResponseContentEducationItemQualificationMax),
+  "institution": zod.string().max(publishPortfolioResponseContentEducationItemInstitutionMax),
+  "period": zod.string().max(publishPortfolioResponseContentEducationItemPeriodMax)
+})).max(publishPortfolioResponseContentEducationMax),
+  "certifications": zod.array(zod.string().max(publishPortfolioResponseContentCertificationsItemMax)).max(publishPortfolioResponseContentCertificationsMax)
+}),
+  "slug": zod.string().nullable(),
+  "published": zod.boolean(),
+  "publishedAt": zod.coerce.date().nullable(),
+  "updatedAt": zod.coerce.date()
+})
+
+
+export const unpublishPortfolioResponseContentFullNameMax = 120;
+
+export const unpublishPortfolioResponseContentHeadlineMax = 200;
+
+export const unpublishPortfolioResponseContentLocationMax = 160;
+
+export const unpublishPortfolioResponseContentEmailMax = 254;
+
+export const unpublishPortfolioResponseContentWebsiteMax = 500;
+
+export const unpublishPortfolioResponseContentLinkedinMax = 500;
+
+export const unpublishPortfolioResponseContentGithubMax = 500;
+
+export const unpublishPortfolioResponseContentAvatarUrlMax = 500;
+
+export const unpublishPortfolioResponseContentSummaryMax = 6000;
+
+export const unpublishPortfolioResponseContentSkillsItemMax = 100;
+
+export const unpublishPortfolioResponseContentSkillsMax = 40;
+
+export const unpublishPortfolioResponseContentAchievementsItemMax = 1500;
+
+export const unpublishPortfolioResponseContentAchievementsMax = 20;
+
+export const unpublishPortfolioResponseContentExperienceItemTitleMax = 160;
+
+export const unpublishPortfolioResponseContentExperienceItemCompanyMax = 160;
+
+export const unpublishPortfolioResponseContentExperienceItemPeriodMax = 100;
+
+export const unpublishPortfolioResponseContentExperienceItemHighlightsItemMax = 1500;
+
+export const unpublishPortfolioResponseContentExperienceItemHighlightsMax = 12;
+
+export const unpublishPortfolioResponseContentExperienceMax = 20;
+
+export const unpublishPortfolioResponseContentProjectsItemNameMax = 160;
+
+export const unpublishPortfolioResponseContentProjectsItemRoleMax = 160;
+
+export const unpublishPortfolioResponseContentProjectsItemDescriptionMax = 3000;
+
+export const unpublishPortfolioResponseContentProjectsItemTechnologiesItemMax = 100;
+
+export const unpublishPortfolioResponseContentProjectsItemTechnologiesMax = 20;
+
+export const unpublishPortfolioResponseContentProjectsItemOutcomeMax = 1500;
+
+export const unpublishPortfolioResponseContentProjectsItemUrlMax = 500;
+
+export const unpublishPortfolioResponseContentProjectsMax = 20;
+
+export const unpublishPortfolioResponseContentEducationItemQualificationMax = 200;
+
+export const unpublishPortfolioResponseContentEducationItemInstitutionMax = 200;
+
+export const unpublishPortfolioResponseContentEducationItemPeriodMax = 100;
+
+export const unpublishPortfolioResponseContentEducationMax = 12;
+
+export const unpublishPortfolioResponseContentCertificationsItemMax = 300;
+
+export const unpublishPortfolioResponseContentCertificationsMax = 30;
+
+
+
+export const UnpublishPortfolioResponse = zod.object({
+  "id": zod.int(),
+  "content": zod.object({
+  "fullName": zod.string().min(1).max(unpublishPortfolioResponseContentFullNameMax),
+  "headline": zod.string().min(1).max(unpublishPortfolioResponseContentHeadlineMax),
+  "location": zod.string().max(unpublishPortfolioResponseContentLocationMax),
+  "email": zod.string().max(unpublishPortfolioResponseContentEmailMax),
+  "website": zod.string().max(unpublishPortfolioResponseContentWebsiteMax),
+  "linkedin": zod.string().max(unpublishPortfolioResponseContentLinkedinMax),
+  "github": zod.string().max(unpublishPortfolioResponseContentGithubMax),
+  "avatarUrl": zod.string().max(unpublishPortfolioResponseContentAvatarUrlMax),
+  "summary": zod.string().max(unpublishPortfolioResponseContentSummaryMax),
+  "skills": zod.array(zod.string().max(unpublishPortfolioResponseContentSkillsItemMax)).max(unpublishPortfolioResponseContentSkillsMax),
+  "achievements": zod.array(zod.string().max(unpublishPortfolioResponseContentAchievementsItemMax)).max(unpublishPortfolioResponseContentAchievementsMax),
+  "experience": zod.array(zod.object({
+  "title": zod.string().max(unpublishPortfolioResponseContentExperienceItemTitleMax),
+  "company": zod.string().max(unpublishPortfolioResponseContentExperienceItemCompanyMax),
+  "period": zod.string().max(unpublishPortfolioResponseContentExperienceItemPeriodMax),
+  "highlights": zod.array(zod.string().max(unpublishPortfolioResponseContentExperienceItemHighlightsItemMax)).max(unpublishPortfolioResponseContentExperienceItemHighlightsMax)
+})).max(unpublishPortfolioResponseContentExperienceMax),
+  "projects": zod.array(zod.object({
+  "name": zod.string().max(unpublishPortfolioResponseContentProjectsItemNameMax),
+  "role": zod.string().max(unpublishPortfolioResponseContentProjectsItemRoleMax),
+  "description": zod.string().max(unpublishPortfolioResponseContentProjectsItemDescriptionMax),
+  "technologies": zod.array(zod.string().max(unpublishPortfolioResponseContentProjectsItemTechnologiesItemMax)).max(unpublishPortfolioResponseContentProjectsItemTechnologiesMax),
+  "outcome": zod.string().max(unpublishPortfolioResponseContentProjectsItemOutcomeMax),
+  "url": zod.string().max(unpublishPortfolioResponseContentProjectsItemUrlMax)
+})).max(unpublishPortfolioResponseContentProjectsMax),
+  "education": zod.array(zod.object({
+  "qualification": zod.string().max(unpublishPortfolioResponseContentEducationItemQualificationMax),
+  "institution": zod.string().max(unpublishPortfolioResponseContentEducationItemInstitutionMax),
+  "period": zod.string().max(unpublishPortfolioResponseContentEducationItemPeriodMax)
+})).max(unpublishPortfolioResponseContentEducationMax),
+  "certifications": zod.array(zod.string().max(unpublishPortfolioResponseContentCertificationsItemMax)).max(unpublishPortfolioResponseContentCertificationsMax)
+}),
+  "slug": zod.string().nullable(),
+  "published": zod.boolean(),
+  "publishedAt": zod.coerce.date().nullable(),
+  "updatedAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Only the explicitly published snapshot; no sign-in required
+ */
+export const getPublicPortfolioPathSlugRegExp = new RegExp('^[a-z0-9][a-z0-9-]{2,59}$');
+
+
+export const GetPublicPortfolioParams = zod.object({
+  "slug": zod.coerce.string().regex(getPublicPortfolioPathSlugRegExp)
+})
+
+export const getPublicPortfolioResponseContentFullNameMax = 120;
+
+export const getPublicPortfolioResponseContentHeadlineMax = 200;
+
+export const getPublicPortfolioResponseContentLocationMax = 160;
+
+export const getPublicPortfolioResponseContentEmailMax = 254;
+
+export const getPublicPortfolioResponseContentWebsiteMax = 500;
+
+export const getPublicPortfolioResponseContentLinkedinMax = 500;
+
+export const getPublicPortfolioResponseContentGithubMax = 500;
+
+export const getPublicPortfolioResponseContentAvatarUrlMax = 500;
+
+export const getPublicPortfolioResponseContentSummaryMax = 6000;
+
+export const getPublicPortfolioResponseContentSkillsItemMax = 100;
+
+export const getPublicPortfolioResponseContentSkillsMax = 40;
+
+export const getPublicPortfolioResponseContentAchievementsItemMax = 1500;
+
+export const getPublicPortfolioResponseContentAchievementsMax = 20;
+
+export const getPublicPortfolioResponseContentExperienceItemTitleMax = 160;
+
+export const getPublicPortfolioResponseContentExperienceItemCompanyMax = 160;
+
+export const getPublicPortfolioResponseContentExperienceItemPeriodMax = 100;
+
+export const getPublicPortfolioResponseContentExperienceItemHighlightsItemMax = 1500;
+
+export const getPublicPortfolioResponseContentExperienceItemHighlightsMax = 12;
+
+export const getPublicPortfolioResponseContentExperienceMax = 20;
+
+export const getPublicPortfolioResponseContentProjectsItemNameMax = 160;
+
+export const getPublicPortfolioResponseContentProjectsItemRoleMax = 160;
+
+export const getPublicPortfolioResponseContentProjectsItemDescriptionMax = 3000;
+
+export const getPublicPortfolioResponseContentProjectsItemTechnologiesItemMax = 100;
+
+export const getPublicPortfolioResponseContentProjectsItemTechnologiesMax = 20;
+
+export const getPublicPortfolioResponseContentProjectsItemOutcomeMax = 1500;
+
+export const getPublicPortfolioResponseContentProjectsItemUrlMax = 500;
+
+export const getPublicPortfolioResponseContentProjectsMax = 20;
+
+export const getPublicPortfolioResponseContentEducationItemQualificationMax = 200;
+
+export const getPublicPortfolioResponseContentEducationItemInstitutionMax = 200;
+
+export const getPublicPortfolioResponseContentEducationItemPeriodMax = 100;
+
+export const getPublicPortfolioResponseContentEducationMax = 12;
+
+export const getPublicPortfolioResponseContentCertificationsItemMax = 300;
+
+export const getPublicPortfolioResponseContentCertificationsMax = 30;
+
+
+
+export const GetPublicPortfolioResponse = zod.object({
+  "slug": zod.string(),
+  "content": zod.object({
+  "fullName": zod.string().min(1).max(getPublicPortfolioResponseContentFullNameMax),
+  "headline": zod.string().min(1).max(getPublicPortfolioResponseContentHeadlineMax),
+  "location": zod.string().max(getPublicPortfolioResponseContentLocationMax),
+  "email": zod.string().max(getPublicPortfolioResponseContentEmailMax),
+  "website": zod.string().max(getPublicPortfolioResponseContentWebsiteMax),
+  "linkedin": zod.string().max(getPublicPortfolioResponseContentLinkedinMax),
+  "github": zod.string().max(getPublicPortfolioResponseContentGithubMax),
+  "avatarUrl": zod.string().max(getPublicPortfolioResponseContentAvatarUrlMax),
+  "summary": zod.string().max(getPublicPortfolioResponseContentSummaryMax),
+  "skills": zod.array(zod.string().max(getPublicPortfolioResponseContentSkillsItemMax)).max(getPublicPortfolioResponseContentSkillsMax),
+  "achievements": zod.array(zod.string().max(getPublicPortfolioResponseContentAchievementsItemMax)).max(getPublicPortfolioResponseContentAchievementsMax),
+  "experience": zod.array(zod.object({
+  "title": zod.string().max(getPublicPortfolioResponseContentExperienceItemTitleMax),
+  "company": zod.string().max(getPublicPortfolioResponseContentExperienceItemCompanyMax),
+  "period": zod.string().max(getPublicPortfolioResponseContentExperienceItemPeriodMax),
+  "highlights": zod.array(zod.string().max(getPublicPortfolioResponseContentExperienceItemHighlightsItemMax)).max(getPublicPortfolioResponseContentExperienceItemHighlightsMax)
+})).max(getPublicPortfolioResponseContentExperienceMax),
+  "projects": zod.array(zod.object({
+  "name": zod.string().max(getPublicPortfolioResponseContentProjectsItemNameMax),
+  "role": zod.string().max(getPublicPortfolioResponseContentProjectsItemRoleMax),
+  "description": zod.string().max(getPublicPortfolioResponseContentProjectsItemDescriptionMax),
+  "technologies": zod.array(zod.string().max(getPublicPortfolioResponseContentProjectsItemTechnologiesItemMax)).max(getPublicPortfolioResponseContentProjectsItemTechnologiesMax),
+  "outcome": zod.string().max(getPublicPortfolioResponseContentProjectsItemOutcomeMax),
+  "url": zod.string().max(getPublicPortfolioResponseContentProjectsItemUrlMax)
+})).max(getPublicPortfolioResponseContentProjectsMax),
+  "education": zod.array(zod.object({
+  "qualification": zod.string().max(getPublicPortfolioResponseContentEducationItemQualificationMax),
+  "institution": zod.string().max(getPublicPortfolioResponseContentEducationItemInstitutionMax),
+  "period": zod.string().max(getPublicPortfolioResponseContentEducationItemPeriodMax)
+})).max(getPublicPortfolioResponseContentEducationMax),
+  "certifications": zod.array(zod.string().max(getPublicPortfolioResponseContentCertificationsItemMax)).max(getPublicPortfolioResponseContentCertificationsMax)
+}),
+  "publishedAt": zod.coerce.date()
+})
+
+
+/**
  * @summary Health check
  */
 export const HealthCheckResponse = zod.object({

@@ -131,9 +131,9 @@ export default function HomeScreen() {
           )}
         </View>
         <View style={styles.statRow}>
-          <Stat value={s?.newMatches ?? '–'} label="New matches" accent />
-          <Stat value={stats.data?.sent ?? '–'} label="Emails sent" />
-          <Stat value={stats.data?.companies ?? '–'} label="Companies" />
+          <Stat value={s?.newMatches ?? '–'} label="New matches" accent inverse />
+          <Stat value={stats.data?.sent ?? '–'} label="Emails sent" inverse />
+          <Stat value={stats.data?.companies ?? '–'} label="Companies" inverse />
         </View>
         <Button
           testID="run-now"
@@ -163,7 +163,7 @@ export default function HomeScreen() {
 
       <Card style={{ marginTop: 16 }} onPress={() => router.push('/new-post')} testID="paste-post">
         <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
-          <View style={[styles.iconWrap, { backgroundColor: 'rgba(198,255,61,0.12)' }]}>
+          <View style={[styles.iconWrap, { backgroundColor: colors.accentSoft }]}>
             <Feather name="clipboard" size={20} color={colors.accent} />
           </View>
           <View style={{ flex: 1 }}>

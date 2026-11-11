@@ -330,7 +330,7 @@ function Row({
         onValueChange={onChange}
         disabled={disabled}
         trackColor={{ false: colors.secondary, true: colors.primary }}
-        thumbColor={value ? colors.accent : '#CFCBDA'}
+        thumbColor={value ? colors.accent : colors.card}
       />
     </View>
   );

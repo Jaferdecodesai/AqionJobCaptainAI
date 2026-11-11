@@ -5,6 +5,240 @@
  * JobCaptain AI API — truthful AI job agent for UAE job seekers
  * OpenAPI spec version: 0.1.0
  */
+export type InterviewSessionInputLanguage = typeof InterviewSessionInputLanguage[keyof typeof InterviewSessionInputLanguage];
+
+
+export const InterviewSessionInputLanguage = {
+  English: 'English',
+  Arabic: 'Arabic',
+  Hindi: 'Hindi',
+  French: 'French',
+  Spanish: 'Spanish',
+} as const;
+
+export interface InterviewSessionInput {
+  /**
+     * @minLength 2
+     * @maxLength 160
+     */
+  role: string;
+  /**
+     * @minLength 50
+     * @maxLength 16000
+     */
+  jobDescription: string;
+  /** @maxLength 160 */
+  company?: string;
+  /** @maxLength 160 */
+  location?: string;
+  language?: InterviewSessionInputLanguage;
+}
+
+export interface InterviewSource {
+  title: string;
+  url: string;
+}
+
+export type CoachQuestionCategory = typeof CoachQuestionCategory[keyof typeof CoachQuestionCategory];
+
+
+export const CoachQuestionCategory = {
+  Behavioral: 'Behavioral',
+  Technical: 'Technical',
+  Situational: 'Situational',
+  Company: 'Company',
+  AI_literacy: 'AI literacy',
+  Closing: 'Closing',
+} as const;
+
+export type CoachQuestionDifficulty = typeof CoachQuestionDifficulty[keyof typeof CoachQuestionDifficulty];
+
+
+export const CoachQuestionDifficulty = {
+  Foundation: 'Foundation',
+  Intermediate: 'Intermediate',
+  Advanced: 'Advanced',
+} as const;
+
+export interface CoachQuestion {
+  /**
+     * @minimum 1
+     * @maximum 50
+     */
+  id: number;
+  category: CoachQuestionCategory;
+  /**
+     * @minLength 8
+     * @maxLength 700
+     */
+  question: string;
+  /**
+     * @minLength 8
+     * @maxLength 700
+     */
+  whyAsked: string;
+  /**
+     * @minLength 8
+     * @maxLength 1600
+     */
+  answerGuide: string;
+  /**
+     * @minLength 8
+     * @maxLength 700
+     */
+  followUp: string;
+  difficulty: CoachQuestionDifficulty;
+}
+
+export interface InterviewSession {
+  id: number;
+  role: string;
+  jobDescription: string;
+  company: string;
+  location: string;
+  language: string;
+  summary: string;
+  researchNote: string;
+  researchedAt: string;
+  sources: InterviewSource[];
+  /**
+     * @minItems 50
+     * @maxItems 50
+     */
+  questions: CoachQuestion[];
+  /**
+     * @items.minimum 1
+     * @items.maximum 50
+     */
+  practicedQuestionIds: number[];
+  createdAt: string;
+}
+
+export interface InterviewProgressInput {
+  /**
+     * @maxItems 50
+     * @items.minimum 1
+     * @items.maximum 50
+     */
+  practicedQuestionIds: number[];
+}
+
+export interface PortfolioExperience {
+  /** @maxLength 160 */
+  title: string;
+  /** @maxLength 160 */
+  company: string;
+  /** @maxLength 100 */
+  period: string;
+  /**
+     * @maxItems 12
+     * @items.maxLength 1500
+     */
+  highlights: string[];
+}
+
+export interface PortfolioProject {
+  /** @maxLength 160 */
+  name: string;
+  /** @maxLength 160 */
+  role: string;
+  /** @maxLength 3000 */
+  description: string;
+  /**
+     * @maxItems 20
+     * @items.maxLength 100
+     */
+  technologies: string[];
+  /** @maxLength 1500 */
+  outcome: string;
+  /** @maxLength 500 */
+  url: string;
+}
+
+export interface PortfolioEducation {
+  /** @maxLength 200 */
+  qualification: string;
+  /** @maxLength 200 */
+  institution: string;
+  /** @maxLength 100 */
+  period: string;
+}
+
+export interface PortfolioContent {
+  /**
+     * @minLength 1
+     * @maxLength 120
+     */
+  fullName: string;
+  /**
+     * @minLength 1
+     * @maxLength 200
+     */
+  headline: string;
+  /** @maxLength 160 */
+  location: string;
+  /** @maxLength 254 */
+  email: string;
+  /** @maxLength 500 */
+  website: string;
+  /** @maxLength 500 */
+  linkedin: string;
+  /** @maxLength 500 */
+  github: string;
+  /** @maxLength 500 */
+  avatarUrl: string;
+  /** @maxLength 6000 */
+  summary: string;
+  /**
+     * @maxItems 40
+     * @items.maxLength 100
+     */
+  skills: string[];
+  /**
+     * @maxItems 20
+     * @items.maxLength 1500
+     */
+  achievements: string[];
+  /** @maxItems 20 */
+  experience: PortfolioExperience[];
+  /** @maxItems 20 */
+  projects: PortfolioProject[];
+  /** @maxItems 12 */
+  education: PortfolioEducation[];
+  /**
+     * @maxItems 30
+     * @items.maxLength 300
+     */
+  certifications: string[];
+}
+
+export interface Portfolio {
+  id: number;
+  content: PortfolioContent;
+  /** @nullable */
+  slug: string | null;
+  published: boolean;
+  /** @nullable */
+  publishedAt: string | null;
+  updatedAt: string;
+}
+
+export interface PortfolioResult {
+  portfolio: Portfolio | null;
+}
+
+export interface PortfolioPublicationInput {
+  /** @pattern ^[a-z0-9][a-z0-9-]{2,59}$ */
+  slug: string;
+  consent: boolean;
+}
+
+export interface PublicPortfolio {
+  slug: string;
+  content: PortfolioContent;
+  publishedAt: string;
+}
+
 export interface HealthStatus {
   status: string;
 }

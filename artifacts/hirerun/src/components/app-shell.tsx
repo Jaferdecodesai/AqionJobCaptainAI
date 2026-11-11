@@ -3,7 +3,7 @@ import { Link, useLocation } from "wouter";
 import { AnimatePresence, motion, type PanInfo } from "framer-motion";
 import { useClerk, useUser } from "@clerk/react";
 import { useQueryClient } from "@tanstack/react-query";
-import { BarChart3, BriefcaseBusiness, CheckCheck, ChevronDown, ChevronLeft, ChevronRight, CircleHelp, LayoutDashboard, Link2, LoaderCircle, LogOut, Mail, Megaphone, MoreHorizontal, Pause, Play, ShieldCheck, UserRound } from "lucide-react";
+import { BarChart3, GraduationCap, IdCard, BriefcaseBusiness, CheckCheck, ChevronDown, ChevronLeft, ChevronRight, CircleHelp, LayoutDashboard, Link2, LoaderCircle, LogOut, Mail, Megaphone, MoreHorizontal, Pause, Play, ShieldCheck, UserRound } from "lucide-react";
 import { useGetDashboardSummary, useGetProfile, useUpdateProfile, getGetDashboardSummaryQueryKey } from "@workspace/api-client-react";
 import { LogoMark, Wordmark } from "@/components/hr";
 import { cn } from "@/lib/utils";
@@ -21,22 +21,25 @@ const primary: NavItem[] = [
   { href: "/app/pending", label: "Questions", icon: CircleHelp, count: "q" },
   { href: "/app/applications", label: "Applications", icon: BriefcaseBusiness },
   { href: "/app/outreach", label: "Outreach", icon: Megaphone },
-  { href: "/app/insights", label: "Insights", icon: BarChart3 },
+  { href: "/interview-coach", label: "Interview Coach", icon: GraduationCap },
+  { href: "/portfolio-vitae", label: "Portfolio Vitae", icon: IdCard },
 ];
 const secondary: NavItem[] = [
+  { href: "/app/insights", label: "Insights", icon: BarChart3 },
   { href: "/app/drafts", label: "Drafts", icon: Mail },
   { href: "/app/connections", label: "Connections", icon: Link2 },
   { href: "/app/profile", label: "Profile", icon: UserRound },
 ];
 const mobileMain: NavItem[] = [primary[0], primary[1], primary[2], primary[4]];
-const mobileMore: NavItem[] = [primary[3], primary[5], ...secondary];
+const mobileMore: NavItem[] = [primary[5], primary[6], primary[3], ...secondary];
+const tid = (label: string) => label.toLowerCase().replace(/\s+/g, "-");
 
 /** Screen title + optional back target for the mobile app bar (stack-style navigation). */
 function screenFor(loc: string): { title: string; back?: { href: string; label: string } } {
   if (loc.startsWith("/app/matches/")) return { title: "Match", back: { href: "/app/approvals", label: "Approvals" } };
   const all = [...primary, ...secondary];
   const hit = all.find((n) => (n.exact ? loc === n.href : loc === n.href || loc.startsWith(n.href + "/")));
-  return { title: hit?.label ?? "JobCaptain" };
+  return { title: hit?.label ?? "JobCaptain AI" };
 }
 
 /** Pull-to-refresh for touch screens below the desktop breakpoint. */
@@ -184,7 +187,7 @@ function AppShellFrame({ children, clerkName, onSignOut }: { children: ReactNode
               const active = isActive(href, exact);
               const n = count(c);
               return (
-                <Link key={href} href={href} data-testid={`link-nav-${label.toLowerCase()}`} className={cn("relative flex items-center gap-1.5 rounded-full px-3 py-2 text-[13px] transition-colors", active ? "text-text" : "text-[#58585E] hover:text-text")}>
+                <Link key={href} href={href} data-testid={`link-nav-${tid(label)}`} className={cn("relative flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-2 text-[13px] transition-colors xl:px-3", active ? "text-text" : "text-[#58585E] hover:text-text")}>
                   {active && <motion.span layoutId="nav-pill" className="absolute inset-0 rounded-full bg-[#E9E9EC]" transition={{ type: "spring", stiffness: 500, damping: 40 }} />}
                   <span className="relative">{label}</span>
                   {n > 0 && <span className={cn("relative rounded-full px-1.5 text-[10px] leading-[16px]", c === "q" ? "bg-mint-soft text-[#007A49]" : "bg-indigo text-white")}>{n}</span>}
@@ -199,7 +202,7 @@ function AppShellFrame({ children, clerkName, onSignOut }: { children: ReactNode
                 {menu && (
                   <motion.div initial={{ opacity: 0, y: -6, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.15 }} className="absolute right-0 top-11 w-60 rounded-[18px] border border-[#E9E9EC] bg-white p-1.5 shadow-[0_20px_40px_-20px_rgba(24,24,26,.35)]">
                     {secondary.map(({ href, label, icon: Icon }) => (
-                      <Link key={href} href={href} className={cn("flex items-center gap-3 rounded-[12px] px-3 py-2.5 text-[13.5px] hover:bg-[#F5F5F6]", isActive(href) && "bg-[#F5F5F6]")} data-testid={`link-nav-${label.toLowerCase()}`}>
+                      <Link key={href} href={href} className={cn("flex items-center gap-3 rounded-[12px] px-3 py-2.5 text-[13.5px] hover:bg-[#F5F5F6]", isActive(href) && "bg-[#F5F5F6]")} data-testid={`link-nav-${tid(label)}`}>
                         <Icon size={16} strokeWidth={1.7} /> {label}
                       </Link>
                     ))}
@@ -214,7 +217,7 @@ function AppShellFrame({ children, clerkName, onSignOut }: { children: ReactNode
               {paused ? "Paused" : running ? "Scanning" : "On · 09:00 / 18:00"}
             </span>
             <button className="hr-btn hr-btn-sm hr-btn-ghost" onClick={togglePause} disabled={update.isPending || !profile} data-testid="button-toggle-pause" title={paused ? "Resume agent" : "Pause agent"}>
-              {paused ? <Play size={13} /> : <Pause size={13} />} {paused ? "Resume" : "Pause"}
+              {paused ? <Play size={13} /> : <Pause size={13} />} <span className="hidden xl:inline">{paused ? "Resume" : "Pause"}</span>
             </button>
             <div className="mono grid h-8 w-8 place-items-center rounded-full bg-pink-soft text-[11px] font-semibold text-[#331C74]" title={`${name} · ${planLine}`} data-testid="text-user-name">{initials(name)}</div>
             {onSignOut && (
@@ -271,7 +274,7 @@ function AppShellFrame({ children, clerkName, onSignOut }: { children: ReactNode
 
       <footer className="mx-auto hidden max-w-[1320px] items-center justify-between px-8 pb-10 text-[12px] text-dim lg:flex">
         <span className="flex items-center gap-2"><ShieldCheck size={14} className="text-mint" /> Never invented. Every line is grounded in your CV or confirmed by you.</span>
-        <span className="">{planLine} · GST UTC+4</span>
+        <span className="flex items-center gap-4"><Link href="/privacy" className="hover:text-text" data-testid="link-footer-privacy">Privacy</Link><Link href="/terms" className="hover:text-text" data-testid="link-footer-terms">Terms</Link><span>{planLine} · GST UTC+4</span></span>
       </footer>
 
       {/* Mobile tab bar */}
@@ -281,7 +284,7 @@ function AppShellFrame({ children, clerkName, onSignOut }: { children: ReactNode
             const active = isActive(href, exact);
             const n = count(c);
             return (
-              <Link key={href} href={href} className={cn("hr-tap relative flex flex-1 flex-col items-center justify-center gap-1 text-[10.5px] font-medium", active ? "text-pink-deep" : "text-[#797980]")} aria-current={active ? "page" : undefined} data-testid={`link-mnav-${label.toLowerCase()}`}>
+              <Link key={href} href={href} className={cn("hr-tap relative flex flex-1 flex-col items-center justify-center gap-1 text-[10.5px] font-medium", active ? "text-pink-deep" : "text-[#797980]")} aria-current={active ? "page" : undefined} data-testid={`link-mnav-${tid(label)}`}>
                 <span className={cn("relative grid h-7 w-14 place-items-center rounded-full transition-colors", active && "bg-pink-soft")}>
                   <Icon size={20} strokeWidth={active ? 2.1 : 1.7} />
                   {n > 0 && <span className="mono absolute -top-1 right-2 min-w-[17px] rounded-full border-2 border-white bg-[#E73A47] px-1 text-center text-[9.5px] font-semibold leading-[13px] text-white">{n > 99 ? "99+" : n}</span>}
@@ -342,9 +345,10 @@ function AppShellFrame({ children, clerkName, onSignOut }: { children: ReactNode
                 {mobileMore.map(({ href, label, icon: Icon, exact }, i) => {
                   const active = isActive(href, exact);
                   return (
-                    <Link key={href} href={href} className={cn("hr-tap flex items-center gap-3 px-4 py-3", i > 0 && "border-t border-[#E9E9EC]")} data-testid={`link-mnav-${label.toLowerCase()}`}>
+                    <Link key={href} href={href} className={cn("hr-tap flex items-center gap-3 px-4 py-3", i > 0 && "border-t border-[#E9E9EC]")} data-testid={`link-mnav-${tid(label)}`}>
                       <span className={cn("grid h-8 w-8 place-items-center rounded-[9px]", active ? "bg-indigo text-white" : "bg-pink-soft text-pink-deep")}><Icon size={16} strokeWidth={1.8} /></span>
                       <span className={cn("flex-1 text-[15px]", active && "font-medium")}>{label}</span>
+                      {i < 2 && <span className="rounded-full bg-pink-soft px-2 py-0.5 text-[10.5px] font-medium text-[#331C74]">New</span>}
                       <ChevronRight size={17} className="text-[#9D9EA4]" />
                     </Link>
                   );
@@ -356,7 +360,8 @@ function AppShellFrame({ children, clerkName, onSignOut }: { children: ReactNode
                   <button className="hr-tap flex w-full items-center justify-center gap-2 px-4 py-3.5 text-[15px] font-medium text-[#E73A47]" onClick={out} data-testid="button-sign-out-mobile"><LogOut size={16} /> Sign out</button>
                 </div>
               )}
-              <p className="mt-4 flex items-center justify-center gap-1.5 pb-2 text-[11.5px] text-dim"><ShieldCheck size={13} className="text-mint" /> Never invents experience · GST UTC+4</p>
+              <p className="mt-4 flex items-center justify-center gap-1.5 text-[11.5px] text-dim"><ShieldCheck size={13} className="text-mint" /> Never invents experience · GST UTC+4</p>
+              <p className="mt-2 flex justify-center gap-4 pb-2 text-[11.5px] text-dim"><Link href="/privacy" data-testid="link-sheet-privacy">Privacy</Link><Link href="/terms" data-testid="link-sheet-terms">Terms</Link></p>
             </motion.div>
           </>
         )}

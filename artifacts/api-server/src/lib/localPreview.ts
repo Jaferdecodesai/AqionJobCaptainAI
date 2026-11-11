@@ -4,6 +4,7 @@ import type { Request } from "express";
  * Cloudflare Worker does not run this process. Unset LOCAL_PREVIEW_USER_ID
  * in every deployed environment. */
 export function localPreviewUserId(req: Request): number | null {
+  if (!localPreviewEnabled()) return null;
   const raw = process.env.LOCAL_PREVIEW_USER_ID?.trim() ?? "";
   if (!/^[1-9]\d*$/.test(raw)) return null;
   const addr = req.socket.remoteAddress ?? "";
@@ -13,5 +14,5 @@ export function localPreviewUserId(req: Request): number | null {
 }
 
 export function localPreviewEnabled(): boolean {
-  return /^[1-9]\d*$/.test(process.env.LOCAL_PREVIEW_USER_ID?.trim() ?? "");
+  return process.env.NODE_ENV !== "production" && /^[1-9]\d*$/.test(process.env.LOCAL_PREVIEW_USER_ID?.trim() ?? "");
 }

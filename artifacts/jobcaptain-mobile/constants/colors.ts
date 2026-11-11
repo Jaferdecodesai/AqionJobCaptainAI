@@ -1,54 +1,61 @@
 /**
  * JobCaptain AI design tokens.
  *
- * Professional ink canvas. Violet is the action color. Lime is reserved for
- * saved, sent, and confirmed states. The app stays dark.
+ * Light, professional canvas shared with the website: warm beige paper,
+ * white cards, ink text, and the brand purple #673DE6 as the action color.
+ * Green is reserved for saved, sent, and confirmed states.
  */
 
 const palette = {
-  text: '#F6F4EF',
-  tint: '#7C5CFF',
+  text: '#18181A',
+  tint: '#673DE6',
 
-  background: '#101014',
-  foreground: '#F6F4EF',
+  background: '#F7F3EC',
+  foreground: '#18181A',
 
-  card: '#1A1A21',
-  cardForeground: '#F6F4EF',
-  elevated: '#24242E',
+  card: '#FFFFFF',
+  cardForeground: '#18181A',
+  elevated: '#FFFFFF',
 
-  primary: '#7C5CFF',
+  primary: '#673DE6',
   primaryForeground: '#FFFFFF',
-  primaryDeep: '#3C2A86',
+  primaryDeep: '#331C74',
+  primarySoft: '#E6E8FF',
 
-  secondary: '#24242E',
-  secondaryForeground: '#E7E4F2',
+  secondary: '#EFEBE3',
+  secondaryForeground: '#36363B',
 
-  muted: '#16161C',
-  mutedForeground: '#A7A3B0',
+  muted: '#F5F5F6',
+  mutedForeground: '#58585E',
 
-  accent: '#D6F25C',
-  accentForeground: '#16180C',
+  accent: '#009E5B',
+  accentForeground: '#FFFFFF',
+  accentSoft: '#DCF8E3',
 
-  warning: '#E7B008',
-  destructive: '#E25B6A',
+  warning: '#C46C00',
+  warningSoft: '#FFEEC8',
+  destructive: '#E73A47',
+  destructiveSoft: '#FFF4F3',
   destructiveForeground: '#FFFFFF',
 
-  border: '#32323C',
-  input: '#32323C',
+  border: '#DEDEE2',
+  input: '#C6C6CC',
 };
 
 const colors = {
   light: palette,
   dark: palette,
-  radius: 18,
+  radius: 16,
 };
 
 export const fonts = {
-  display: 'SpaceGrotesk_600SemiBold',
-  regular: 'SpaceGrotesk_400Regular',
-  medium: 'SpaceGrotesk_500Medium',
-  semibold: 'SpaceGrotesk_600SemiBold',
-  bold: 'SpaceGrotesk_700Bold',
+  display: 'DMSans_500Medium',
+  regular: 'DMSans_400Regular',
+  medium: 'DMSans_500Medium',
+  semibold: 'DMSans_600SemiBold',
+  bold: 'DMSans_700Bold',
+  mono: 'DMMono_400Regular',
+  monoMedium: 'DMMono_500Medium',
 };
 
 export default colors;

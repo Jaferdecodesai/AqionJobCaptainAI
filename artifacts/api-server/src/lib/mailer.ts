@@ -63,6 +63,7 @@ const esc = (s: string) =>
 const headerSafe = (s: string) => s.replace(/[\r\n<>"]/g, " ").replace(/\s+/g, " ").trim().slice(0, 80);
 
 export async function sendRecruiterEmail(input: {
+  idempotencyKey: string;
   to: string;
   fromName: string;
   replyTo: string | null;
@@ -82,7 +83,12 @@ export async function sendRecruiterEmail(input: {
 
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
-    headers: { Authorization: `Bearer ${creds.apiKey}`, "Content-Type": "application/json" },
+    signal: AbortSignal.timeout(45_000),
+    headers: {
+      Authorization: `Bearer ${creds.apiKey}`,
+      "Content-Type": "application/json",
+      "Idempotency-Key": input.idempotencyKey,
+    },
     body: JSON.stringify({
       from: `${headerSafe(input.fromName)} via JobCaptain <${creds.fromEmail}>`,
       to: [input.to],

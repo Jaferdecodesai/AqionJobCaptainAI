@@ -49,8 +49,8 @@ function HeroPreview() {
       <div className="hr-card relative overflow-hidden p-5 md:p-6">
         <div className="flex items-center justify-between">
           <div>
-            <div className="eyebrow">This morning · 09:00 GST</div>
-            <div className="mt-1 text-[15px] font-medium">While you slept</div>
+            <div className="eyebrow">Illustrative preview · not live data</div>
+            <div className="mt-1 text-[15px] font-medium">Your reviewed shortlist</div>
           </div>
           <span className="flex items-center gap-1.5 rounded-full border border-[#B8F1C9] bg-[#F1F9F3] px-2.5 py-1 text-[11px] text-[#007A49]"><Check size={12} /> Run complete</span>
         </div>
@@ -85,7 +85,7 @@ function HeroPreview() {
 }
 
 const steps = [
-  { t: "09:00", h: "Find", b: "Twice a day JobCaptain reads UAE employers' own career sites for roles in your cities. Job portals are added as each connection goes live.", icon: ScanSearch },
+  { t: "Discover", h: "Find", b: "JobCaptain reads UAE employers' own career sites for roles in your cities. Choose your schedule; portal connections show their real status in the app.", icon: ScanSearch },
   { t: "09:03", h: "Score", b: "Every requirement is checked against your CV. Must-haves weigh 70%, nice-to-haves 30%. Each match lands in a bucket: apply now, tailor first, stretch or skip.", icon: FileCheck2 },
   { t: "09:05", h: "Prepare", b: "Strong matches get a tailored CV, cover letter and form answers, built only from what you have done. Unknown facts become questions for you.", icon: Sparkles },
   { t: "Coffee", h: "Decide", b: "You approve or skip. Approved roles go to your tracker with the link to apply. Nothing is sent without you.", icon: Check },
@@ -110,13 +110,13 @@ export default function Landing() {
         <div className="pointer-events-none absolute left-[-200px] top-[-100px] h-[600px] w-[600px] rounded-full bg-[radial-gradient(closest-side,#9D99FF33,transparent)]" />
         <div className="relative">
           <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mb-6 inline-flex items-center gap-2 rounded-full border border-line bg-white px-3 py-1 text-[12px] text-dim">
-            <span className="h-1.5 w-1.5 rounded-full bg-mint" /> Scanning UAE career sites at 09:00 and 18:00 Gulf time
+            <span className="h-1.5 w-1.5 rounded-full bg-mint" /> UAE employer discovery · scheduled in Gulf time
           </motion.div>
           <motion.h1 initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05, type: "spring", stiffness: 220, damping: 28 }} className="text-[40px] leading-[46px] tracking-[-0.02em] md:text-[64px] md:tracking-[-0.005em] md:leading-[72px] xl:text-[80px] xl:leading-[88px]">
             Automate your UAE Job Search using <span className="serif">Agentic AI</span>
           </motion.h1>
           <motion.p initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.12 }} className="mt-6 max-w-[540px] text-[16px] leading-[24px] text-[#36363B]">
-            JobCaptain tracks openings across LinkedIn, Naukrigulf, Indeed, and Bayt, matches them to your CV, and drafts tailored applications. Wake up to a curated shortlist—approve in seconds or let automation handle the rest.
+            JobCaptain finds openings on employers’ career sites, matches them to your real CV, and prepares tailored applications. Review your shortlist, prepare with Interview Coach, and share your own Portfolio Vitae. You approve what gets sent.
           </motion.p>
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.2 }} className="mt-8 flex flex-wrap items-center gap-3 md:mt-9">
             <Link href="/sign-up" className="hr-btn hr-btn-glow hr-btn-lg max-sm:w-full" data-testid="link-hero-sign-up">Start your job run <ArrowRight size={16} /></Link>
@@ -249,9 +249,9 @@ export default function Landing() {
       {/* PRICING */}
       <section id="pricing" className="mx-auto max-w-[1200px] px-5 py-14 md:px-8 md:py-20">
         <motion.div {...rise} className="mx-auto max-w-2xl text-center">
-          <div className="eyebrow">Pricing</div>
+          <div className="eyebrow">Planned portal pricing</div>
           <h2 className="mt-4 text-[36px] leading-[44px] md:text-[48px] md:leading-[56px]">Two plans. <span className="serif">Plain AED.</span></h2>
-          <p className="mt-4 text-[14px] text-dim">Company career sites are included on both. Outreach emails count toward your daily limit.</p>
+          <p className="mt-4 text-[14px] text-dim">Employer discovery and preparation are available now. These portal plans are not active yet; this page does not take payment. Connections shows which services are live.</p>
         </motion.div>
         <div className="hr-shell mx-auto mt-12 max-w-[880px] !rounded-[32px] !p-3">
           <div className="grid gap-2 md:grid-cols-2">
@@ -264,7 +264,7 @@ export default function Landing() {
                 <div className="mt-4 flex items-baseline gap-2"><span className="font-display text-[48px] leading-none">AED {p.price}</span><span className={p.hi ? "text-[13px] text-white/75" : "text-[13px] text-[#36363B]"}>/ month</span></div>
                 <p className={p.hi ? "mt-3 text-[13.5px] text-white/80" : "mt-3 text-[13.5px] text-[#36363B]"}>{p.b}</p>
                 <ul className="mt-6 grid gap-2 text-[13.5px]">{p.f.map((x) => <li key={x} className="flex gap-2"><Check size={15} className="mt-0.5 shrink-0" />{x}</li>)}</ul>
-                <Link href="/sign-up" className={p.hi ? "hr-btn mt-8 w-full !border-white !text-[#331C74]" : "hr-btn hr-btn-primary mt-8 w-full"} data-testid={`link-pricing-${p.price}`}>Choose {p.name.toLowerCase()}</Link>
+                <Link href="/sign-up" className={p.hi ? "hr-btn mt-8 w-full !border-white !text-[#331C74]" : "hr-btn hr-btn-primary mt-8 w-full"} data-testid={`link-pricing-${p.price}`}>Start free setup</Link>
               </motion.div>
             ))}
           </div>
@@ -289,7 +289,7 @@ export default function Landing() {
         <motion.div {...rise} className="hr-shell !rounded-[32px] !p-3">
           <div className="hr-card flex flex-col items-center px-6 py-16">
             <LogoMark size={52} />
-            <h2 className="mt-8 max-w-xl text-[36px] leading-[44px] md:text-[48px] md:leading-[56px]">Tomorrow at 09:00, <span className="serif">your shortlist</span>.</h2>
+            <h2 className="mt-8 max-w-xl text-[36px] leading-[44px] md:text-[48px] md:leading-[56px]">Prepare for <span className="serif">your next opportunity</span>.</h2>
             <p className="mt-4 max-w-md text-[14px] text-dim">Set up takes about five minutes: upload your CV, choose your cities and plan.</p>
             <Link href="/sign-up" className="hr-btn hr-btn-primary hr-btn-lg mt-8" data-testid="link-footer-sign-up">Start your hunt <ArrowRight size={15} /></Link>
           </div>
@@ -297,7 +297,7 @@ export default function Landing() {
         <footer className="mt-10 flex flex-wrap items-center justify-between gap-3 text-[11px] text-dim">
           <Wordmark size={22} />
           <span className="flex items-center gap-1.5"><ShieldCheck size={13} className="text-mint" /> Never invents experience</span>
-          <span>Made for the UAE · GST UTC+4</span>
+          <span className="flex items-center gap-4"><Link href="/privacy" className="hover:text-text" data-testid="link-landing-privacy">Privacy</Link><Link href="/terms" className="hover:text-text" data-testid="link-landing-terms">Terms</Link><span>Made for the UAE · GST UTC+4</span></span>
         </footer>
       </section>
     </div>

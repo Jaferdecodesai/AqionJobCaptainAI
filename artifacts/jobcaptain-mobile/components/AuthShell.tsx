@@ -14,7 +14,7 @@ export function AuthShell({ children, tagline }: { children: React.ReactNode; ta
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
       <LinearGradient
-        colors={['rgba(139,92,246,0.35)', 'rgba(11,10,16,0)']}
+        colors={['rgba(103,61,230,0.14)', 'rgba(247,243,236,0)']}
         style={[StyleSheet.absoluteFill, { height: 420 }]}
       />
       <KeyboardAwareScrollViewCompat
@@ -22,7 +22,7 @@ export function AuthShell({ children, tagline }: { children: React.ReactNode; ta
         bottomOffset={24}
       >
         <Image source={require('@/assets/images/emblem.png')} style={styles.emblem} resizeMode="contain" accessibilityLabel="JobCaptain emblem" />
-        <Text style={[styles.brand, { color: colors.foreground }]}>JobCaptain</Text>
+        <Text style={[styles.brand, { color: colors.foreground }]}>JobCaptain AI</Text>
         {tagline && <Text style={[styles.tagline, { color: colors.foreground }]}>{tagline}</Text>}
         <View style={{ gap: 14, marginTop: 28 }}>{children}</View>
       </KeyboardAwareScrollViewCompat>

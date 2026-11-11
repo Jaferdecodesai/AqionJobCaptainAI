@@ -1,8 +1,10 @@
-# HireHunt
+# JobCaptain AI
 
-(Renamed from HireRun in Nov 2026. Folder, package and DB-schema file names still say hirerun on purpose.)
+(Previously HireRun / HireHunt. Folder, package and DB-schema file names still say hirerun on purpose. Keep mobile bundle IDs unchanged.)
 
-A truthful AI job agent for UAE job seekers: it scans UAE employers' own career sites twice a day, scores each opening against the user's CV, and prepares honest tailored material for the user to approve.
+A truthful AI job agent for UAE job seekers: it scans employers' career sites, scores openings against the user's CV, and prepares honest material for approval. Web and mobile share a light professional theme, an Interview Coach with 50 researched questions, and Portfolio Vitae with private drafts and explicitly published snapshots.
+
+Customer launch requirements, database migrations and domain setup are documented in `docs/customer-release.md`. The requested customer address is `jobcaptain.aqionlabs.ai`. The unrelated Cloudflare wildcard route must not be changed for this product.
 
 ## Run & Operate
 

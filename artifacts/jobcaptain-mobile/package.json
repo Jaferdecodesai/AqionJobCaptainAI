@@ -56,9 +56,11 @@
   },
   "dependencies": {
     "@clerk/expo": "^4.15.1",
-    "@workspace/clerk-publishable-key": "workspace:*",
+    "@expo-google-fonts/dm-mono": "^0.4.2",
+    "@expo-google-fonts/dm-sans": "^0.4.2",
     "@expo-google-fonts/sedgwick-ave-display": "^0.4.1",
     "@expo-google-fonts/space-grotesk": "^0.4.1",
+    "@workspace/clerk-publishable-key": "workspace:*",
     "expo-auth-session": "~58.0.17",
     "expo-clipboard": "~58.0.4",
     "expo-crypto": "~58.0.7",

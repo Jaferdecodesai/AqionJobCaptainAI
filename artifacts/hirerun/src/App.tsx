@@ -23,6 +23,10 @@ import Outreach from "@/pages/outreach";
 import Insights from "@/pages/insights";
 import DraftsPage from "@/pages/drafts";
 import FixturesPage from "@/pages/fixtures";
+import InterviewCoach from "@/pages/interview-coach";
+import PortfolioVitae from "@/pages/portfolio-vitae";
+import PublicPortfolio from "@/pages/public-portfolio";
+import { PrivacyPage, TermsPage } from "@/pages/legal";
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: 15_000, retry: 1, refetchOnWindowFocus: true } } });
 
@@ -99,7 +103,8 @@ function AuthFrame({ children }: { children: ReactNode }) {
           <span key={t} className="hr-chip !bg-white !border !border-[#E9E9EC]">{t}</span>
         ))}
       </div>
-      <p className="mt-4 max-w-sm text-center text-[12.5px] text-dim">JobCaptain only writes what your CV or you can back up.</p>
+      <p className="mt-4 max-w-sm text-center text-[12.5px] text-dim">JobCaptain AI only writes what your CV or you can back up.</p>
+      <p className="mt-2 text-center text-[12px] text-dim">By continuing you agree to the <a href={`${basePath}/terms`} className="underline hover:text-text" data-testid="link-auth-terms">Terms</a> and <a href={`${basePath}/privacy`} className="underline hover:text-text" data-testid="link-auth-privacy">Privacy notice</a>.</p>
     </div>
   );
 }
@@ -186,6 +191,9 @@ function PublicRoutes() {
         <Switch>
           <Route path="/" component={Landing} />
           <Route path="/fixtures" component={FixturesPage} />
+          <Route path="/p/:slug" component={PublicPortfolio} />
+          <Route path="/privacy" component={PrivacyPage} />
+          <Route path="/terms" component={TermsPage} />
           <Route path="/sign-in/*?" component={SignInUnavailable} />
           <Route path="/sign-up/*?" component={SignInUnavailable} />
           <Route component={SignInUnavailable} />
@@ -278,6 +286,8 @@ const ProfileRoute = protect(ProfilePage);
 const OutreachRoute = protect(Outreach);
 const InsightsRoute = protect(Insights);
 const DraftsRoute = protect(DraftsPage);
+const InterviewCoachRoute = protect(InterviewCoach);
+const PortfolioVitaeRoute = protect(PortfolioVitae);
 
 function RoutedErrorBoundary({ children }: { children: ReactNode }) {
   const [location] = useLocation();
@@ -304,7 +314,7 @@ function ClerkProviderWithRoutes({ publishableKey }: { publishableKey: string })
         signUp: {
           start: {
             title: "Start your hunt",
-            subtitle: "Set up JobCaptain, your truthful UAE job agent, in five minutes",
+            subtitle: "Set up JobCaptain AI, your truthful UAE career companion, in five minutes",
           },
         },
       }}
@@ -330,6 +340,9 @@ function ClerkProviderWithRoutes({ publishableKey }: { publishableKey: string })
               <Switch>
                 <Route path="/" component={HomeRedirect} />
                 <Route path="/fixtures" component={FixturesPage} />
+                <Route path="/p/:slug" component={PublicPortfolio} />
+                <Route path="/privacy" component={PrivacyPage} />
+                <Route path="/terms" component={TermsPage} />
                 <Route path="/sign-in/*?" component={SignInPage} />
                 <Route path="/sign-up/*?" component={SignUpPage} />
                 <Route path="/onboarding" component={OnboardingGate} />
@@ -343,6 +356,8 @@ function ClerkProviderWithRoutes({ publishableKey }: { publishableKey: string })
                 <Route path="/app/drafts" component={DraftsRoute} />
                 <Route path="/app/connections" component={ConnectionsRoute} />
                 <Route path="/app/profile" component={ProfileRoute} />
+                <Route path="/interview-coach" component={InterviewCoachRoute} />
+                <Route path="/portfolio-vitae" component={PortfolioVitaeRoute} />
                 <Route component={NotFound} />
               </Switch>
             </RoutedErrorBoundary>
@@ -376,6 +391,12 @@ function LocalPreviewRoutes() {
             <Route path="/app/drafts" component={() => <LocalPage page={DraftsPage} />} />
             <Route path="/app/connections" component={() => <LocalPage page={Connections} />} />
             <Route path="/app/profile" component={() => <LocalPage page={ProfilePage} />} />
+            <Route path="/interview-coach" component={() => <LocalPage page={InterviewCoach} />} />
+            <Route path="/portfolio-vitae" component={() => <LocalPage page={PortfolioVitae} />} />
+            <Route path="/p/:slug" component={PublicPortfolio} />
+            <Route path="/privacy" component={PrivacyPage} />
+            <Route path="/terms" component={TermsPage} />
+
             <Route component={NotFound} />
           </Switch>
         </RoutedErrorBoundary>

@@ -2,8 +2,8 @@
 name: HireRun hosting and domain
 description: Where HireRun is published, the custom domain plan, and why Reserved VM matters.
 ---
-The user wants HireRun on hirerun.aqionlabs.ai. The zone aqionlabs.ai lives in his Cloudflare account ("Aqionlabs"), reachable through the Cloudflare MCP. App is hosted on Replit; Cloudflare only does DNS.
+The user wants JobCaptain AI on `jobcaptain.aqionlabs.ai`. They explicitly chose this old address instead of `jobcaptainai.aqionlabs.ai`. The aqionlabs.ai zone is in Cloudflare's Aqionlabs account. Keep the full application on Replit; Cloudflare provides DNS.
 
-**Why:** user chose "publish on Replit, point the subdomain via Cloudflare" over hosting on Cloudflare itself.
+**Why:** the user chose publishing on Replit with Cloudflare DNS and subsequently confirmed the old JobCaptain subdomain for this release.
 
-**How to apply:** after publishing, the user adds the domain in Publishing > Domains; the A and TXT records Replit gives must be added in Cloudflare as DNS only (grey cloud), otherwise SSL provisioning fails. Reserved VM keeps the 09:00/18:00 scheduler alive; on Autoscale, runs only catch up when a user opens the dashboard. As of 31 Oct 2026 the user published as Autoscale at hirerun.replit.app. In Nov 2026 the user dropped the PDF pitch deck and its /pitch page; do not bring it back. Product renamed HireRun to HireHunt at the same time; whether the custom domain moves to a hirehunt subdomain is still open.
+**How to apply:** the user adds the exact domain in Publishing > Domains; add the provided A and TXT records in Cloudflare as DNS only (grey cloud). Do not guess verification records. Guaranteed unattended schedules need an always-running server or trusted cron; Autoscale catch-up on opening the dashboard is not an exact-time guarantee. The user removed the PDF pitch deck and its /pitch page; do not restore them.

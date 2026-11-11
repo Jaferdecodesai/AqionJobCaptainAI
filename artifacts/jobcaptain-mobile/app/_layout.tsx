@@ -3,20 +3,21 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { ClerkLoaded, ClerkProvider } from '@clerk/expo';
+import { ClerkProvider, useAuth } from '@clerk/expo';
 import { tokenCache } from '@clerk/expo/token-cache';
 import { setBaseUrl } from '@workspace/api-client-react';
 import {
-  SpaceGrotesk_400Regular,
-  SpaceGrotesk_500Medium,
-  SpaceGrotesk_600SemiBold,
-  SpaceGrotesk_700Bold,
+  DMSans_400Regular,
+  DMSans_500Medium,
+  DMSans_600SemiBold,
+  DMSans_700Bold,
   useFonts,
-} from '@expo-google-fonts/space-grotesk';
+} from '@expo-google-fonts/dm-sans';
+import { DMMono_400Regular, DMMono_500Medium } from '@expo-google-fonts/dm-mono';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
-import { View } from 'react-native';
+import { ActivityIndicator, Text, View } from 'react-native';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { MissingClerkKey } from '@/components/MissingClerkKey';
 import { MobileFixture } from '@/components/MobileFixture';
@@ -45,12 +46,25 @@ function RootLayoutNav() {
   );
 }
 
+function AuthReadyNav() {
+  const { isLoaded } = useAuth();
+  if (!isLoaded) return (
+    <View style={{ flex: 1, backgroundColor: colors.dark.background, alignItems: 'center', justifyContent: 'center', gap: 16 }}>
+      <ActivityIndicator color={colors.dark.primary} size="large" accessibilityLabel="Loading secure sign-in" />
+      <Text style={{ color: colors.dark.foreground, fontFamily: 'DMSans_500Medium', fontSize: 17 }}>Opening JobCaptain AI…</Text>
+    </View>
+  );
+  return <RootLayoutNav />;
+}
+
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({
-    SpaceGrotesk_400Regular,
-    SpaceGrotesk_500Medium,
-    SpaceGrotesk_600SemiBold,
-    SpaceGrotesk_700Bold,
+    DMSans_400Regular,
+    DMSans_500Medium,
+    DMSans_600SemiBold,
+    DMSans_700Bold,
+    DMMono_400Regular,
+    DMMono_500Medium,
   });
 
   useEffect(() => {
@@ -79,11 +93,9 @@ export default function RootLayout() {
           <GestureHandlerRootView style={{ flex: 1, backgroundColor: colors.dark.background }}>
             <KeyboardProvider>
               <SecurityProvider>
-                <StatusBar style="light" />
+                <StatusBar style="dark" />
                 <ClerkProvider publishableKey={publishableKey} tokenCache={tokenCache} proxyUrl={proxyUrl}>
-                  <ClerkLoaded>
-                    <RootLayoutNav />
-                  </ClerkLoaded>
+                  <AuthReadyNav />
                 </ClerkProvider>
               </SecurityProvider>
             </KeyboardProvider>

@@ -6,7 +6,9 @@ Follow the Hostinger agentic-ai page type and colour system exactly: DM Sans eve
 Page background stays a beige dotted grid (#F7F3EC) wherever Hostinger would be white. Dark panels use #18181A with a purple radial glow like Hostinger's hero.
 Logo: original lightning-bolt mark, recoloured purple.
 Accent: purple #673DE6 everywhere, including the landing hero preview card. Exception: the nav "Start free setup" and hero "Start your job run" buttons use a violet-to-black glow (same look as the Mass-apply panel). Plain black accents were tried and rejected.
-Hero: "Automate your UAE Job Search using Agentic AI" with the user's subhead about LinkedIn, Naukrigulf, Indeed, Bayt and automation (ahead of what the product does).
+Hero: "Automate your UAE Job Search using Agentic AI". Do not imply planned portal connections are already available.
+The user now requests a lighter, professional JobCaptain AI app, with the same design language across the web and native products.
+**Why:** their customer-release request replaced the prior dark graffiti mobile direction; truthful availability is a standing product rule.
 Mobile (below 1024px) behaves like a native app: docked bottom tab bar, centred screen title bar with back button on detail screens, account sheet, pull-to-refresh, landing sticky bottom CTA, installable to home screen. Desktop layout stays as is. User asked for this following the Apptension mobile developer handbook patterns.
 **Why:** user directed each change (indigo -> orange -> Hostinger purple, in that order).
 **How to apply:** new UI uses these tokens only; do not reintroduce Geist, Instrument Serif, orange, indigo or pink.

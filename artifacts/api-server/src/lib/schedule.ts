@@ -4,6 +4,7 @@ import { startRun } from "./agent";
 import { seedEmployers, refreshEmployers } from "./employers";
 import { runDueMailboxJobs } from "./mailbox/jobs";
 import { logger } from "./logger";
+import { localPreviewEnabled } from "./localPreview";
 import {
   classifyScheduleFailure,
   currentSlotKey,
@@ -37,7 +38,7 @@ export async function catchUpMissedRun(user: {
   agentPaused: boolean;
   scheduleSlots?: string[] | null;
 }): Promise<void> {
-  if (process.env.LOCAL_PREVIEW_USER_ID?.trim()) return;
+  if (localPreviewEnabled()) return;
   if (!user.onboardingComplete || user.agentPaused) return;
   const parsed = readScheduleSlots(user.scheduleSlots);
   if (parsed.error) {

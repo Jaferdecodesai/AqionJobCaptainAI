@@ -1,7 +1,7 @@
 - [HireRun pricing](hirerun-pricing.md) — user-set plans: AED 50 one portal at 20/day incl. emails; AED 100 all four portals at 20/day each.
-- [HireHunt hosting](hirerun-hosting.md) — Replit Autoscale, Cloudflare DNS grey cloud; pitch deck removed by user, do not restore.
+- [JobCaptain hosting](hirerun-hosting.md) — user chose jobcaptain.aqionlabs.ai; full app on Replit, Cloudflare DNS only; do not restore the pitch deck.
 - [HireHunt skills source](hirehunt-skills.md) — agent behaviour follows the user's HireHunt-AI GitHub skills; check there before changing rubrics.
-- [JobCaptain mobile](jobcaptain-mobile.md) — dark graffiti Expo app; "Both" email modes; outbox is shareable, so no screenshot blocking.
+- [JobCaptain mobile](jobcaptain-mobile.md) — lighter professional app matching the website; "Both" email modes; outbox remains shareable.
 - [Handover pack + GitHub](handover-pack.md) — PDFs rebuilt from docs/handover/src; zips in generated-artifacts; repo is Jaferdecodesai/JobCaptainAI.
 - [HireHunt visual direction](hirehunt-design.md) — Hostinger type (DM Sans) on beige dotted grid; purple accent; nav + hero CTA use violet-to-black glow like Mass-apply panel.
 - [Dependency upgrades](dependency-upgrades.md) — preserve release-age protection; prefer mature patched releases over newly published patches.

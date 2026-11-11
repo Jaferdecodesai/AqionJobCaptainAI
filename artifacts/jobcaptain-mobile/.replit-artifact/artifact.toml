@@ -1,7 +1,7 @@
 kind = "mobile"
 previewPath = "/jobcaptain-mobile/"
 title = "JobCaptain AI"
-description = "JobCaptain AI mobile app (iOS and Android) for young UAE job seekers. Shows the AI agent's daily job matches, lets users approve applications, and displays an email outbox of applications sent to recruiters with a tailored cover letter as the email body and a tailored CV PDF attached. Uses the shared API server and Clerk sign-in."
+description = "The light professional iOS and Android companion for job hunting, approved application drafts, 50-question interview preparation, and creating and sharing Portfolio Vitae pages."
 version = "1.0.0"
 id = "artifacts/jobcaptain-mobile"
 router = "expo-domain"

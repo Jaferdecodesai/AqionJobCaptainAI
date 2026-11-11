@@ -84,7 +84,7 @@ export default function OutboxScreen() {
               key={f}
               testID={`filter-${f}`}
               onPress={() => setFilter(f)}
-              style={[styles.filter, { borderColor: filter === f ? colors.accent : colors.border, backgroundColor: filter === f ? 'rgba(198,255,61,0.1)' : 'transparent' }]}
+              style={[styles.filter, { borderColor: filter === f ? colors.accent : colors.border, backgroundColor: filter === f ? colors.accentSoft : 'transparent' }]}
             >
               <T size={13} weight="semibold" color={filter === f ? colors.accent : colors.mutedForeground}>
                 {f === 'all' ? 'All' : f === 'sent' ? 'Sent' : 'Drafts'}
@@ -214,9 +214,9 @@ function ShareSheet({
           </View>
 
           <View ref={ref} collapsable={false} style={{ borderRadius: 24, overflow: 'hidden' }}>
-            <LinearGradient colors={['#1E1236', '#0B0A10']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.shareCard}>
+            <LinearGradient colors={['#E6E8FF', '#FFFFFF']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.shareCard}>
               <Image source={require('@/assets/images/emblem.png')} style={{ width: 72, height: 72 }} resizeMode="contain" accessibilityLabel="JobCaptain" />
-              <T weight="semibold" size={22}>JobCaptain</T>
+              <T weight="semibold" size={22}>JobCaptain AI</T>
               <T size={72} weight="bold" color={colors.accent} style={{ lineHeight: 80, fontFamily: fonts.display }}>
                 {sent}
               </T>
