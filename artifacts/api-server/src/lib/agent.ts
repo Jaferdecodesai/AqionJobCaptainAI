@@ -15,6 +15,8 @@ import {
 import { and, desc, eq } from "drizzle-orm";
 import { batchProcess } from "@workspace/integrations-openai-ai-server/batch";
 import { scoreJob } from "./ai";
+import { reviewDecision } from "./fitGate";
+import { releaseAutoSkipped } from "./releaseAutoSkipped";
 import { refreshEmployers } from "./employers";
 import { logActivity } from "./activity";
 import { logger } from "./logger";
@@ -108,6 +110,7 @@ async function executeRun(userId: number, runId: number): Promise<void> {
       .orderBy(desc(cvsTable.isDefault), cvsTable.id);
     if (!cvs.length) throw new Error("Upload at least one CV before the agent can score jobs.");
     const answers = await db.select().from(answersTable).where(eq(answersTable.userId, userId));
+    await releaseAutoSkipped(userId);
 
     jobsScanned = await refreshEmployers();
 
@@ -134,8 +137,7 @@ async function executeRun(userId: number, runId: number): Promise<void> {
       async (job) => {
         try {
           const s = await scoreJob(user, cvs, answers, job);
-          const passes = s.score >= user.minMatchScore;
-          const status = !passes ? "skipped" : s.questions.length ? "needs_answer" : "new";
+          const decision = reviewDecision(s.score, user.minMatchScore, s.questions.length);
           const [m] = await db
             .insert(matchesTable)
             .values({
@@ -148,26 +150,24 @@ async function executeRun(userId: number, runId: number): Promise<void> {
               gaps: s.gaps,
               requirements: s.requirements,
               adjustments: s.adjustments,
-              status,
+              status: decision.status,
               scoredBy: "ai",
-              skipReason: passes ? null : `Below your minimum score of ${user.minMatchScore}`,
+              skipReason: decision.skipReason,
             })
             .onConflictDoNothing()
             .returning();
           if (!m) return;
-          if (passes) {
-            newMatches++;
-            if (!s.questions.length) passedIds.push(m.id);
-            if (s.questions.length) {
-              await db.insert(questionsTable).values(
-                s.questions.map((q) => ({
-                  userId,
-                  matchId: m.id,
-                  question: q.question,
-                  why: q.why || "This application asks for it and it is not in your CV or answers.",
-                })),
-              );
-            }
+          newMatches++;
+          if (decision.includeInAutoPrepare) passedIds.push(m.id);
+          if (s.questions.length) {
+            await db.insert(questionsTable).values(
+              s.questions.map((q) => ({
+                userId,
+                matchId: m.id,
+                question: q.question,
+                why: q.why || "This application asks for it and it is not in your CV or answers.",
+              })),
+            );
           }
         } catch (err) {
           failures++;
@@ -197,7 +197,7 @@ async function executeRun(userId: number, runId: number): Promise<void> {
       userId,
       "run",
       candidates.length
-        ? `Scanned ${jobsScanned} UAE openings, scored ${candidates.length - failures} new ones, ${newMatches} passed your bar${prepared ? `, ${prepared} prepared automatically` : ""}`
+        ? `Scanned ${jobsScanned} UAE openings, scored ${candidates.length - failures} new ones${prepared ? `, ${prepared} prepared automatically` : ""}`
         : `Scanned ${jobsScanned} UAE openings. Nothing new that fits your targets this time`,
     );
   } catch (err) {

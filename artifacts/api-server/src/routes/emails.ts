@@ -9,7 +9,7 @@ import {
   type JobRow,
   type User,
 } from "@workspace/db";
-import { and, desc, eq, gte, isNotNull, sql } from "drizzle-orm";
+import { and, desc, eq, gte, inArray, isNotNull, sql } from "drizzle-orm";
 import {
   CreateEmailBody,
   DeleteEmailParams,
@@ -27,6 +27,10 @@ import { tailorForJob } from "../lib/ai";
 import { attachmentNameFor, renderCvPdf } from "../lib/cvPdf";
 import { autoSendAvailable, MailerUnavailableError, sendRecruiterEmail } from "../lib/mailer";
 import { logActivity } from "../lib/activity";
+import { emailIsFinal, emailStage } from "../lib/emailStage";
+import { MailboxError, mailboxHttpStatus } from "../lib/mailbox/service";
+import { saveOwnedProviderDraft } from "./mailboxes";
+import { SaveEmailProviderDraftBody, SaveEmailProviderDraftParams } from "@workspace/api-zod";
 
 const router: IRouter = Router();
 
@@ -54,7 +58,20 @@ function summary(e: EmailRow) {
     preview: e.body.replace(/\s+/g, " ").trim().slice(0, 140),
     attachmentName: e.attachmentName,
     mode: (e.mode as "auto" | "own_email" | null) ?? null,
-    status: e.status as "draft" | "sent" | "failed",
+    status: (["draft", "provider_draft", "submitted", "sent", "failed"].includes(e.status) ? e.status : "draft") as
+      | "draft"
+      | "provider_draft"
+      | "submitted"
+      | "sent"
+      | "failed",
+    stage: emailStage(e.status),
+    placement: e.placement === "provider" ? "provider" : "local",
+    mailboxProvider: e.mailboxProvider === "gmail" || e.mailboxProvider === "outlook" ? e.mailboxProvider : null,
+    providerDraftId: e.providerDraftId,
+    providerDraftUrl: e.providerDraftUrl,
+    attemptCount: e.attemptCount ?? 0,
+    syncUncertain: e.syncUncertain ?? false,
+    lastAttemptAt: e.lastAttemptAt?.toISOString() ?? null,
     matchId: e.matchId,
     outreachId: e.outreachId,
     sentAt: e.sentAt?.toISOString() ?? null,
@@ -102,11 +119,13 @@ router.get("/emails/stats", async (req, res) => {
   const week = new Date(Date.now() - 7 * 86400_000);
   const [s] = await db
     .select({
-      sent: sql<number>`count(*) filter (where ${emailsTable.status} = 'sent')::int`,
-      sentToday: sql<number>`count(*) filter (where ${emailsTable.status} = 'sent' and ${emailsTable.sentAt} >= ${today.toISOString()})::int`,
-      sentThisWeek: sql<number>`count(*) filter (where ${emailsTable.status} = 'sent' and ${emailsTable.sentAt} >= ${week.toISOString()})::int`,
-      drafts: sql<number>`count(*) filter (where ${emailsTable.status} <> 'sent')::int`,
-      companies: sql<number>`count(distinct lower(${emailsTable.company})) filter (where ${emailsTable.status} = 'sent')::int`,
+      sent: sql<number>`count(*) filter (where ${emailsTable.status} in ('sent', 'submitted'))::int`,
+      sentToday: sql<number>`count(*) filter (where ${emailsTable.status} in ('sent', 'submitted') and ${emailsTable.sentAt} >= ${today.toISOString()})::int`,
+      sentThisWeek: sql<number>`count(*) filter (where ${emailsTable.status} in ('sent', 'submitted') and ${emailsTable.sentAt} >= ${week.toISOString()})::int`,
+      drafts: sql<number>`count(*) filter (where ${emailsTable.status} in ('draft', 'provider_draft', 'failed'))::int`,
+      localDrafts: sql<number>`count(*) filter (where ${emailsTable.status} in ('draft', 'failed'))::int`,
+      providerDrafts: sql<number>`count(*) filter (where ${emailsTable.status} = 'provider_draft')::int`,
+      companies: sql<number>`count(distinct lower(${emailsTable.company})) filter (where ${emailsTable.status} in ('sent', 'submitted'))::int`,
       autoSent: sql<number>`count(*) filter (where ${emailsTable.status} = 'sent' and ${emailsTable.mode} = 'auto')::int`,
     })
     .from(emailsTable)
@@ -117,6 +136,8 @@ router.get("/emails/stats", async (req, res) => {
       sentToday: s?.sentToday ?? 0,
       sentThisWeek: s?.sentThisWeek ?? 0,
       drafts: s?.drafts ?? 0,
+      localDrafts: s?.localDrafts ?? 0,
+      providerDrafts: s?.providerDrafts ?? 0,
       companies: s?.companies ?? 0,
       autoSent: s?.autoSent ?? 0,
       dailyLimit: DAILY_AUTO_LIMIT,
@@ -147,7 +168,7 @@ router.post("/emails", async (req, res) => {
       and(
         eq(emailsTable.userId, user.id),
         matchId ? eq(emailsTable.matchId, matchId) : eq(emailsTable.outreachId, outreachId!),
-        eq(emailsTable.status, "draft"),
+        inArray(emailsTable.status, ["draft", "provider_draft", "failed"]),
       ),
     );
   if (existing) {
@@ -221,7 +242,7 @@ router.post("/emails", async (req, res) => {
     const t = await tailorForJob(user, cvs[0], answers, pseudoJob, []);
     const body = post.channel === "email" && post.message ? post.message : t.coverNote;
     if (!body) {
-      res.status(400).json({ error: "This post is too weak a fit to write an honest email for." });
+      res.status(400).json({ error: "The message was empty, so no email was saved." });
       return;
     }
     const [created] = await db
@@ -271,8 +292,8 @@ router.patch("/emails/:id", async (req, res) => {
     res.status(404).json({ error: "Email not found." });
     return;
   }
-  if (row.status === "sent") {
-    res.status(409).json({ error: "This email was already sent." });
+  if (emailIsFinal(row.status)) {
+    res.status(409).json({ error: "This email is already recorded as submitted." });
     return;
   }
   const { toEmail, subject, body } = parsed.data;
@@ -291,8 +312,8 @@ router.patch("/emails/:id", async (req, res) => {
 router.delete("/emails/:id", async (req, res) => {
   const { id } = DeleteEmailParams.parse(req.params);
   const row = await own(req, id);
-  if (row && row.status === "sent") {
-    res.status(409).json({ error: "Sent emails stay in your outbox." });
+  if (row && emailIsFinal(row.status)) {
+    res.status(409).json({ error: "Submitted emails stay in your outbox." });
     return;
   }
   await db.delete(emailsTable).where(and(eq(emailsTable.id, id), eq(emailsTable.userId, req.user!.id)));
@@ -320,7 +341,7 @@ router.post("/emails/:id/send", async (req: Request, res: Response) => {
     res.status(404).json({ error: "Email not found." });
     return;
   }
-  if (row.status === "sent") {
+  if (emailIsFinal(row.status)) {
     res.json(detail(row));
     return;
   }
@@ -375,17 +396,41 @@ router.post("/emails/:id/mark-sent", async (req, res) => {
     res.status(404).json({ error: "Email not found." });
     return;
   }
-  if (row.status === "sent") {
+  if (emailIsFinal(row.status)) {
     res.json(detail(row));
     return;
   }
   const [updated] = await db
     .update(emailsTable)
-    .set({ status: "sent", mode: "own_email", sentAt: new Date(), error: null })
+    .set({ status: "submitted", mode: row.mode ?? "own_email", sentAt: new Date(), error: null })
     .where(eq(emailsTable.id, id))
     .returning();
   await logActivity(req.user!.id, "application", `Emailed ${row.company ?? "a recruiter"} about ${row.role} from your own email`);
   res.json(detail(updated));
+});
+
+router.post("/emails/:id/provider-draft", async (req, res) => {
+  const { id } = SaveEmailProviderDraftParams.parse(req.params);
+  const parsed = SaveEmailProviderDraftBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: "Choose Gmail or Outlook." });
+    return;
+  }
+  try {
+    await saveOwnedProviderDraft(req.user!.id, id, parsed.data.provider, parsed.data.acknowledgeUncertain);
+    const row = await own(req, id);
+    if (!row) {
+      res.status(404).json({ error: "Email not found." });
+      return;
+    }
+    res.json(detail(row));
+  } catch (err) {
+    if (err instanceof MailboxError) {
+      res.status(mailboxHttpStatus(err.code)).json({ error: err.message });
+      return;
+    }
+    throw err;
+  }
 });
 
 export default router;

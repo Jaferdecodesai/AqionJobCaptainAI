@@ -6,7 +6,6 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ClerkLoaded, ClerkProvider } from '@clerk/expo';
 import { tokenCache } from '@clerk/expo/token-cache';
 import { setBaseUrl } from '@workspace/api-client-react';
-import { SedgwickAveDisplay_400Regular } from '@expo-google-fonts/sedgwick-ave-display';
 import {
   SpaceGrotesk_400Regular,
   SpaceGrotesk_500Medium,
@@ -17,16 +16,20 @@ import {
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
+import { View } from 'react-native';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
+import { MissingClerkKey } from '@/components/MissingClerkKey';
+import { MobileFixture } from '@/components/MobileFixture';
 import { SecurityProvider } from '@/lib/security';
 import colors from '@/constants/colors';
+import { configuredPublishableKey } from '@workspace/clerk-publishable-key';
 
 SplashScreen.preventAutoHideAsync();
 
 const domain = process.env.EXPO_PUBLIC_DOMAIN;
 if (domain) setBaseUrl(`https://${domain}`);
 
-const publishableKey = process.env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY!;
+const publishableKey = configuredPublishableKey(process.env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY);
 const proxyUrl = process.env.EXPO_PUBLIC_CLERK_PROXY_URL || undefined;
 
 const queryClient = new QueryClient({
@@ -44,7 +47,6 @@ function RootLayoutNav() {
 
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({
-    SedgwickAveDisplay_400Regular,
     SpaceGrotesk_400Regular,
     SpaceGrotesk_500Medium,
     SpaceGrotesk_600SemiBold,
@@ -52,10 +54,21 @@ export default function RootLayout() {
   });
 
   useEffect(() => {
-    if (fontsLoaded || fontError) {
+    if (!publishableKey || fontsLoaded || fontError) {
       SplashScreen.hideAsync();
     }
-  }, [fontsLoaded, fontError]);
+  }, [fontsLoaded, fontError, publishableKey]);
+
+  if (!publishableKey) {
+    return (
+      <SafeAreaProvider>
+        <View style={{ flex: 1, backgroundColor: colors.dark.background }}>
+          <MissingClerkKey />
+          <MobileFixture />
+        </View>
+      </SafeAreaProvider>
+    );
+  }
 
   if (!fontsLoaded && !fontError) return null;
 
@@ -63,18 +76,18 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <ErrorBoundary>
         <QueryClientProvider client={queryClient}>
-          <ClerkProvider publishableKey={publishableKey} tokenCache={tokenCache} proxyUrl={proxyUrl}>
-            <ClerkLoaded>
-              <GestureHandlerRootView style={{ flex: 1, backgroundColor: colors.dark.background }}>
-                <KeyboardProvider>
-                  <SecurityProvider>
-                    <StatusBar style="light" />
+          <GestureHandlerRootView style={{ flex: 1, backgroundColor: colors.dark.background }}>
+            <KeyboardProvider>
+              <SecurityProvider>
+                <StatusBar style="light" />
+                <ClerkProvider publishableKey={publishableKey} tokenCache={tokenCache} proxyUrl={proxyUrl}>
+                  <ClerkLoaded>
                     <RootLayoutNav />
-                  </SecurityProvider>
-                </KeyboardProvider>
-              </GestureHandlerRootView>
-            </ClerkLoaded>
-          </ClerkProvider>
+                  </ClerkLoaded>
+                </ClerkProvider>
+              </SecurityProvider>
+            </KeyboardProvider>
+          </GestureHandlerRootView>
         </QueryClientProvider>
       </ErrorBoundary>
     </SafeAreaProvider>

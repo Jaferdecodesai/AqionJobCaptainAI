@@ -67,7 +67,15 @@ export const visaLabel: Record<string, string> = {
   needs_sponsorship: "Needs sponsorship",
 };
 export const portalLabel: Record<string, string> = { indeed: "Indeed", naukrigulf: "Naukrigulf", bayt: "Bayt", linkedin: "LinkedIn" };
-export const sourceLabel: Record<string, string> = { greenhouse: "Greenhouse", lever: "Lever", ashby: "Ashby" };
+export const sourceLabel: Record<string, string> = {
+  greenhouse: "Greenhouse",
+  lever: "Lever",
+  ashby: "Ashby",
+  linkedin: "LinkedIn",
+  indeed: "Indeed",
+  naukrigulf: "Naukrigulf",
+  bayt: "Bayt",
+};
 export const channelLabel: Record<string, string> = {
   company_site: "Company site", email: "Email", indeed: "Indeed", naukrigulf: "Naukrigulf", bayt: "Bayt", linkedin: "LinkedIn",
 };

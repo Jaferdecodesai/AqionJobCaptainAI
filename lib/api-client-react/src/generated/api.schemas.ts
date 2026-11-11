@@ -64,6 +64,14 @@ export const VisaStatus = {
   needs_sponsorship: 'needs_sponsorship',
 } as const;
 
+export type ProfileScheduleSlotsItem = typeof ProfileScheduleSlotsItem[keyof typeof ProfileScheduleSlotsItem];
+
+
+export const ProfileScheduleSlotsItem = {
+  '09:00': '09:00',
+  '18:00': '18:00',
+} as const;
+
 export interface Profile {
   id: number;
   /** @nullable */
@@ -98,14 +106,28 @@ export interface Profile {
      * @nullable
      */
   autoPrepareScore: number | null;
-  /** Matches below this score are hidden (0-100) */
+  /** Jobs below this score stay in the list */
   minMatchScore: number;
   plan: Plan;
   selectedPortal: Portal | null;
   agentPaused: boolean;
   onboardingComplete: boolean;
+  /** Gulf-time scans that are switched on. Empty means scheduled scans are off. Manual scan still works. */
+  scheduleSlots: ProfileScheduleSlotsItem[];
+  /** In-app alert preference for strong matches. Phone push is separate and not implied. */
+  notifyMatches: boolean;
+  /** In-app alert preference when a mailbox draft is saved. */
+  notifyDrafts: boolean;
   createdAt: string;
 }
+
+export type ProfileInputScheduleSlotsItem = typeof ProfileInputScheduleSlotsItem[keyof typeof ProfileInputScheduleSlotsItem];
+
+
+export const ProfileInputScheduleSlotsItem = {
+  '09:00': '09:00',
+  '18:00': '18:00',
+} as const;
 
 export interface ProfileInput {
   /** @nullable */
@@ -144,6 +166,9 @@ export interface ProfileInput {
   selectedPortal?: Portal | null;
   agentPaused?: boolean;
   onboardingComplete?: boolean;
+  scheduleSlots?: ProfileInputScheduleSlotsItem[];
+  notifyMatches?: boolean;
+  notifyDrafts?: boolean;
 }
 
 export type CvReviewFixesItem = {
@@ -247,6 +272,10 @@ export const JobSource = {
   greenhouse: 'greenhouse',
   lever: 'lever',
   ashby: 'ashby',
+  linkedin: 'linkedin',
+  indeed: 'indeed',
+  naukrigulf: 'naukrigulf',
+  bayt: 'bayt',
 } as const;
 
 export interface Job {
@@ -535,7 +564,7 @@ export const OutreachKind = {
 } as const;
 
 /**
- * none when the fit is too weak to draft
+ * none only when no message was written
  */
 export type OutreachChannel = typeof OutreachChannel[keyof typeof OutreachChannel];
 
@@ -574,7 +603,7 @@ export interface Outreach {
   gaps: string[];
   /** Client or post risk flags */
   flags: string[];
-  /** none when the fit is too weak to draft */
+  /** none only when no message was written */
   channel: OutreachChannel;
   /** @nullable */
   subject: string | null;
@@ -614,13 +643,45 @@ export interface OutreachUpdate {
   message?: string | null;
 }
 
+/**
+ * draft is local only. provider_draft is in the customer mailbox and has not been sent. submitted means the customer confirmed they sent it. sent is a JobCaptain-address send. failed is a save or send that did not succeed.
+ */
 export type EmailStatus = typeof EmailStatus[keyof typeof EmailStatus];
 
 
 export const EmailStatus = {
   draft: 'draft',
+  provider_draft: 'provider_draft',
+  submitted: 'submitted',
   sent: 'sent',
   failed: 'failed',
+} as const;
+
+export type EmailStage = typeof EmailStage[keyof typeof EmailStage];
+
+
+export const EmailStage = {
+  local_draft: 'local_draft',
+  provider_draft: 'provider_draft',
+  submitted: 'submitted',
+  sent_by_jobcaptain: 'sent_by_jobcaptain',
+  failed: 'failed',
+} as const;
+
+export type EmailPlacement = typeof EmailPlacement[keyof typeof EmailPlacement];
+
+
+export const EmailPlacement = {
+  local: 'local',
+  provider: 'provider',
+} as const;
+
+export type MailboxProvider = typeof MailboxProvider[keyof typeof MailboxProvider];
+
+
+export const MailboxProvider = {
+  gmail: 'gmail',
+  outlook: 'outlook',
 } as const;
 
 export type EmailMode = typeof EmailMode[keyof typeof EmailMode];
@@ -643,6 +704,24 @@ export interface EmailSummary {
   attachmentName: string;
   mode: EmailMode | null;
   status: EmailStatus;
+  stage: EmailStage;
+  placement: EmailPlacement;
+  mailboxProvider: MailboxProvider | null;
+  /**
+     * Provider draft id. Not a token.
+     * @nullable
+     */
+  providerDraftId: string | null;
+  /**
+     * Link to the mailbox drafts folder or the provider draft.
+     * @nullable
+     */
+  providerDraftUrl: string | null;
+  attemptCount: number;
+  /** True when a provider call may have saved a draft even though the response was lost. Another draft is not created until the customer confirms. */
+  syncUncertain: boolean;
+  /** @nullable */
+  lastAttemptAt: string | null;
   /** @nullable */
   matchId: number | null;
   /** @nullable */
@@ -697,11 +776,79 @@ export interface EmailUpdate {
   body?: string;
 }
 
+export interface ProviderDraftInput {
+  provider: MailboxProvider;
+  /** Set true only after the customer has checked the mailbox Drafts folder. */
+  acknowledgeUncertain?: boolean;
+}
+
+export type MailboxConnectInputClient = typeof MailboxConnectInputClient[keyof typeof MailboxConnectInputClient];
+
+
+export const MailboxConnectInputClient = {
+  web: 'web',
+  mobile: 'mobile',
+} as const;
+
+export interface MailboxConnectInput {
+  client: MailboxConnectInputClient;
+}
+
+export interface MailboxConnectStart {
+  authorizeUrl: string;
+  provider: MailboxProvider;
+}
+
+export type MailboxConnectionStatus = typeof MailboxConnectionStatus[keyof typeof MailboxConnectionStatus];
+
+
+export const MailboxConnectionStatus = {
+  disconnected: 'disconnected',
+  connected: 'connected',
+  needs_reauth: 'needs_reauth',
+  error: 'error',
+} as const;
+
+export interface MailboxConnection {
+  provider: MailboxProvider;
+  /** False when the server is missing OAuth credentials or the encryption key. */
+  configured: boolean;
+  /** Environment variable names only. Never values. */
+  missingConfig: string[];
+  status: MailboxConnectionStatus;
+  /** @nullable */
+  accountEmail: string | null;
+  scopes: string[];
+  /** @nullable */
+  connectedAt: string | null;
+  /** @nullable */
+  lastError: string | null;
+  draftsSaved: number;
+  canCreateDrafts: boolean;
+  /** True only after this environment has saved at least one real provider draft for this mailbox. */
+  liveDraftVerified: boolean;
+  note: string;
+}
+
+export interface MailboxAuditEvent {
+  id: number;
+  provider: MailboxProvider | null;
+  action: string;
+  detail: string;
+  /** @nullable */
+  emailId: number | null;
+  createdAt: string;
+}
+
 export interface EmailStats {
   sent: number;
   sentToday: number;
   sentThisWeek: number;
   drafts: number;
+  /** Drafts that exist only in JobCaptain */
+  localDrafts: number;
+  /** Drafts saved in the customer mailbox and not marked submitted */
+  providerDrafts: number;
   companies: number;
   autoSent: number;
   dailyLimit: number;
@@ -756,6 +903,7 @@ export type ConnectionKey = typeof ConnectionKey[keyof typeof ConnectionKey];
 export const ConnectionKey = {
   company_sites: 'company_sites',
   gmail: 'gmail',
+  outlook: 'outlook',
   indeed: 'indeed',
   naukrigulf: 'naukrigulf',
   bayt: 'bayt',
@@ -770,6 +918,11 @@ export const ConnectionState = {
   active: 'active',
   available_soon: 'available_soon',
   not_in_plan: 'not_in_plan',
+  connected: 'connected',
+  disconnected: 'disconnected',
+  needs_reauth: 'needs_reauth',
+  not_configured: 'not_configured',
+  error: 'error',
 } as const;
 
 export type ConnectionMode = typeof ConnectionMode[keyof typeof ConnectionMode];
@@ -806,6 +959,14 @@ export interface Employer {
   lastScannedAt: string | null;
 }
 
+export type DashboardSummaryScheduleSlotsItem = typeof DashboardSummaryScheduleSlotsItem[keyof typeof DashboardSummaryScheduleSlotsItem];
+
+
+export const DashboardSummaryScheduleSlotsItem = {
+  '09:00': '09:00',
+  '18:00': '18:00',
+} as const;
+
 export type DashboardSummarySetupChecklistItem = {
   key: string;
   label: string;
@@ -834,6 +995,9 @@ export interface DashboardSummary {
   /** @nullable */
   lastRunAt: string | null;
   nextRunAt: string;
+  /** False when the customer has switched off both Gulf-time slots. */
+  scheduleEnabled: boolean;
+  scheduleSlots: DashboardSummaryScheduleSlotsItem[];
   runInProgress: boolean;
   agentPaused: boolean;
   setupChecklist: DashboardSummarySetupChecklistItem[];

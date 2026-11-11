@@ -34,7 +34,7 @@ function ReqRow({ r, i }: { r: Requirement; i: number }) {
             {r.evidence}
           </blockquote>
         ) : (
-          <p className="rounded-[12px] bg-[#F5F5F6] px-3 py-2 text-[12.5px] text-dim">No line in your CV shows this. HireHunt will not claim it.</p>
+          <p className="rounded-[12px] bg-[#F5F5F6] px-3 py-2 text-[12.5px] text-dim">No line in your CV shows this. JobCaptain will not claim it.</p>
         )}
       </div>
     </motion.li>

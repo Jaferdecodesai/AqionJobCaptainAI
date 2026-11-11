@@ -3,15 +3,15 @@ import cors from "cors";
 import helmet from "helmet";
 import pinoHttp from "pino-http";
 import { clerkMiddleware } from "@clerk/express";
-import { publishableKeyFromHost } from "@clerk/shared/keys";
+import { configuredPublishableKey } from "@workspace/clerk-publishable-key";
 import {
   CLERK_PROXY_PATH,
   clerkProxyMiddleware,
-  getClerkProxyHost,
 } from "./middlewares/clerkProxyMiddleware";
 import router from "./routes";
 import { logger } from "./lib/logger";
 import { apiLimiter } from "./middlewares/rateLimits";
+import { localPreviewEnabled } from "./lib/localPreview";
 
 const app: Express = express();
 
@@ -52,6 +52,15 @@ const allowedHosts = new Set(
     .map((h) => h?.trim().toLowerCase())
     .filter((h): h is string => !!h),
 );
+for (const origin of (process.env.ALLOWED_WEB_ORIGINS ?? "").split(",")) {
+  const value = origin.trim();
+  if (!value) continue;
+  try {
+    allowedHosts.add(new URL(value).hostname.toLowerCase());
+  } catch {
+    allowedHosts.add(value.toLowerCase());
+  }
+}
 function originAllowed(origin: string): boolean {
   try {
     const host = new URL(origin).hostname.toLowerCase();
@@ -59,7 +68,8 @@ function originAllowed(origin: string): boolean {
       allowedHosts.has(host) ||
       host === "aqionlabs.ai" ||
       host.endsWith(".aqionlabs.ai") ||
-      host === "localhost"
+      host === "localhost" ||
+      host === "127.0.0.1"
     );
   } catch {
     return false;
@@ -83,14 +93,10 @@ app.use("/api", apiLimiter);
 app.use(express.json({ limit: "8mb" }));
 app.use(express.urlencoded({ extended: true }));
 
-app.use(
-  clerkMiddleware((req) => ({
-    publishableKey: publishableKeyFromHost(
-      getClerkProxyHost(req) ?? "",
-      process.env.CLERK_PUBLISHABLE_KEY,
-    ),
-  })),
-);
+const publishableKey = configuredPublishableKey(process.env.CLERK_PUBLISHABLE_KEY);
+if (!localPreviewEnabled()) {
+  app.use(clerkMiddleware(publishableKey ? { publishableKey } : {}));
+}
 
 app.use("/api", router);
 

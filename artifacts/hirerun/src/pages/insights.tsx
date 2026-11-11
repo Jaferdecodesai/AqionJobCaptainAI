@@ -17,7 +17,7 @@ export default function InsightsPage() {
 
   return (
     <div>
-      <PageHeader eyebrow="Insights" title={<>What the market <span className="serif">keeps asking for</span>.</>} sub="Built from every job HireHunt has scored for you. Use it to sharpen your CV, never to pad it." actions={<Link href="/app/profile" className="hr-btn hr-btn-primary" data-testid="link-check-cv"><ScanSearch size={14} /> Check CV</Link>} />
+      <PageHeader eyebrow="Insights" title={<>What the market <span className="serif">keeps asking for</span>.</>} sub="Built from every job JobCaptain has scored for you. Use it to sharpen your CV, never to pad it." actions={<Link href="/app/profile" className="hr-btn hr-btn-primary" data-testid="link-check-cv"><ScanSearch size={14} /> Check CV</Link>} />
       {q.isLoading ? (
         <div className="grid gap-4"><Skel className="h-28 rounded-[24px]" /><Skel className="h-96 rounded-[24px]" /></div>
       ) : q.isError || !d ? (

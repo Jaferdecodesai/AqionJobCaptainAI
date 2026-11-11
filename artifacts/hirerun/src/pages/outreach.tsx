@@ -11,18 +11,18 @@ import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 
 const POST_STEPS = ["Reading the post", "Checking each ask against your CV", "Scoring fit out of 100", "Finding a contact email", "Drafting a short, honest message"];
-const FREE_STEPS = ["Reading the job and client details", "Checking client history for red flags", "Rating the job out of 10", "Writing a proposal only if it rates 7+", "Preparing client-call notes"];
+const FREE_STEPS = ["Reading the job and client details", "Checking client history for red flags", "Rating the job out of 10", "Writing a short proposal", "Preparing client-call notes"];
 
 const kinds: Record<OutreachKind, { title: string; sub: string; ph: string; icon: typeof Megaphone }> = {
   hiring_post: {
     title: "Hiring post",
-    sub: "Paste a LinkedIn-style \"we are hiring\" post. HireHunt scores your fit and drafts an email (if the post has an address) or a short DM.",
+    sub: "Paste a LinkedIn-style \"we are hiring\" post. JobCaptain scores your fit and drafts an email (if the post has an address) or a short DM.",
     ph: "Paste the full post here, including any email address it mentions...",
     icon: Megaphone,
   },
   freelance: {
     title: "Freelance job",
-    sub: "Paste an Upwork-style job with the client details. HireHunt rates it 1 to 10 with client red flags, and only writes a proposal at 7 or above.",
+    sub: "Paste an Upwork-style job with the client details. JobCaptain rates it 1 to 10 with client red flags, and writes a short proposal either way.",
     ph: "Paste the job description plus client info: location, spend, hire rate, reviews, payment verified...",
     icon: Briefcase,
   },
@@ -109,7 +109,7 @@ export default function OutreachPage() {
         ) : q.isError ? (
           <ErrorState onRetry={() => q.refetch()} />
         ) : !list.length ? (
-          <Empty icon={<Megaphone size={22} />} title={q.data?.length ? "Nothing in this view." : "No outreach yet."} body="Paste a hiring post or a freelance job above. HireHunt scores it first and only drafts when you are a genuine fit." />
+          <Empty icon={<Megaphone size={22} />} title={q.data?.length ? "Nothing in this view." : "No outreach yet."} body="Paste a hiring post or a freelance job above. JobCaptain scores it and drafts a message you can send." />
         ) : (
           <div className="grid gap-4 lg:grid-cols-[360px_1fr]">
             <div className="grid content-start gap-2" data-testid="list-outreach">

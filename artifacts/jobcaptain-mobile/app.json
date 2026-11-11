@@ -7,11 +7,11 @@
     "icon": "./assets/images/icon.png",
     "scheme": "jobcaptain-mobile",
     "userInterfaceStyle": "dark",
-    "backgroundColor": "#0B0A10",
+    "backgroundColor": "#101014",
     "splash": {
       "image": "./assets/images/emblem.png",
       "resizeMode": "contain",
-      "backgroundColor": "#0B0A10"
+      "backgroundColor": "#101014"
     },
     "ios": {
       "supportsTablet": false,
@@ -26,7 +26,7 @@
     "android": {
       "package": "ai.aqionlabs.jobcaptain",
       "allowBackup": false,
-      "backgroundColor": "#0B0A10",
+      "backgroundColor": "#101014",
       "permissions": ["USE_BIOMETRIC", "USE_FINGERPRINT"],
       "blockedPermissions": [
         "android.permission.ACCESS_COARSE_LOCATION",

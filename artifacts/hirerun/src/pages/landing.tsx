@@ -85,7 +85,7 @@ function HeroPreview() {
 }
 
 const steps = [
-  { t: "09:00", h: "Find", b: "Twice a day HireHunt reads UAE employers' own career sites for roles in your cities. Job portals are added as each connection goes live.", icon: ScanSearch },
+  { t: "09:00", h: "Find", b: "Twice a day JobCaptain reads UAE employers' own career sites for roles in your cities. Job portals are added as each connection goes live.", icon: ScanSearch },
   { t: "09:03", h: "Score", b: "Every requirement is checked against your CV. Must-haves weigh 70%, nice-to-haves 30%. Each match lands in a bucket: apply now, tailor first, stretch or skip.", icon: FileCheck2 },
   { t: "09:05", h: "Prepare", b: "Strong matches get a tailored CV, cover letter and form answers, built only from what you have done. Unknown facts become questions for you.", icon: Sparkles },
   { t: "Coffee", h: "Decide", b: "You approve or skip. Approved roles go to your tracker with the link to apply. Nothing is sent without you.", icon: Check },
@@ -96,7 +96,7 @@ const faqs = [
   ["Does it apply for me?", "It prepares everything and keeps a tracker, but you press submit. You stay in control of every application that carries your name."],
   ["Which cities and portals?", "Dubai, Abu Dhabi, Sharjah and the other emirates you choose. Company career sites are live today. LinkedIn, Indeed, Bayt and Naukrigulf are on the plans and show their real status in Connections as each one opens."],
   ["What counts as an application?", "Each prepared application or outreach email counts toward the 20-a-day limit on your plan. Scanning and scoring do not."],
-  ["Can I use more than one CV?", "Yes. Upload a CV per direction, say finance and operations, and HireHunt picks the best one for each role and tracks how each performs."],
+  ["Can I use more than one CV?", "Yes. Upload a CV per direction, say finance and operations, and JobCaptain picks the best one for each role and tracks how each performs."],
 ];
 
 export default function Landing() {
@@ -116,7 +116,7 @@ export default function Landing() {
             Automate your UAE Job Search using <span className="serif">Agentic AI</span>
           </motion.h1>
           <motion.p initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.12 }} className="mt-6 max-w-[540px] text-[16px] leading-[24px] text-[#36363B]">
-            HireHunt tracks openings across LinkedIn, Naukrigulf, Indeed, and Bayt, matches them to your CV, and drafts tailored applications. Wake up to a curated shortlist—approve in seconds or let automation handle the rest.
+            JobCaptain tracks openings across LinkedIn, Naukrigulf, Indeed, and Bayt, matches them to your CV, and drafts tailored applications. Wake up to a curated shortlist—approve in seconds or let automation handle the rest.
           </motion.p>
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.2 }} className="mt-8 flex flex-wrap items-center gap-3 md:mt-9">
             <Link href="/sign-up" className="hr-btn hr-btn-glow hr-btn-lg max-sm:w-full" data-testid="link-hero-sign-up">Start your job run <ArrowRight size={16} /></Link>
@@ -142,10 +142,10 @@ export default function Landing() {
               </ul>
             </motion.div>
             <motion.div {...rise} className="hr-card p-8 md:p-10">
-              <div className="eyebrow">HireHunt</div>
+              <div className="eyebrow">JobCaptain</div>
               <h2 className="mt-4 text-[24px] leading-[32px] md:text-[32px] md:leading-[40px]">Fewer, better, <span className="serif-mint">all true</span>.</h2>
               <ul className="mt-6 grid gap-2.5 text-[14px]">
-                {["Only roles that clear your score threshold", "Each claim backed by a line in your CV", "Gaps stated plainly, never hidden"].map((t) => <li key={t} className="flex gap-2.5"><Check size={15} className="mt-0.5 shrink-0 text-mint" />{t}</li>)}
+                {["Every scored role stays in your list", "Each claim backed by a line in your CV", "Gaps stated plainly, never hidden"].map((t) => <li key={t} className="flex gap-2.5"><Check size={15} className="mt-0.5 shrink-0 text-mint" />{t}</li>)}
               </ul>
             </motion.div>
           </div>
@@ -199,7 +199,7 @@ export default function Landing() {
                 <span className="mt-0.5 h-5 w-5 shrink-0 rounded-full" style={{ background: st === "met" ? "#DCF8E3" : st === "partial" ? "#FFEEC8" : "#E6E8FF" }} />
                 <div className="min-w-0 text-[13px]">
                   <div><span className="font-medium">{sk}</span> <span className="text-[9.5px] text-dim">{ty}</span></div>
-                  <div className="mt-0.5 text-[12px] text-dim">{ev ? `"${ev}"` : "No line in your CV shows this. HireHunt will not claim it."}</div>
+                  <div className="mt-0.5 text-[12px] text-dim">{ev ? `"${ev}"` : "No line in your CV shows this. JobCaptain will not claim it."}</div>
                 </div>
               </div>
             ))}
@@ -233,10 +233,10 @@ export default function Landing() {
           <div>
             <div className="eyebrow !text-[#9D99FF]">Outreach</div>
             <h2 className="mt-4 text-[32px] leading-[40px] md:text-[36px] md:leading-[44px]">For jobs that never reach a careers page.</h2>
-            <p className="mt-5 text-[14.5px] leading-relaxed text-[#C6C6CC]">Paste a "we are hiring" post and get a fit score out of 100 with a short email or DM. Paste a freelance job and get a 1 to 10 rating with client red flags. A proposal is written only at 7 or above.</p>
+            <p className="mt-5 text-[14.5px] leading-relaxed text-[#C6C6CC]">Paste a "we are hiring" post and get a fit score out of 100 with a short email or DM. Paste a freelance job and get a 1 to 10 rating with client red flags. A proposal is written either way.</p>
           </div>
           <div className="grid gap-2">
-            {[["Hiring post", "Fit 82/100 · email draft ready"], ["Freelance job", "Rated 5/10 · no proposal, two red flags"], ["Freelance job", "Rated 8/10 · proposal and call prep"]].map(([a, b]) => (
+            {[["Hiring post", "Fit 82/100 · email draft ready"], ["Freelance job", "Rated 5/10 · proposal ready"], ["Freelance job", "Rated 8/10 · proposal and call prep"]].map(([a, b]) => (
               <div key={b} className="flex items-center gap-3 rounded-[16px] border border-white/10 bg-white/[0.06] p-4">
                 <span className="grid h-9 w-9 place-items-center rounded-full bg-indigo text-white"><Megaphone size={15} /></span>
                 <div><div className="text-[10.5px] text-[#9D9EA4]">{a}</div><div className="text-[13.5px]">{b}</div></div>

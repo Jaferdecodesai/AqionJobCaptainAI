@@ -8,6 +8,7 @@ import { Chip, CopyButton, Field, ScoreRing } from "@/components/hr";
 import { InterviewPrepView } from "@/components/match/kit";
 import { useRefresh, errMsg } from "@/lib/api";
 import { ago } from "@/lib/format";
+import { isLowFitOutreach, LOW_FIT_NOTE } from "@/lib/fit";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 
@@ -45,6 +46,7 @@ export function OutreachDetail({ o, onDeleted }: { o: Outreach; onDeleted?: () =
   const dirty = subject !== (o.subject ?? "") || message !== (o.message ?? "");
   const hasDraft = o.channel !== "none";
   const isFreelance = o.kind === "freelance";
+  const lowFit = isLowFitOutreach(o.score, o.scoreScale);
 
   const patch = (data: { status?: OutreachUpdateStatus; subject?: string | null; message?: string | null }, msg: string) =>
     update.mutate({ id: o.id, data }, {
@@ -78,6 +80,7 @@ export function OutreachDetail({ o, onDeleted }: { o: Outreach; onDeleted?: () =
           </div>
         </div>
         <p className="mt-4 text-[14px] leading-relaxed">{o.verdict}</p>
+        {lowFit && <p className="mt-3 text-[12.5px] leading-relaxed text-dim" data-testid="note-low-fit">{LOW_FIT_NOTE}</p>}
         <div className="mt-4 grid gap-4 md:grid-cols-2">
           {o.strengths.length > 0 && <ul className="grid gap-1.5 text-[12.5px]">{o.strengths.map((s) => <li key={s} className="flex gap-2"><Check size={13} className="mt-0.5 shrink-0 text-mint" />{s}</li>)}</ul>}
           {o.gaps.length > 0 && <ul className="grid gap-1.5 text-[12.5px] text-dim">{o.gaps.map((s) => <li key={s} className="flex gap-2"><span className="mt-[6px] h-1.5 w-1.5 shrink-0 rounded-full bg-amber" />{s}</li>)}</ul>}
@@ -114,12 +117,7 @@ export function OutreachDetail({ o, onDeleted }: { o: Outreach; onDeleted?: () =
           </div>
         </div>
       ) : (
-        <div className="rounded-[18px] border border-dashed border-[#DEDEE2] bg-white/60 p-6 text-center" data-testid="text-outreach-no-draft">
-          <div className="font-display text-[16px]">No draft written.</div>
-          <p className="mx-auto mt-1.5 max-w-md text-[13px] text-dim">
-            {isFreelance ? "This job scored under 7 out of 10, so HireHunt did not write a proposal. Your time is better spent elsewhere." : "The fit is too weak to reach out honestly, so HireHunt did not write a message."}
-          </p>
-        </div>
+        <p className="text-[12.5px] leading-relaxed text-dim" data-testid="text-outreach-no-draft">No message was written for this one.</p>
       )}
 
       {o.prep && (

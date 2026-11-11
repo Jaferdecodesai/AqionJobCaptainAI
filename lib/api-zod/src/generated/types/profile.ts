@@ -7,6 +7,7 @@
  */
 import type { Plan } from './plan';
 import type { Portal } from './portal';
+import type { ProfileScheduleSlotsItem } from './profileScheduleSlotsItem';
 import type { Seniority } from './seniority';
 import type { VisaStatus } from './visaStatus';
 import type { WorkMode } from './workMode';
@@ -45,11 +46,17 @@ export interface Profile {
      * @nullable
      */
   autoPrepareScore: number | null;
-  /** Matches below this score are hidden (0-100) */
+  /** Jobs below this score stay in the list */
   minMatchScore: number;
   plan: Plan;
   selectedPortal: Portal | null;
   agentPaused: boolean;
   onboardingComplete: boolean;
+  /** Gulf-time scans that are switched on. Empty means scheduled scans are off. Manual scan still works. */
+  scheduleSlots: ProfileScheduleSlotsItem[];
+  /** In-app alert preference for strong matches. Phone push is separate and not implied. */
+  notifyMatches: boolean;
+  /** In-app alert preference when a mailbox draft is saved. */
+  notifyDrafts: boolean;
   createdAt: Date;
 }

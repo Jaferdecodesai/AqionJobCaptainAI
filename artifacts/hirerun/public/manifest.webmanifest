@@ -1,6 +1,6 @@
 {
-  "name": "HireHunt",
-  "short_name": "HireHunt",
+  "name": "JobCaptain",
+  "short_name": "JobCaptain",
   "description": "Your truthful AI job agent for the UAE.",
   "start_url": "./",
   "scope": "./",

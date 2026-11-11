@@ -16,12 +16,14 @@ import { useQueryClient } from "@tanstack/react-query";
 import { AiProgress, BucketBadge, Card, CheckBurst, Chip, CompanyBadge, CopyButton, Empty, ErrorState, ScoreRing, Segmented, Skel, useElapsed } from "@/components/hr";
 import { QuestionCard } from "@/components/question-card";
 import { MustHaves, PrepFlags } from "@/components/match-card";
+import { LowFitNote } from "@/components/low-fit-note";
 import { ScoreBreakdown } from "@/components/match/score-breakdown";
 import { TailoredCvView } from "@/components/match/tailored-cv";
 import { CoverLetter, FormAnswers, InterviewPrepView, KeywordCheckList } from "@/components/match/kit";
 import { ago, gulfDateTime, sourceLabel, workModeLabel } from "@/lib/format";
 import { useRefresh, errMsg, errStatus } from "@/lib/api";
 import { useToast } from "@/hooks/use-toast";
+import { HistoryNote } from "@/components/history-board";
 
 const TAILOR_STEPS = ["Re-reading your CV", "Ordering experience for this role", "Rewriting bullets you can back up", "Writing the cover letter", "Truth-checking every line"];
 const KIT_STEPS = ["Reading the posting's form questions", "Looking up your answers bank", "Pulling facts from your CV and profile", "Marking anything it cannot know", "Checking ATS keywords"];
@@ -73,6 +75,13 @@ export default function MatchDetailPage() {
     toast({ title, description: desc });
   };
   const doTailor = () => tailor.mutate({ id }, { onSuccess: onDetail("Tailored CV ready", "Every line traces back to your CV or your answers."), onError: (e) => toast({ title: "Could not tailor this one", description: errMsg(e) }) });
+  const doTailorApply = () => tailor.mutate({ id }, {
+    onSuccess: () => approve.mutate({ id }, {
+      onSuccess: () => { setApprovedFlash(true); setTimeout(() => setApprovedFlash(false), 1600); refresh("match", "matches", "summary", "activity", "applications", "insights"); toast({ title: "Tailored and ready to apply", description: "It is in your tracker, ready for you to submit." }); },
+      onError: (e) => toast({ title: "Could not apply", description: errMsg(e) }),
+    }),
+    onError: (e) => toast({ title: "Could not tailor this one", description: errMsg(e) }),
+  });
   const doKit = () => kit.mutate({ id }, { onSuccess: onDetail("Application kit ready", "Check the answers marked No info before you apply."), onError: (e) => toast({ title: "Could not build the kit", description: errMsg(e) }) });
   const doPrep = () => prep.mutate({ id }, { onSuccess: onDetail("Interview prep ready", "Built from your real experience."), onError: (e) => toast({ title: "Could not prepare", description: errMsg(e) }) });
   const doApprove = () =>
@@ -91,6 +100,7 @@ export default function MatchDetailPage() {
   return (
     <div>
       <Link href="/app/approvals" className="no-print mb-5 hidden items-center lg:inline-flex gap-1.5 text-[11px] text-dim hover:text-text" data-testid="link-back-approvals"><ArrowLeft size={13} /> Approvals</Link>
+      <HistoryNote matchId={id} />
 
       <div className="hr-shell no-print hr-rise">
         <Card className="relative overflow-hidden p-5 md:p-8">
@@ -98,7 +108,7 @@ export default function MatchDetailPage() {
             <CompanyBadge name={m.job.company} size={52} />
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
-                <BucketBadge bucket={m.bucket} />
+                {m.bucket !== "skip" && <BucketBadge bucket={m.bucket} />}
                 <MustHaves met={m.mustHavesMet} total={m.mustHavesTotal} />
               </div>
               <h1 className="mt-2 text-[22px] leading-tight md:text-[28px]" data-testid="text-job-title">{m.job.title}</h1>
@@ -121,6 +131,7 @@ export default function MatchDetailPage() {
             <ScoreRing score={m.score} size={88} stroke={6} />
           </div>
           <p className="mt-6 max-w-3xl text-[15px] leading-relaxed">{m.verdict}</p>
+          <LowFitNote score={m.score} pending={tailor.isPending || approve.isPending} onApply={doTailorApply} />
           <div className="mt-4"><PrepFlags m={m} /></div>
           <div className="mt-6 flex flex-wrap items-center gap-2 border-t border-line pt-5">
             <a href={m.job.url} target="_blank" rel="noreferrer" className="hr-btn hr-btn-outline" data-testid="link-original-posting">Original posting <ExternalLink size={13} /></a>
@@ -151,7 +162,7 @@ export default function MatchDetailPage() {
 
       {openQs.length > 0 && (
         <div className="no-print mt-6">
-          <div className="eyebrow mb-3 px-1">HireHunt needs {openQs.length === 1 ? "one fact" : `${openQs.length} facts`} from you</div>
+          <div className="eyebrow mb-3 px-1">JobCaptain needs {openQs.length === 1 ? "one fact" : `${openQs.length} facts`} from you</div>
           <div className="grid gap-3 md:grid-cols-2">{openQs.map((x) => <QuestionCard key={x.id} q={x} showJob={false} />)}</div>
         </div>
       )}
@@ -200,7 +211,7 @@ export default function MatchDetailPage() {
                     <div className="no-print"><div className="mb-2 flex justify-between"><span className="eyebrow">Summary</span><CopyButton text={m.tailoredSummary} /></div><p className="text-[14px] leading-relaxed">{m.tailoredSummary}</p></div>
                   )}
                 </div>
-              ) : <Nothing body="Ask for a tailored CV and HireHunt writes a version of your CV aimed at this role, plus a short cover letter. Nothing it cannot back up." />}
+              ) : <Nothing body="Ask for a tailored CV and JobCaptain writes a version of your CV aimed at this role, plus a short cover letter. Nothing it cannot back up." />}
             </Panel>
           )}
 
@@ -228,7 +239,7 @@ export default function MatchDetailPage() {
               sub="A 30-second intro, talking points, likely questions and what to ask them."
               action={<button className="hr-btn hr-btn-sm hr-btn-primary" onClick={doPrep} disabled={aiBusy} data-testid="button-prepare-interview"><MessageSquareText size={13} /> {prep.isPending ? "Preparing..." : m.interviewPrep ? "Prepare again" : "Prepare for interview"}</button>}
             >
-              {prep.isPending ? <AiProgress steps={PREP_STEPS} elapsed={prepS} /> : m.interviewPrep ? <InterviewPrepView prep={m.interviewPrep} /> : <Nothing body="Got a call booked? HireHunt prepares you from your real experience, not a script." />}
+              {prep.isPending ? <AiProgress steps={PREP_STEPS} elapsed={prepS} /> : m.interviewPrep ? <InterviewPrepView prep={m.interviewPrep} /> : <Nothing body="Got a call booked? JobCaptain prepares you from your real experience, not a script." />}
             </Panel>
           )}
 

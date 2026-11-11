@@ -37,6 +37,9 @@ export function serializeProfile(u: User) {
     selectedPortal: u.selectedPortal,
     agentPaused: u.agentPaused,
     onboardingComplete: u.onboardingComplete,
+    scheduleSlots: u.scheduleSlots,
+    notifyMatches: u.notifyMatches,
+    notifyDrafts: u.notifyDrafts,
     createdAt: u.createdAt.toISOString(),
   };
 }

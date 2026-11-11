@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" fill="none" role="img" aria-label="JobCaptain">
   <rect width="64" height="64" rx="16" fill="#18181A"/>
-  <rect x="0.5" y="0.5" width="63" height="63" rx="15.5" stroke="#36363B"/>
-  <g transform="rotate(-13 32 32)">
-    <path d="M17 48 30 15h12l-6.5 14.5H50L36.5 50h-11l7.5-12.5h-8L20 48Z" fill="#673DE6"/>
-    <circle cx="47" cy="17" r="3.5" fill="#9D99FF"/>
-  </g>
+  <path d="M10 42c2.6-14 10-19 22-19s19.4 5 22 19c-6 2.2-13 3.6-22 3.6S16 44.2 10 42Z" fill="#673DE6"/>
+  <path d="M8 40.5h48c1.4 6.4-2.2 11.6-10.6 13.6H18.6C10.2 52.1 6.6 46.9 8 40.5Z" fill="#8B6CFF"/>
+  <rect x="16" y="38" width="32" height="4" rx="1" fill="#D6F25C"/>
+  <circle cx="32" cy="30" r="5.2" fill="#18181A"/>
+  <path d="M32 26.2 33.2 29h3.1l-2.5 1.8.9 2.9L32 31.9l-2.7 1.8.9-2.9L27.7 29h3.1L32 26.2Z" fill="#D6F25C"/>
 </svg>

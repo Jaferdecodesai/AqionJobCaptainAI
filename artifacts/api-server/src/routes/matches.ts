@@ -37,6 +37,7 @@ import {
   serializeQuestion,
 } from "../lib/serialize";
 import { logActivity } from "../lib/activity";
+import { releaseAutoSkipped } from "../lib/releaseAutoSkipped";
 import {
   approve,
   loadMatch,
@@ -90,6 +91,7 @@ async function matchDetail(userId: number, id: number) {
 router.get("/matches", async (req, res) => {
   const { status } = ListMatchesQueryParams.parse(req.query);
   const userId = req.user!.id;
+  await releaseAutoSkipped(userId);
   const rows = await db
     .select({ m: matchesTable, j: jobsTable, cvLabel: cvsTable.label })
     .from(matchesTable)

@@ -28,7 +28,7 @@ export interface Outreach {
   gaps: string[];
   /** Client or post risk flags */
   flags: string[];
-  /** none when the fit is too weak to draft */
+  /** none only when no message was written */
   channel: OutreachChannel;
   /** @nullable */
   subject: string | null;

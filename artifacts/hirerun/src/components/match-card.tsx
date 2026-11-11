@@ -2,8 +2,9 @@ import { useState } from "react";
 import { Link } from "wouter";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight, Check, CircleHelp, ExternalLink, FileCheck2, MapPin, MessageSquareText, Sparkles, WandSparkles, X } from "lucide-react";
-import { useApproveMatch, useSkipMatch, type Match } from "@workspace/api-client-react";
+import { useApproveMatch, useSkipMatch, useTailorMatch, type Match } from "@workspace/api-client-react";
 import { BucketBadge, CheckBurst, Chip, CompanyBadge, ScoreRing } from "@/components/hr";
+import { LowFitNote } from "@/components/low-fit-note";
 import { ago, workModeLabel } from "@/lib/format";
 import { useRefresh, errMsg } from "@/lib/api";
 import { useToast } from "@/hooks/use-toast";
@@ -41,6 +42,7 @@ export function PrepFlags({ m }: { m: Match }) {
 export function MatchCard({ m, index = 0 }: { m: Match; index?: number }) {
   const approve = useApproveMatch();
   const skip = useSkipMatch();
+  const tailor = useTailorMatch();
   const refresh = useRefresh();
   const { toast } = useToast();
   const [done, setDone] = useState<null | "approved" | "skipped">(null);
@@ -49,8 +51,15 @@ export function MatchCard({ m, index = 0 }: { m: Match; index?: number }) {
     setDone(kind);
     setTimeout(() => refresh("matches", "summary", "activity", "applications", "match", "insights"), kind === "approved" ? 750 : 280);
   };
-  const busy = approve.isPending || skip.isPending || !!done;
+  const busy = approve.isPending || skip.isPending || tailor.isPending || !!done;
   const onApprove = () => approve.mutate({ id: m.id }, { onSuccess: () => { after("approved"); toast({ title: "Approved", description: `${m.job.title} at ${m.job.company} is in your tracker.` }); }, onError: (e) => toast({ title: "Could not approve", description: errMsg(e) }) });
+  const onTailorApply = () => tailor.mutate({ id: m.id }, {
+    onSuccess: () => approve.mutate({ id: m.id }, {
+      onSuccess: () => { after("approved"); toast({ title: "Tailored and ready to apply", description: `${m.job.title} at ${m.job.company} is in your tracker.` }); },
+      onError: (e) => toast({ title: "Could not apply", description: errMsg(e) }),
+    }),
+    onError: (e) => toast({ title: "Could not tailor this one", description: errMsg(e) }),
+  });
   const onSkip = () => skip.mutate({ id: m.id, data: {} }, { onSuccess: () => { after("skipped"); toast({ title: `${m.job.company} skipped`, description: "Nothing was sent." }); }, onError: (e) => toast({ title: "Could not skip", description: errMsg(e) }) });
   const actionable = m.status === "new" || m.status === "needs_answer";
 
@@ -79,7 +88,7 @@ export function MatchCard({ m, index = 0 }: { m: Match; index?: number }) {
         <CompanyBadge name={m.job.company} size={42} />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <BucketBadge bucket={m.bucket} />
+            {m.bucket !== "skip" && <BucketBadge bucket={m.bucket} />}
             <MustHaves met={m.mustHavesMet} total={m.mustHavesTotal} />
           </div>
           <Link href={`/app/matches/${m.id}`} className="mt-2 block font-display text-[17px] leading-snug hover:text-pink-deep" data-testid={`link-match-${m.id}`}>{m.job.title}</Link>
@@ -94,6 +103,7 @@ export function MatchCard({ m, index = 0 }: { m: Match; index?: number }) {
         <ScoreRing score={m.score} size={54} />
       </div>
       <p className="mt-4 text-[13.5px] leading-relaxed text-[#36363B]">{m.verdict}</p>
+      <LowFitNote score={m.score} pending={busy} onApply={onTailorApply} />
       {(m.strengths.length > 0 || m.gaps.length > 0) && (
         <div className="mt-4 grid gap-3 md:grid-cols-2">
           {m.strengths.length > 0 && (

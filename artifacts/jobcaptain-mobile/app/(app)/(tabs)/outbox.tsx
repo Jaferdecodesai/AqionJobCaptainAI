@@ -24,7 +24,8 @@ export default function OutboxScreen() {
   const [filter, setFilter] = useState<Filter>('all');
   const [shareOpen, setShareOpen] = useState<boolean>(false);
 
-  const list = (emails.data ?? []).filter((e) => (filter === 'all' ? true : filter === 'sent' ? e.status === 'sent' : e.status !== 'sent'));
+  const submitted = (e: EmailSummary) => e.stage === 'submitted' || e.stage === 'sent_by_jobcaptain';
+  const list = (emails.data ?? []).filter((e) => (filter === 'all' ? true : filter === 'sent' ? submitted(e) : !submitted(e)));
   const st = stats.data;
 
   return (
@@ -44,7 +45,7 @@ export default function OutboxScreen() {
       >
         <View style={styles.header}>
           <Display size={32} style={{ flex: 1 }}>
-            Outbox
+            Drafts
           </Display>
           <IconButton
             testID="toggle-showcase"
@@ -128,8 +129,8 @@ function BigStat({ value, label, accent }: { value: number; label: string; accen
 
 function EmailRow({ email: e, masked }: { email: EmailSummary; masked: boolean }) {
   const colors = useColors();
-  const tone = e.status === 'sent' ? 'lime' : e.status === 'failed' ? 'danger' : 'neutral';
-  const label = e.status === 'sent' ? (e.mode === 'auto' ? 'Sent by Captain' : 'Sent by you') : e.status === 'failed' ? 'Failed' : 'Draft';
+  const tone = e.stage === 'submitted' || e.stage === 'sent_by_jobcaptain' ? 'lime' : e.stage === 'failed' ? 'danger' : e.stage === 'provider_draft' ? 'violet' : 'neutral';
+  const label = e.stage === 'provider_draft' ? (e.mailboxProvider === 'outlook' ? 'Outlook draft' : 'Gmail draft') : e.stage === 'submitted' ? 'Submitted by you' : e.stage === 'sent_by_jobcaptain' ? 'Sent by JobCaptain' : e.stage === 'failed' ? 'Save failed' : 'Local draft';
   return (
     <Card onPress={() => router.push(`/email/${e.id}`)} testID={`email-row-${e.id}`}>
       <View style={{ flexDirection: 'row', gap: 12 }}>
@@ -214,12 +215,13 @@ function ShareSheet({
 
           <View ref={ref} collapsable={false} style={{ borderRadius: 24, overflow: 'hidden' }}>
             <LinearGradient colors={['#1E1236', '#0B0A10']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.shareCard}>
-              <Image source={require('@/assets/images/wordmark.png')} style={{ width: 200, height: 115 }} resizeMode="contain" />
+              <Image source={require('@/assets/images/emblem.png')} style={{ width: 72, height: 72 }} resizeMode="contain" accessibilityLabel="JobCaptain" />
+              <T weight="semibold" size={22}>JobCaptain</T>
               <T size={72} weight="bold" color={colors.accent} style={{ lineHeight: 80, fontFamily: fonts.display }}>
                 {sent}
               </T>
               <T weight="semibold" size={16}>
-                tailored applications sent
+                applications recorded as sent
               </T>
               <View style={{ flexDirection: 'row', gap: 10, marginTop: 14 }}>
                 <Chip label={`${companies} companies`} tone="violet" />
