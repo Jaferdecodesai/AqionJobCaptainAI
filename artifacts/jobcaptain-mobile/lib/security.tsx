@@ -1,11 +1,12 @@
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
-import { AppState, Image, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { AppState, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import * as LocalAuthentication from 'expo-local-authentication';
 import * as SecureStore from 'expo-secure-store';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Feather } from '@expo/vector-icons';
 import { useColors } from '@/hooks/useColors';
 import { fonts } from '@/constants/colors';
+import { CaptainEmblem, GraffitiWordmark } from '@/components/Brand';
 
 /**
  * Device-side protections:
@@ -115,7 +116,10 @@ export function SecurityProvider({ children }: { children: React.ReactNode }) {
       {children}
       {(locked || covered) && (
         <View style={[StyleSheet.absoluteFill, styles.cover, { backgroundColor: colors.background }]}>
-          <Image source={require('@/assets/images/emblem.png')} style={styles.emblem} resizeMode="contain" />
+          <View style={{ alignItems: 'center', gap: 12 }}>
+            <CaptainEmblem size={144} />
+            <GraffitiWordmark width={220} />
+          </View>
           {locked && !covered && (
             <Pressable
               testID="unlock-button"
@@ -140,7 +144,6 @@ export function useSecurity(): SecurityState {
 
 const styles = StyleSheet.create({
   cover: { alignItems: 'center', justifyContent: 'center', zIndex: 1000, gap: 32 },
-  emblem: { width: 160, height: 160 },
   unlock: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 28, paddingVertical: 14, borderRadius: 999 },
   unlockText: { fontFamily: fonts.semibold, fontSize: 16 },
 });

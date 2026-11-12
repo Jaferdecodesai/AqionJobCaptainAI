@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Image, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Feather } from '@expo/vector-icons';
@@ -33,6 +33,7 @@ import { useColors } from '@/hooks/useColors';
 import { errorMessage, maskEmail, timeAgo } from '@/lib/api';
 import { pickCv } from '@/lib/cvUpload';
 import { useSecurity } from '@/lib/security';
+import { CaptainEmblem, GraffitiWordmark } from '@/components/Brand';
 
 export default function HomeScreen() {
   const colors = useColors();
@@ -103,13 +104,14 @@ export default function HomeScreen() {
       refreshControl={<RefreshControl refreshing={summary.isRefetching} onRefresh={refresh} tintColor={colors.accent} />}
     >
       <View style={styles.header}>
-        <View style={{ flex: 1 }}>
-          <T size={14} color={colors.mutedForeground}>
-            {s?.firstName ? `Hey ${s.firstName}` : 'Hey there'}
-          </T>
-          <Display size={32}>Today</Display>
-        </View>
-        <Image source={require('@/assets/images/emblem.png')} style={styles.emblem} resizeMode="contain" />
+        <GraffitiWordmark width={144} />
+        <CaptainEmblem size={56} />
+      </View>
+      <View style={{ marginTop: 12 }}>
+        <T size={14} color={colors.mutedForeground}>
+          {s?.firstName ? `Hey ${s.firstName}` : 'Hey there'}
+        </T>
+        <Display size={32}>Today</Display>
       </View>
 
       {notice && (
@@ -243,8 +245,7 @@ export default function HomeScreen() {
 }
 
 const styles = StyleSheet.create({
-  header: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  emblem: { width: 64, height: 64 },
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   agent: { marginTop: 18, borderRadius: 24, padding: 18, gap: 18 },
   agentTop: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   pulse: { width: 10, height: 10, borderRadius: 5 },

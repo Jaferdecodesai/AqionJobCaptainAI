@@ -24,6 +24,7 @@ import { MobileFixture } from '@/components/MobileFixture';
 import { SecurityProvider } from '@/lib/security';
 import colors from '@/constants/colors';
 import { configuredPublishableKey } from '@workspace/clerk-publishable-key';
+import { CaptainEmblem, GraffitiWordmark } from '@/components/Brand';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -50,6 +51,8 @@ function AuthReadyNav() {
   const { isLoaded } = useAuth();
   if (!isLoaded) return (
     <View style={{ flex: 1, backgroundColor: colors.dark.background, alignItems: 'center', justifyContent: 'center', gap: 16 }}>
+      <CaptainEmblem size={80} />
+      <GraffitiWordmark width={200} />
       <ActivityIndicator color={colors.dark.primary} size="large" accessibilityLabel="Loading secure sign-in" />
       <Text style={{ color: colors.dark.foreground, fontFamily: 'DMSans_500Medium', fontSize: 17 }}>Opening JobCaptain AI…</Text>
     </View>

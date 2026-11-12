@@ -2,6 +2,7 @@ import React from 'react';
 import { ScrollView, View } from 'react-native';
 import { Button, Card, T } from '@/components/ui';
 import { useColors } from '@/hooks/useColors';
+import { GraffitiWordmark } from '@/components/Brand';
 
 /** Shown only when the Clerk publishable key is absent. It is not a customer session. */
 export function MobileFixture() {
@@ -9,7 +10,7 @@ export function MobileFixture() {
   return (
     <ScrollView style={{ flex: 1, backgroundColor: colors.background }} contentContainerStyle={{ padding: 24, gap: 12 }}>
       <T size={12} color={colors.accent} weight="semibold">TEST FIXTURE</T>
-      <T weight="semibold" size={28}>JobCaptain</T>
+      <GraffitiWordmark width={180} />
       <T size={14} color={colors.mutedForeground}>
         Clerk is not configured. Customer sign-in is closed. This screen does not connect a mailbox and does not send mail.
       </T>

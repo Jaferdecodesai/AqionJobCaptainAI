@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { Image, Modal, Platform, Pressable, RefreshControl, ScrollView, Share, StyleSheet, View } from 'react-native';
+import { Modal, Platform, Pressable, RefreshControl, ScrollView, Share, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import { Feather } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -11,6 +11,7 @@ import { useColors } from '@/hooks/useColors';
 import { maskEmail, timeAgo } from '@/lib/api';
 import { useSecurity } from '@/lib/security';
 import { fonts } from '@/constants/colors';
+import { CaptainEmblem, GraffitiWordmark } from '@/components/Brand';
 
 type Filter = 'all' | 'sent' | 'draft';
 
@@ -215,8 +216,8 @@ function ShareSheet({
 
           <View ref={ref} collapsable={false} style={{ borderRadius: 24, overflow: 'hidden' }}>
             <LinearGradient colors={['#E6E8FF', '#FFFFFF']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.shareCard}>
-              <Image source={require('@/assets/images/emblem.png')} style={{ width: 72, height: 72 }} resizeMode="contain" accessibilityLabel="JobCaptain" />
-              <T weight="semibold" size={22}>JobCaptain AI</T>
+              <CaptainEmblem size={64} />
+              <GraffitiWordmark width={180} />
               <T size={72} weight="bold" color={colors.accent} style={{ lineHeight: 80, fontFamily: fonts.display }}>
                 {sent}
               </T>
