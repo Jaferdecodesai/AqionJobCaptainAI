@@ -120,7 +120,7 @@ const SITES = [
   },
 ];
 
-const HOURLY = {
+const HOURLY: Record<string, { h: string; temp: number; precip: number; wind: number }[]> = {
   'ord-dc4': [
     { h: 'Now', temp: 28, precip: 78, wind: 34 },
     { h: '14:00', temp: 27, precip: 86, wind: 38 },
@@ -193,7 +193,7 @@ const HOURLY = {
   ],
 };
 
-const ALERTS = {
+const ALERTS: Record<string, { sev: string; title: string; body: string; time: string; source: string }[]> = {
   'ord-dc4': [
     { sev: 'critical', title: 'Winter Storm Warning', body: 'NWS Chicago — 8–12" accumulation expected through 02:00 CST. Blowing snow, near-zero visibility on I-294 corridor.', time: '12 min ago', source: 'NWS / KLOT' },
     { sev: 'critical', title: 'Dock Operations Threshold Breach', body: 'Sustained winds exceed 30 mph crane safety limit. Outbound staging at docks 14–22 auto-paused per policy WX-114.', time: '34 min ago', source: 'Meridian Policy Engine' },
@@ -214,7 +214,7 @@ const ALERTS = {
   ],
 };
 
-const IMPACTS = {
+const IMPACTS: Record<string, { label: string; value: string; delta: string; dir: string; bad: boolean }[]> = {
   'ord-dc4': [
     { label: 'Throughput at risk', value: '$2.4M', delta: '+38%', dir: 'up', bad: true },
     { label: 'Crew exposure hours', value: '1,840', delta: '+212', dir: 'up', bad: true },
@@ -257,14 +257,14 @@ const WEEK = [
   { d: 'Tue', icon: Cloud, hi: 29, lo: 17, p: 25 },
 ];
 
-const RISK_STYLE = {
+const RISK_STYLE: Record<string, { dot: string; text: string; bg: string; ring: string }> = {
   CRITICAL: { dot: '#FF5C47', text: '#FF7A66', bg: 'rgba(255,92,71,0.10)', ring: 'rgba(255,92,71,0.35)' },
   HIGH: { dot: '#F5A524', text: '#FFC457', bg: 'rgba(245,165,36,0.10)', ring: 'rgba(245,165,36,0.35)' },
   MODERATE: { dot: '#E8D44D', text: '#EFE07A', bg: 'rgba(232,212,77,0.08)', ring: 'rgba(232,212,77,0.30)' },
   LOW: { dot: '#3ECF8E', text: '#6FE3AE', bg: 'rgba(62,207,142,0.08)', ring: 'rgba(62,207,142,0.30)' },
 };
 
-const SEV_STYLE = {
+const SEV_STYLE: Record<string, { color: string; label: string; bg: string }> = {
   critical: { color: '#FF5C47', label: 'CRITICAL', bg: 'rgba(255,92,71,0.08)' },
   warning: { color: '#F5A524', label: 'WARNING', bg: 'rgba(245,165,36,0.07)' },
   info: { color: '#5BA8FF', label: 'ADVISORY', bg: 'rgba(91,168,255,0.07)' },
@@ -274,7 +274,7 @@ const SEV_STYLE = {
 export default function App() {
   const [activeId, setActiveId] = useState('ord-dc4');
   const [tab, setTab] = useState('forecast');
-  const site = SITES.find(s => s.id === activeId);
+  const site = SITES.find(s => s.id === activeId) ?? SITES[0];
   const Risk = RISK_STYLE[site.risk];
   const ConditionIcon = site.conditionIcon;
 
