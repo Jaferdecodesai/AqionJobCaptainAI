@@ -13,7 +13,7 @@ import { useToast } from "@/hooks/use-toast";
 
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
 
-type NavItem = { href: string; label: string; icon: typeof LayoutDashboard; exact?: boolean; count?: "new" | "q" };
+type NavItem = { href: string; label: string; short?: string; icon: typeof LayoutDashboard; exact?: boolean; count?: "new" | "q" };
 
 const primary: NavItem[] = [
   { href: "/app", label: "Today", icon: LayoutDashboard, exact: true },
@@ -21,8 +21,8 @@ const primary: NavItem[] = [
   { href: "/app/pending", label: "Questions", icon: CircleHelp, count: "q" },
   { href: "/app/applications", label: "Applications", icon: BriefcaseBusiness },
   { href: "/app/outreach", label: "Outreach", icon: Megaphone },
-  { href: "/interview-coach", label: "Interview Coach", icon: GraduationCap },
-  { href: "/portfolio-vitae", label: "Portfolio Vitae", icon: IdCard },
+  { href: "/interview-coach", label: "Interview Coach", short: "Coach", icon: GraduationCap },
+  { href: "/portfolio-vitae", label: "Portfolio Vitae", short: "Portfolio", icon: IdCard },
 ];
 const secondary: NavItem[] = [
   { href: "/app/insights", label: "Insights", icon: BarChart3 },
@@ -30,8 +30,9 @@ const secondary: NavItem[] = [
   { href: "/app/connections", label: "Connections", icon: Link2 },
   { href: "/app/profile", label: "Profile", icon: UserRound },
 ];
-const mobileMain: NavItem[] = [primary[0], primary[1], primary[2], primary[4]];
-const mobileMore: NavItem[] = [primary[5], primary[6], primary[3], ...secondary];
+// Phone tab bar keeps Interview Coach and Portfolio Vitae one tap away.
+const mobileMain: NavItem[] = [primary[0], primary[1], primary[5], primary[6]];
+const mobileMore: NavItem[] = [primary[2], primary[3], primary[4], ...secondary];
 const tid = (label: string) => label.toLowerCase().replace(/\s+/g, "-");
 
 /** Screen title + optional back target for the mobile app bar (stack-style navigation). */
@@ -181,7 +182,7 @@ function AppShellFrame({ children, clerkName, onSignOut }: { children: ReactNode
       {/* Desktop header */}
       <header className="sticky top-0 z-30 hidden px-5 pt-3 lg:block">
         <div className="hr-glass mx-auto flex h-[56px] max-w-[1320px] items-center gap-3 rounded-full border border-[#E9E9EC] px-3 pl-4 shadow-[0_6px_24px_-16px_rgba(24,24,26,.3)]">
-          <Link href="/app" data-testid="link-home" className="shrink-0"><Wordmark size={26} /></Link>
+          <Link href="/app" data-testid="link-home" className="shrink-0"><Wordmark size={28} /></Link>
           <nav className="mx-auto flex items-center gap-0.5" aria-label="Main">
             {primary.map(({ href, label, exact, count: c }) => {
               const active = isActive(href, exact);
@@ -280,7 +281,7 @@ function AppShellFrame({ children, clerkName, onSignOut }: { children: ReactNode
       {/* Mobile tab bar */}
       <nav className="hr-tabbar fixed inset-x-0 bottom-0 z-40 border-t border-[#DEDEE2] lg:hidden" aria-label="Mobile">
         <div className="flex h-[60px] items-stretch px-1">
-          {mobileMain.map(({ href, label, icon: Icon, exact, count: c }) => {
+          {mobileMain.map(({ href, label, short, icon: Icon, exact, count: c }) => {
             const active = isActive(href, exact);
             const n = count(c);
             return (
@@ -289,12 +290,15 @@ function AppShellFrame({ children, clerkName, onSignOut }: { children: ReactNode
                   <Icon size={20} strokeWidth={active ? 2.1 : 1.7} />
                   {n > 0 && <span className="mono absolute -top-1 right-2 min-w-[17px] rounded-full border-2 border-white bg-[#E73A47] px-1 text-center text-[9.5px] font-semibold leading-[13px] text-white">{n > 99 ? "99+" : n}</span>}
                 </span>
-                {label}
+                {short ?? label}
               </Link>
             );
           })}
           <button onClick={() => setSheet(true)} className={cn("hr-tap flex flex-1 flex-col items-center justify-center gap-1 text-[10.5px] font-medium", moreActive ? "text-pink-deep" : "text-[#797980]")} data-testid="button-mnav-more">
-            <span className={cn("grid h-7 w-14 place-items-center rounded-full", moreActive && "bg-pink-soft")}><MoreHorizontal size={20} strokeWidth={moreActive ? 2.1 : 1.7} /></span>
+            <span className={cn("relative grid h-7 w-14 place-items-center rounded-full", moreActive && "bg-pink-soft")}>
+              <MoreHorizontal size={20} strokeWidth={moreActive ? 2.1 : 1.7} />
+              {count("q") > 0 && <span className="absolute -top-0.5 right-3 h-2.5 w-2.5 rounded-full border-2 border-white bg-[#E73A47]" aria-label="Questions waiting" />}
+            </span>
             More
           </button>
         </div>
@@ -342,13 +346,14 @@ function AppShellFrame({ children, clerkName, onSignOut }: { children: ReactNode
               </div>
 
               <div className="mt-3 overflow-hidden rounded-[16px] bg-white">
-                {mobileMore.map(({ href, label, icon: Icon, exact }, i) => {
+                {mobileMore.map(({ href, label, icon: Icon, exact, count: c }, i) => {
                   const active = isActive(href, exact);
+                  const n = count(c);
                   return (
                     <Link key={href} href={href} className={cn("hr-tap flex items-center gap-3 px-4 py-3", i > 0 && "border-t border-[#E9E9EC]")} data-testid={`link-mnav-${tid(label)}`}>
                       <span className={cn("grid h-8 w-8 place-items-center rounded-[9px]", active ? "bg-indigo text-white" : "bg-pink-soft text-pink-deep")}><Icon size={16} strokeWidth={1.8} /></span>
                       <span className={cn("flex-1 text-[15px]", active && "font-medium")}>{label}</span>
-                      {i < 2 && <span className="rounded-full bg-pink-soft px-2 py-0.5 text-[10.5px] font-medium text-[#331C74]">New</span>}
+                      {n > 0 && <span className="mono rounded-full bg-mint-soft px-2 py-0.5 text-[10.5px] font-semibold text-[#007A49]">{n}</span>}
                       <ChevronRight size={17} className="text-[#9D9EA4]" />
                     </Link>
                   );

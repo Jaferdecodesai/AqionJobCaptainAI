@@ -47,7 +47,7 @@ const clerkAppearance = {
   options: {
     logoPlacement: "inside" as const,
     logoLinkUrl: basePath || "/",
-    logoImageUrl: `${window.location.origin}${basePath}/jobcaptain-graffiti.png`,
+    logoImageUrl: `${window.location.origin}${basePath}/jobcaptain-emblem.png`,
     socialButtonsVariant: "blockButton" as const,
   },
   variables: {

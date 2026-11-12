@@ -7,21 +7,27 @@ import { bucketMeta, scoreTone } from "@/lib/format";
 export function LogoMark({ size = 28, className }: { size?: number; className?: string }) {
   return (
     <img
-      src={`${import.meta.env.BASE_URL}jobcaptain-graffiti.png`}
+      src={`${import.meta.env.BASE_URL}jobcaptain-emblem.png`}
       width={size}
       height={size}
       className={cn("shrink-0 object-contain", className)}
-      alt="JobCaptain graffiti icon"
+      alt="JobCaptain emblem"
     />
   );
 }
 
-export function Wordmark({ className, size = 30 }: { className?: string; size?: number }) {
+/** Original graffiti "JobCaptain AI" lettering with the captain's hat. `size` is the rendered height in px. */
+export function Wordmark({ className, size = 34 }: { className?: string; size?: number }) {
+  const h = Math.round(size * 1.6);
   return (
-    <span className={cn("flex items-center gap-2 select-none", className)}>
-      <LogoMark size={size} />
-      <span className="text-[21px] font-semibold tracking-[-0.045em] text-text">JobCaptain</span>
-    </span>
+    <img
+      src={`${import.meta.env.BASE_URL}jobcaptain-wordmark.png`}
+      height={h}
+      width={Math.round((h * 520) / 297)}
+      className={cn("shrink-0 select-none object-contain", className)}
+      style={{ height: h, width: "auto" }}
+      alt="JobCaptain AI"
+    />
   );
 }
 
