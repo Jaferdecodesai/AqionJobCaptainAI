@@ -12,6 +12,7 @@ import accountRouter from "./account";
 import historyRouter from "./history";
 import interviewCoachRouter from "./interview-coach";
 import portfolioRouter, { portfolioPublicRouter } from "./portfolio";
+import linkedInPostsRouter from "./linkedinPosts";
 import { mailboxPublicRouter, mailboxRouter } from "./mailboxes";
 import { requireUser } from "../middlewares/requireUser";
 import { aiLimiter } from "../middlewares/rateLimits";
@@ -29,7 +30,7 @@ router.use((_req, res, next) => {
 });
 // Per-user ceiling on the endpoints that call the AI model.
 router.post(
-  ["/cvs", "/cvs/:id/review", "/matches/:id/tailor", "/matches/:id/kit", "/matches/:id/interview-prep", "/outreach", "/runs", "/emails", "/interview-coach", "/portfolio/generate"],
+  ["/cvs", "/cvs/:id/review", "/matches/:id/tailor", "/matches/:id/kit", "/matches/:id/interview-prep", "/outreach", "/runs", "/emails", "/interview-coach", "/portfolio/generate", "/linkedin-posts/discover"],
   aiLimiter,
 );
 router.use(profileRouter);
@@ -40,6 +41,7 @@ router.use(applicationsRouter);
 router.use(historyRouter);
 router.use(overviewRouter);
 router.use(outreachRouter);
+router.use(linkedInPostsRouter);
 router.use(mailboxRouter);
 router.use(emailsRouter);
 router.use(accountRouter);

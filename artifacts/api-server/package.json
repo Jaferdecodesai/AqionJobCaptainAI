@@ -8,7 +8,7 @@
     "build": "node ./build.mjs",
     "start": "node --enable-source-maps ./dist/index.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "tsx --test src/lib/mailbox/mailbox.test.ts src/lib/scheduleSlots.test.ts src/lib/dedupeJobs.test.ts src/lib/fitGate.test.ts src/lib/career-tools.test.ts && pnpm --filter @workspace/clerk-publishable-key test"
+    "test": "tsx --test src/lib/mailbox/mailbox.test.ts src/lib/scheduleSlots.test.ts src/lib/dedupeJobs.test.ts src/lib/fitGate.test.ts src/lib/career-tools.test.ts src/lib/linkedinPosts.test.ts && pnpm --filter @workspace/clerk-publishable-key test"
   },
   "dependencies": {
     "@clerk/express": "^2.1.85",

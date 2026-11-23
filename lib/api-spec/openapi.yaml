@@ -32,6 +32,8 @@ tags:
     description: Agent runs (scheduled 09:00 and 18:00 Gulf time)
   - name: outreach
     description: Hiring posts (email or DM drafts) and freelance jobs (proposals)
+  - name: linkedin-posts
+    description: Public LinkedIn hiring posts from the last 7 days
   - name: insights
     description: In-demand skills and CV performance
   - name: emails
@@ -612,6 +614,44 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+  /linkedin-posts:
+    get:
+      operationId: getLinkedInPostDiscovery
+      tags: [linkedin-posts]
+      summary: Whether public LinkedIn hiring-post search is configured
+      responses:
+        "200":
+          description: Enabled with an empty post list, or disabled with a message. Never an error for a missing key.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LinkedInPostDiscovery"
+  /linkedin-posts/discover:
+    post:
+      operationId: discoverLinkedInPosts
+      tags: [linkedin-posts]
+      summary: Search public LinkedIn posts from the last 7 days and score them against the CV
+      description: Uses the configured search provider. Does not log into LinkedIn, does not store cookies, and does not send email. Low-fit posts are included.
+      responses:
+        "200":
+          description: Scored hiring posts, or a disabled feature
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LinkedInPostDiscovery"
+        "400":
+          description: Profile or CV is not ready
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "502":
+          description: The search provider failed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
   /outreach/{id}:
     parameters:
       - $ref: "#/components/parameters/IdParam"
@@ -1552,6 +1592,36 @@ components:
         text: { type: string, minLength: 40, maxLength: 20000 }
         url: { type: [string, "null"] }
       required: [kind, text]
+    LinkedInPostDiscovery:
+      type: object
+      properties:
+        enabled: { type: boolean }
+        message: { type: [string, "null"] }
+        provider: { type: [string, "null"], description: brightdata or fixture. Null when search is off. }
+        roles: { type: array, items: { type: string } }
+        locations: { type: array, items: { type: string } }
+        posts:
+          type: array
+          items:
+            $ref: "#/components/schemas/DiscoveredHiringPost"
+      required: [enabled, message, posts]
+    DiscoveredHiringPost:
+      type: object
+      properties:
+        posterName: { type: [string, "null"] }
+        company: { type: [string, "null"] }
+        role: { type: [string, "null"] }
+        location: { type: [string, "null"] }
+        url: { type: string }
+        postedAt: { type: [string, "null"], format: date-time }
+        contactEmail: { type: [string, "null"] }
+        text: { type: string }
+        score: { type: integer }
+        verdict: { type: string }
+        strengths: { type: array, items: { type: string } }
+        gaps: { type: array, items: { type: string } }
+        lowFit: { type: boolean, description: True when the hiring-post score is under 50. The post is still returned. }
+      required: [posterName, company, role, location, url, postedAt, contactEmail, text, score, verdict, strengths, gaps, lowFit]
     OutreachUpdate:
       type: object
       properties:

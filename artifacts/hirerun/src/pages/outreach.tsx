@@ -4,6 +4,7 @@ import { Briefcase, Megaphone, Sparkles } from "lucide-react";
 import { useCreateOutreach, useListOutreach, getListOutreachQueryKey, type Outreach, type OutreachKind } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { AiProgress, Card, Empty, ErrorState, Field, PageHeader, Segmented, Skel, useElapsed } from "@/components/hr";
+import { LinkedInDiscovery } from "@/components/linkedin-discovery";
 import { OutreachDetail, OutreachScore, OutreachStatusChip } from "@/components/outreach-item";
 import { useRefresh, errMsg } from "@/lib/api";
 import { ago } from "@/lib/format";
@@ -65,6 +66,15 @@ export default function OutreachPage() {
   return (
     <div>
       <PageHeader eyebrow="Outreach" title={<>Reach out, <span className="serif">without the spin</span>.</>} sub="Two tools for the jobs that never reach a careers page. Scored against your real CV first; drafted only when the fit is honest." />
+
+      <LinkedInDiscovery
+        onPrepared={(o) => {
+          qc.setQueryData<Outreach[]>(getListOutreachQueryKey(), (old) => [o, ...(old ?? []).filter((row) => row.id !== o.id)]);
+          refresh("outreach");
+          setSelected(o.id);
+          setFilter("all");
+        }}
+      />
 
       <div className="hr-shell">
         <Card className="p-5 md:p-7">
