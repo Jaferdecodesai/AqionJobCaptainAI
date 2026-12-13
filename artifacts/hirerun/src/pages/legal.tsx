@@ -31,7 +31,7 @@ function S({ h, children }: { h: string; children: ReactNode }) {
   );
 }
 
-const UPDATED = "12 November 2026";
+const UPDATED = "13 December 2026";
 
 export function PrivacyPage() {
   usePageMeta("Privacy · JobCaptain AI", "What JobCaptain AI collects, why, who processes it, what becomes public, and how to delete it.");
@@ -64,8 +64,8 @@ export function PrivacyPage() {
         <p>Nothing is public by default. A Portfolio Vitae page becomes public only when you tick the consent box and publish. The public page shows the snapshot you published, not later private edits. Your email appears only if you added it to the portfolio. Anyone with the link can view, print or save the contact details on that page. You can unpublish or delete it at any time, after which the link shows as unavailable; copies others already saved are outside our control.</p>
       </S>
       <S h="Email and applications">
-        <p>When you connect Gmail or Outlook, JobCaptain saves drafts in your mailbox for you to review and send yourself. It does not submit job applications on portals for you. You can disconnect a mailbox from Connections, and you can also revoke access from your Google or Microsoft account settings.</p>
-        <p>If server email delivery is enabled and you explicitly choose to send, your message, reply-to address and tailored CV are processed by Resend and delivered to your selected recipient. Saving a draft or preparing an application is not permission to send it.</p>
+        <p>When you connect Gmail or Outlook, AqionJobCaptainAI saves drafts in your mailbox for you to review and send yourself. Saving a draft does not send it, and the product does not submit applications on job portals for you. You can disconnect a mailbox from Connections, and you can also revoke access from your Google or Microsoft account settings.</p>
+        <p>Manual Send now delivers a message you approve, through Resend, with your tailored CV attached. Unattended auto-send is a separate switch, off by default. When the operator turns it on, the scheduled scan can email a recruiter for an application that clears your match threshold, still through Resend, and only when the posting has a valid address. A daily cap, duplicate checks and a send log apply. Preparing an application is not permission to send it unless that switch is on.</p>
       </S>
       <S h="Your choices">
         <ul>
@@ -89,7 +89,7 @@ export function TermsPage() {
   return (
     <LegalFrame title="Terms of service" updated={UPDATED} other={{ href: "/privacy", label: "Privacy notice" }} intro="These terms cover your use of JobCaptain AI. By creating an account you agree to them. If you do not agree, do not use the service.">
       <S h="What JobCaptain does">
-        <p>JobCaptain finds job listings, scores them against your CV, prepares application material, saves email drafts in a mailbox you connect, generates interview practice packs and lets you publish a portfolio page. You stay in control: you review, send and submit applications yourself.</p>
+        <p>AqionJobCaptainAI finds job listings, scores them against your CV, prepares application material, saves email drafts in a mailbox you connect, generates interview practice packs and lets you publish a portfolio page. By default you review and send applications yourself. Unattended email to a recruiter runs only when that option is explicitly enabled, and it does not submit forms on job portals.</p>
       </S>
       <S h="No guarantee of outcomes">
         <p>We do not guarantee interviews, offers or any hiring result. Match scores, research summaries, interview questions and answer guides are estimates and suggestions, not professional career, legal or immigration advice. Job listings come from third parties and may be inaccurate or closed.</p>

@@ -76,7 +76,7 @@ router.get("/connections", async (req, res) => {
     {
       key: "gmail",
       name: "Gmail drafts",
-      description: mailboxOf("gmail")?.note ?? "Saves an approved cover letter and CV into your Gmail Drafts. JobCaptain does not send it and does not read your inbox.",
+      description: mailboxOf("gmail")?.note ?? "Saves an approved cover letter and CV into your Gmail Drafts. Saving a draft does not send it, and this connection does not read your inbox. Unattended email is a separate opt-in.",
       state: mailboxState("gmail"),
       stage: 2,
       mode: "approve",
@@ -86,7 +86,7 @@ router.get("/connections", async (req, res) => {
     {
       key: "outlook",
       name: "Outlook drafts",
-      description: mailboxOf("outlook")?.note ?? "Saves an approved cover letter and CV into your Outlook Drafts. JobCaptain does not send it and does not read your inbox.",
+      description: mailboxOf("outlook")?.note ?? "Saves an approved cover letter and CV into your Outlook Drafts. Saving a draft does not send it, and this connection does not read your inbox. Unattended email is a separate opt-in.",
       state: mailboxState("outlook"),
       stage: 2,
       mode: "approve",

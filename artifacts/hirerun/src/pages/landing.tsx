@@ -116,7 +116,7 @@ export default function Landing() {
             Automate your UAE Job Search using <span className="serif">Agentic AI</span>
           </motion.h1>
           <motion.p initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.12 }} className="mt-6 max-w-[540px] text-[16px] leading-[24px] text-[#36363B]">
-            JobCaptain finds openings on employers’ career sites, matches them to your real CV, and prepares tailored applications. Review your shortlist, prepare with Interview Coach, and share your own Portfolio Vitae. You approve what gets sent.
+            AqionJobCaptainAI finds openings on employers’ career sites, scores them against your real CV, and can email a tailored CV with a custom note. Unattended sending is off until you opt in. You can still review every draft and send it yourself.
           </motion.p>
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.2 }} className="mt-8 flex flex-wrap items-center gap-3 md:mt-9">
             <Link href="/sign-up" className="hr-btn hr-btn-glow hr-btn-lg max-sm:w-full" data-testid="link-hero-sign-up">Start your job run <ArrowRight size={16} /></Link>

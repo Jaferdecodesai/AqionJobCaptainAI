@@ -1,6 +1,21 @@
-# JobCaptain AI
+# AqionJobCaptainAI
 
-AI job agent for job seekers in the UAE, by AqionLabs. It finds jobs at UAE employers twice a day, scores each one against the user's real CV, writes a tailored CV and cover letter, and emails the recruiter with the CV attached as a PDF. It never invents experience.
+Formerly AqionJobHunterAI.
+
+AqionJobCaptainAI can email recruiters on its own. Twice a day, at 09:00 and 18:00 Gulf time, the scheduled scan reads public Greenhouse, Lever and Ashby career boards, scores each UAE opening against the user's real CV, and — when unattended auto-send is turned on — sends each eligible application that clears the match threshold. The message is a custom email body with the tailored CV attached as a PDF, delivered through Resend. It never invents experience.
+
+Unattended auto-send is **opt-in and off by default** (`AQION_EMAIL_APPLY_AUTO_SEND`). Leave it unset and the scan only prepares applications for review. Manual **Send now** and prepare-and-review stay available either way.
+
+Safeguards on the unattended path:
+
+- The flag has to be `true`, `yes`, `on`, or `1`. Anything else, including a blank value, does not send.
+- A daily cap (`AQION_EMAIL_APPLY_DAILY_CAP`, default 20) limits successful automatic sends per user per Gulf-time day.
+- A second opening at the same employer, or with the same role title, is skipped.
+- A posting with no valid recipient address is skipped. The scan does not invent one.
+- Every send and skip is written to the send log with the reason. Set `AQION_EMAIL_APPLY_LOG_PATH` for a JSONL file; otherwise the lines go to the server log. The log does not store the API key or the CV.
+- The match threshold is `AQION_EMAIL_APPLY_MIN_SCORE` when that is set (0–100). Otherwise it is the user's own minimum match score.
+
+Scoring is still met / partial / gap, with the evidence taken from the CV. The model may rephrase a real fact. It may not add one.
 
 ## What is in this repository
 

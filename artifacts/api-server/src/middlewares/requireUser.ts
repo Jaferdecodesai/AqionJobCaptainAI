@@ -15,7 +15,7 @@ declare global {
 }
 
 /** Requires a Clerk session and loads (or creates on first visit) the local
- * HireHunt user row for it. */
+ * AqionJobCaptainAI user row for it. */
 export async function requireUser(req: Request, res: Response, next: NextFunction) {
   let clerkUserId: string | undefined;
   try {

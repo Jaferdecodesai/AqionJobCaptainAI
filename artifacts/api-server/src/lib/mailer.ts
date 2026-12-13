@@ -74,7 +74,7 @@ export async function sendRecruiterEmail(input: {
 }): Promise<{ id: string }> {
   const creds = await getCreds();
   if (!creds) throw new MailerUnavailableError();
-  const footer = `\n\n--\nSent with JobCaptain AI on behalf of ${input.fromName}.${input.replyTo ? ` Reply to this email to reach ${input.fromName} directly.` : ""}`;
+  const footer = `\n\n--\nSent with AqionJobCaptainAI on behalf of ${input.fromName}.${input.replyTo ? ` Reply to this email to reach ${input.fromName} directly.` : ""}`;
   const text = input.body + footer;
   const html = `<div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.55;color:#18181a">${input.body
     .split(/\n{2,}/)
@@ -90,7 +90,7 @@ export async function sendRecruiterEmail(input: {
       "Idempotency-Key": input.idempotencyKey,
     },
     body: JSON.stringify({
-      from: `${headerSafe(input.fromName)} via JobCaptain <${creds.fromEmail}>`,
+      from: `${headerSafe(input.fromName)} via AqionJobCaptainAI <${creds.fromEmail}>`,
       to: [input.to],
       reply_to: input.replyTo ?? undefined,
       subject: headerSafe(input.subject),

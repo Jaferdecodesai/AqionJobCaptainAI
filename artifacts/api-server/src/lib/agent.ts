@@ -21,6 +21,7 @@ import { refreshEmployers } from "./employers";
 import { logActivity } from "./activity";
 import { logger } from "./logger";
 import { autoPrepare } from "./prepare";
+import { runScheduledUnattendedSends } from "./unattendedApply";
 
 /** Max jobs the AI scores per run, per user. Keeps cost and time bounded. */
 const MAX_SCORED_PER_RUN = 25;
@@ -91,13 +92,13 @@ export async function startRun(
     throw err;
   }
   running.add(userId);
-  void executeRun(userId, run.id)
+  void executeRun(userId, run.id, trigger)
     .catch((err) => logger.error({ err, userId }, "Agent run crashed"))
     .finally(() => running.delete(userId));
   return run;
 }
 
-async function executeRun(userId: number, runId: number): Promise<void> {
+async function executeRun(userId: number, runId: number, trigger: "manual" | "scheduled"): Promise<void> {
   let jobsScanned = 0;
   let newMatches = 0;
   try {
@@ -178,6 +179,7 @@ async function executeRun(userId: number, runId: number): Promise<void> {
     );
 
     const prepared = await autoPrepare(user, passedIds);
+    const unattended = trigger === "scheduled" ? await runScheduledUnattendedSends(user, passedIds) : null;
 
     const failNote =
       failures && failures === candidates.length
@@ -197,7 +199,7 @@ async function executeRun(userId: number, runId: number): Promise<void> {
       userId,
       "run",
       candidates.length
-        ? `Scanned ${jobsScanned} UAE openings, scored ${candidates.length - failures} new ones${prepared ? `, ${prepared} prepared automatically` : ""}`
+        ? `Scanned ${jobsScanned} UAE openings, scored ${candidates.length - failures} new ones${prepared ? `, ${prepared} prepared automatically` : ""}${unattended?.sent ? `, ${unattended.sent} emailed to recruiters` : ""}`
         : `Scanned ${jobsScanned} UAE openings. Nothing new that fits your targets this time`,
     );
   } catch (err) {

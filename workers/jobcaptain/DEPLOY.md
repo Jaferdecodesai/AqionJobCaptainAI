@@ -11,7 +11,7 @@ Workers Free allows about 10 ms of CPU per request and 100,000 requests per day.
 - OAuth callback at `/api/mailboxes/:provider/callback`. It checks the signed state, consumes the nonce once, and stores tokens as ciphertext.
 - A labeled fixture at `POST /api/fixtures/session` only when `FIXTURE_MODE` is `1` and `FIXTURE_SESSION_SECRET` is set. Fixture cookies are rejected by every other `/api` route.
 - A labeled sample PDF at `GET /api/fixtures/sample.pdf`. It is a static one-page file, not a customer's CV. Tailored CV PDFs are still produced by the Node API with pdf-lib. Bundling pdf-lib into this Worker made a module of about 1 MB, and generating those PDFs on the free 10 ms CPU limit is not reliable.
-- A cron every 15 minutes that records a tick. It does not send mail.
+- A cron every 15 minutes that records a tick. It does not send mail. Unattended email is not part of this Worker. It runs on the Node API scheduled scan only when `AQION_EMAIL_APPLY_AUTO_SEND` is enabled, which is off by default.
 
 Customer Clerk routes return 401 until Clerk keys are added. The fixture is not a substitute for those routes.
 
@@ -70,7 +70,7 @@ The public Worker on the Aqionlabs account is the real web build plus this modul
 - Other `/api/*` routes return 401 until Clerk is configured.
 - https://jobcaptain.aqionlabs.workers.dev/api/fixtures/sample.pdf is the labeled static sample.
 
-D1 database `jobcaptain` is `4865141d-51a8-4014-bcc3-5a06571a46f9`. `schema.sql` is applied. Bindings on the live script are `DB` (D1), `ASSETS` (the static site), and plain text `FIXTURE_MODE=0`. Compatibility flag `nodejs_compat` is on. The cron `*/15 * * * *` records a scheduler tick and does not send mail. Workers.dev subdomain `aqionlabs` is enabled. No paid plan was changed.
+D1 database `jobcaptain` is `4865141d-51a8-4014-bcc3-5a06571a46f9`. `schema.sql` is applied. Bindings on the live script are `DB` (D1), `ASSETS` (the static site), and plain text `FIXTURE_MODE=0`. Compatibility flag `nodejs_compat` is on. The cron `*/15 * * * *` records a scheduler tick and does not send mail. Unattended email is opt-in on the Node API, not this Worker. Workers.dev subdomain `aqionlabs` is enabled. No paid plan was changed.
 
 `npx wrangler deploy` builds from `src/index.ts`. Do not commit a generated bundle. The live module does not include pdf-lib. Static files are uploaded with the Workers assets upload session, then the script is published with that completion token.
 

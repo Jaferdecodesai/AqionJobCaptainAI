@@ -169,12 +169,13 @@
   <li>The user can edit recipient, subject and body (<code>PATCH /api/emails/{id}</code>) and preview the PDF (<code>GET /api/emails/{id}/cv.pdf</code>).</li>
   <li>Two ways to send ("Both" mode):
     <ul>
-      <li><b>Send now</b> (<code>POST /api/emails/{id}/send</code>): the server sends through Resend from the JobCaptain address, with the user's name in the From line and Reply-To set to the user's own email. Limit: 20 automatic sends per user per Gulf-time day (HTTP 429 after that).</li>
+      <li><b>Send now</b> (<code>POST /api/emails/{id}/send</code>): the server sends through Resend from the AqionJobCaptainAI address, with the user's name in the From line and Reply-To set to the user's own email. Limit: 20 automatic sends per user per Gulf-time day (HTTP 429 after that).</li>
+      <li><b>Unattended auto-send</b> (scheduled scan only): off unless <code>AQION_EMAIL_APPLY_AUTO_SEND</code> is set. When on, each eligible or queued application that clears <code>AQION_EMAIL_APPLY_MIN_SCORE</code> (or the user's minimum match score) is sent through the same Resend path with the tailored CV attached. The scan skips a missing or invalid recipient, a duplicate employer or role, and anything past the daily cap, and writes a send log.</li>
       <li><b>Send from my email</b>: the phone opens its own mail app with the PDF attached (expo-mail-composer). When the mail app reports "sent", or the user confirms, the app calls <code>POST /api/emails/{id}/mark-sent</code>.</li>
     </ul></li>
   <li>The outbox (<code>GET /api/emails</code>, <code>GET /api/emails/stats</code>) shows only real sends and drafts, never invented activity.</li>
 </ol>
-<div class="callout warn"><b>Status today</b>Automatic sending through Resend stays off until <code>RESEND_API_KEY</code> and <code>RESEND_FROM_EMAIL</code> are set. The customer path is different: Gmail and Outlook OAuth can save the cover letter and CV into the customer's Drafts folder. That path is implemented and covered by mocked tests. It is not live until Google and Microsoft app credentials exist and a real mailbox save has been observed. The API reports <code>liveDraftVerified: false</code> until then. See <code>docs/mailbox-setup.md</code>.</div>
+<div class="callout warn"><b>Status today</b>Manual Send now stays off until <code>RESEND_API_KEY</code> and <code>RESEND_FROM_EMAIL</code> are set. Unattended auto-send stays off unless <code>AQION_EMAIL_APPLY_AUTO_SEND</code> is also set. Gmail and Outlook OAuth save the cover letter and CV into Drafts and do not send that draft. That path is covered by mocked tests. It is not live until Google and Microsoft app credentials exist and a real mailbox save has been observed. The API reports <code>liveDraftVerified: false</code> until then. See <code>docs/mailbox-setup.md</code>.</div>
 
 <h2>8. Data model</h2>
 <p>PostgreSQL, defined in <code>lib/db/src/schema/hirerun.ts</code>. The full DDL is in <code>docs/handover/database-schema.sql</code>. Every user-owned table references <code>users.id</code> with <code>ON DELETE CASCADE</code>, so deleting a user removes all their data in one statement.</p>

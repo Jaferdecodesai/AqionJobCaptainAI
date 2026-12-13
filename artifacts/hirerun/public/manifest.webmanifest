@@ -1,7 +1,7 @@
 {
-  "name": "JobCaptain",
-  "short_name": "JobCaptain",
-  "description": "Your truthful AI job agent for the UAE.",
+  "name": "AqionJobCaptainAI",
+  "short_name": "AqionJobCaptainAI",
+  "description": "Truthful AI job agent for the UAE. Unattended email is opt-in and off by default.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
