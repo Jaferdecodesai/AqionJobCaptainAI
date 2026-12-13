@@ -1,7 +1,7 @@
 # JobCaptain AI
 
 [![CI](https://github.com/Jaferdecodesai/AqionJobCaptainAI/actions/workflows/ci.yml/badge.svg)](https://github.com/Jaferdecodesai/AqionJobCaptainAI/actions/workflows/ci.yml)
-[![License](https://img.shields.io/badge/license-to%20be%20added-lightgrey)](#license)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 AI job agent for job seekers in the UAE. It reads employers' public career boards, scores each opening against the user's real CV, and prepares a truthful tailored CV, cover letter, and recruiter email for approval.
 
@@ -201,7 +201,9 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). Bugs and feature ideas use the templates
 
 ## License
 
-License: to be added.
+JobCaptain AI is licensed under the [MIT License](LICENSE). It is maintained by [AqionLabs](https://aqionlabs.ai).
+
+Bundled third-party assets keep their own licenses (for example CC BY music credits and fonts). The MIT grant covers this project's code.
 
 ## Credits
 

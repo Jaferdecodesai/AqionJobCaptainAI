@@ -2,6 +2,7 @@
   "name": "workspace",
   "version": "0.0.0",
   "private": true,
+  "license": "MIT",
   "description": "JobCaptain AI helps job seekers in the UAE score openings from employers' public career boards against a real CV and prepare a truthful tailored CV, cover letter, and recruiter email for approval.",
   "author": "Mohammed Jafer <jaferm@aqionlabs.com> (https://aqionlabs.ai)",
   "homepage": "https://aqionlabs.ai",
