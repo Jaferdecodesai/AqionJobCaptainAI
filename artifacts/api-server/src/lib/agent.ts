@@ -21,6 +21,7 @@ import { refreshEmployers } from "./employers";
 import { logActivity } from "./activity";
 import { logger } from "./logger";
 import { autoPrepare } from "./prepare";
+import { runScheduledLinkedIn } from "./linkedinApply";
 import { runScheduledUnattendedSends } from "./unattendedApply";
 
 /** Max jobs the AI scores per run, per user. Keeps cost and time bounded. */
@@ -180,6 +181,7 @@ async function executeRun(userId: number, runId: number, trigger: "manual" | "sc
 
     const prepared = await autoPrepare(user, passedIds);
     const unattended = trigger === "scheduled" ? await runScheduledUnattendedSends(user, passedIds) : null;
+    const linkedin = trigger === "scheduled" ? await runScheduledLinkedIn(user) : null;
 
     const failNote =
       failures && failures === candidates.length
@@ -199,7 +201,7 @@ async function executeRun(userId: number, runId: number, trigger: "manual" | "sc
       userId,
       "run",
       candidates.length
-        ? `Scanned ${jobsScanned} UAE openings, scored ${candidates.length - failures} new ones${prepared ? `, ${prepared} prepared automatically` : ""}${unattended?.sent ? `, ${unattended.sent} emailed to recruiters` : ""}`
+        ? `Scanned ${jobsScanned} UAE openings, scored ${candidates.length - failures} new ones${prepared ? `, ${prepared} prepared automatically` : ""}${unattended?.sent ? `, ${unattended.sent} emailed to recruiters` : ""}${linkedin?.emailed ? `, ${linkedin.emailed} LinkedIn post${linkedin.emailed === 1 ? "" : "s"} emailed to you` : ""}`
         : `Scanned ${jobsScanned} UAE openings. Nothing new that fits your targets this time`,
     );
   } catch (err) {

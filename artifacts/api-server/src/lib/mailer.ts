@@ -62,6 +62,38 @@ const esc = (s: string) =>
 /** Strip CR/LF and angle brackets so a name can never inject headers. */
 const headerSafe = (s: string) => s.replace(/[\r\n<>"]/g, " ").replace(/\s+/g, " ").trim().slice(0, 80);
 
+/** A short notice to the user. No attachment. Credentials stay in the Resend request only. */
+export async function sendUserNotice(input: {
+  idempotencyKey: string;
+  to: string;
+  subject: string;
+  body: string;
+}): Promise<{ id: string }> {
+  const creds = await getCreds();
+  if (!creds) throw new MailerUnavailableError();
+  const res = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    signal: AbortSignal.timeout(45_000),
+    headers: {
+      Authorization: `Bearer ${creds.apiKey}`,
+      "Content-Type": "application/json",
+      "Idempotency-Key": input.idempotencyKey,
+    },
+    body: JSON.stringify({
+      from: `AqionJobCaptainAI <${creds.fromEmail}>`,
+      to: [input.to],
+      subject: headerSafe(input.subject),
+      text: input.body,
+    }),
+  });
+  const data = (await res.json().catch(() => ({}))) as { id?: string; message?: string };
+  if (!res.ok || !data.id) {
+    logger.error({ status: res.status }, "Resend notice failed");
+    throw new Error(data.message ? `The email service refused it: ${data.message}` : "The email service did not accept the email.");
+  }
+  return { id: data.id };
+}
+
 export async function sendRecruiterEmail(input: {
   idempotencyKey: string;
   to: string;

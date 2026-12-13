@@ -17,6 +17,22 @@ Safeguards on the unattended path:
 
 Scoring is still met / partial / gap, with the evidence taken from the CV. The model may rephrase a real fact. It may not add one.
 
+## LinkedIn posts
+
+On the same 09:00 and 18:00 Gulf-time scan, AqionJobCaptainAI can look for LinkedIn posts about openings that match the user's profile.
+
+**Email-me is the recommended mode.** When `AQION_LINKEDIN_LI_AT` is set and `AQION_LINKEDIN_EMAIL_ME` is left unset, email-me is on. The scan emails the user, through Resend, the post URL, the poster's profile URL, the matched role and company, and a short DM they can send themselves. It does not message the poster. Each post is emailed once.
+
+**Auto-DM is optional and off by default** (`AQION_LINKEDIN_AUTO_DM`). Turn it on only when that person truly has no time to send the message. Automated DMs can restrict or ban the LinkedIn account under LinkedIn's terms. The daily cap is `AQION_LINKEDIN_DM_DAILY_CAP`, default 5, and the code will not accept a number above 5. A second DM to the same poster or the same post is skipped. If the session cookie is missing, auto-DM only writes a dry-run line and does not send. The cookie is read from the environment and is never written to the log.
+
+| Setting | Default |
+| --- | --- |
+| `AQION_EMAIL_APPLY_AUTO_SEND` | off |
+| `AQION_EMAIL_APPLY_DAILY_CAP` | 20 recruiter emails per user per Gulf-time day |
+| `AQION_LINKEDIN_EMAIL_ME` | on only when `AQION_LINKEDIN_LI_AT` is set |
+| `AQION_LINKEDIN_AUTO_DM` | off |
+| `AQION_LINKEDIN_DM_DAILY_CAP` | 5, and never above 5 |
+
 ## What is in this repository
 
 | Path | What it is |

@@ -66,7 +66,11 @@
 <tr><td><code>AI_INTEGRATIONS_OPENAI_BASE_URL</code></td><td>Yes</td><td><code>https://api.openai.com/v1</code> when using OpenAI directly.</td></tr>
 <tr><td><code>RESEND_API_KEY</code>, <code>RESEND_FROM_EMAIL</code></td><td>For sending</td><td>Manual Send now and unattended auto-send. Both stay off until these are set.</td></tr>
 <tr><td><code>AQION_EMAIL_APPLY_AUTO_SEND</code></td><td>No</td><td>Unattended scan sending. Off unless <code>true</code>. See the README.</td></tr>
-<tr><td><code>AQION_EMAIL_APPLY_DAILY_CAP</code>, <code>AQION_EMAIL_APPLY_MIN_SCORE</code>, <code>AQION_EMAIL_APPLY_LOG_PATH</code></td><td>No</td><td>Cap (default 20), score override, optional JSONL send log.</td></tr>
+<tr><td><code>AQION_EMAIL_APPLY_DAILY_CAP</code>, <code>AQION_EMAIL_APPLY_MIN_SCORE</code>, <code>AQION_EMAIL_APPLY_LOG_PATH</code></td><td>No</td><td>Cap (default 20 per user per Gulf-time day), score override, optional JSONL send log. The scan is 09:00 and 18:00 Gulf time. Auto-send stays off until <code>AQION_EMAIL_APPLY_AUTO_SEND</code> is set.</td></tr>
+<tr><td><code>AQION_LINKEDIN_LI_AT</code>, <code>AQION_LINKEDIN_JSESSIONID</code></td><td>No</td><td>The user's own LinkedIn session. Leave blank to skip LinkedIn. Never commit the values.</td></tr>
+<tr><td><code>AQION_LINKEDIN_EMAIL_ME</code></td><td>No</td><td>Recommended. Unset means on when the session is set. Emails the user the post, the poster profile and a draft DM. Does not message the poster.</td></tr>
+<tr><td><code>AQION_LINKEDIN_AUTO_DM</code></td><td>No</td><td>Off by default. Automated DMs can restrict or ban the LinkedIn account under LinkedIn's terms. Only for someone who truly has no time to send the DM. Prefer email-me.</td></tr>
+<tr><td><code>AQION_LINKEDIN_DM_DAILY_CAP</code></td><td>No</td><td>Default 5. The server clamps any higher number to 5. Missing credentials are a dry-run.</td></tr>
 <tr><td><code>ALLOWED_WEB_ORIGINS</code></td><td>Recommended</td><td>Only after the CORS change in section 6.4.</td></tr>
 <tr><td><code>LOG_LEVEL</code></td><td>No</td><td>pino log level (default <code>info</code>).</td></tr>
 </table>

@@ -1,6 +1,7 @@
 import app from "./app";
 import { logger } from "./lib/logger";
 import { startScheduler } from "./lib/schedule";
+import { logLinkedInStartup } from "./lib/linkedinApply";
 import { localPreviewEnabled } from "./lib/localPreview";
 
 const rawPort = process.env["PORT"];
@@ -24,6 +25,7 @@ app.listen(port, (err) => {
   }
 
   logger.info({ port }, "Server listening");
+  logLinkedInStartup();
   if (localPreviewEnabled()) {
     logger.info("Local preview is on. Employer scans, scheduled runs, and mailbox jobs stay off.");
   } else {

@@ -7,8 +7,12 @@ Node API and Expo apps while preserving the patched dependency versions.
 The separate legacy Cloudflare Worker is not the full Node application and is
 not the destination for customer job automation.
 
-- Job discovery uses public employer career boards. It does not scrape or
-  automatically submit on LinkedIn, Indeed, Bayt or Naukrigulf.
+- Job discovery uses public employer career boards. It does not submit forms
+  on Indeed, Bayt or Naukrigulf. LinkedIn email-me, on the 09:00 and 18:00 scan
+  when `AQION_LINKEDIN_LI_AT` is set, emails the user a draft DM and does not
+  message the poster. LinkedIn auto-DM is off unless `AQION_LINKEDIN_AUTO_DM`
+  is set, is capped at 5 a day, and can restrict or ban the account under
+  LinkedIn's terms.
 - Matching and tailored material are based on the real CV. Low-fit jobs stay
   visible. Scheduled auto-preparation queues an application for review.
   Unattended email is off unless `AQION_EMAIL_APPLY_AUTO_SEND` is enabled.
@@ -44,7 +48,8 @@ not the destination for customer job automation.
    typecheck; it is not included in the customer application build.
 2. Apply the mailbox migration, if not already present
    (`docs/migrations/0002_mailbox_jobs.sql`), then the additive
-   `docs/migrations/0003_career_tools.sql`, through the intended host's migration
+   `docs/migrations/0003_career_tools.sql`, then
+   `docs/migrations/0004_linkedin_alerts.sql`, through the intended host's migration
    process. On Replit, review the database schema changes during publishing.
    Development schema changes are already applied. Do not manually apply them to
    production without reviewing the publishing migration.
