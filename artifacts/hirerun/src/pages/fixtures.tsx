@@ -17,7 +17,7 @@ type PublicStatus = {
 const LABELS = [
   { name: "Gmail", state: "Not configured", note: "The server has no Google OAuth client. Connect is unavailable." },
   { name: "Outlook", state: "Not configured", note: "The server has no Microsoft OAuth client. Connect is unavailable." },
-  { name: "Local draft", state: "Only in JobCaptain", note: "Not in a mailbox. Not sent." },
+  { name: "Local draft", state: "Only in Aqion JobHunter AI", note: "Not in a mailbox. Not sent." },
   { name: "Provider draft", state: "In Drafts", note: "Saved after approval. Not sent." },
 ];
 

@@ -178,7 +178,7 @@ export default function EmailScreen() {
               tone={e.stage === 'failed' ? 'danger' : 'violet'}
             />
           ) : (
-            <Chip label={e.stage === 'sent_by_jobcaptain' ? 'Sent by JobCaptain' : 'Submitted by you'} tone="lime" icon="check" />
+            <Chip label={e.stage === 'sent_by_jobcaptain' ? 'Sent by Aqion JobHunter AI' : 'Submitted by you'} tone="lime" icon="check" />
           )}
           {e.sentAt && (
             <T size={12} color={colors.mutedForeground}>

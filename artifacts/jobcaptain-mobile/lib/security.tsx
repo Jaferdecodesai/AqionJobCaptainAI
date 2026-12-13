@@ -89,7 +89,7 @@ export function SecurityProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const unlock = useCallback(async () => {
-    if (await authenticate('Unlock JobCaptain')) setLocked(false);
+    if (await authenticate('Unlock Aqion JobHunter AI')) setLocked(false);
   }, []);
 
   useEffect(() => {

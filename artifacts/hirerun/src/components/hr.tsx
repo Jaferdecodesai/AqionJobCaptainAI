@@ -11,12 +11,12 @@ export function LogoMark({ size = 28, className }: { size?: number; className?: 
       width={size}
       height={size}
       className={cn("shrink-0 object-contain", className)}
-      alt="JobCaptain emblem"
+      alt="Aqion JobHunter AI emblem"
     />
   );
 }
 
-/** Original graffiti "JobCaptain AI" lettering with the captain's hat. `size` is the rendered height in px. */
+/** Original graffiti "Aqion JobHunter AI" lettering with the captain's hat. `size` is the rendered height in px. */
 export function Wordmark({ className, size = 34 }: { className?: string; size?: number }) {
   const h = Math.round(size * 1.6);
   return (
@@ -26,7 +26,7 @@ export function Wordmark({ className, size = 34 }: { className?: string; size?: 
       width={Math.round((h * 520) / 297)}
       className={cn("shrink-0 select-none object-contain", className)}
       style={{ height: h, width: "auto" }}
-      alt="JobCaptain AI"
+      alt="Aqion JobHunter AI"
     />
   );
 }

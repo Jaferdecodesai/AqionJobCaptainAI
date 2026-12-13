@@ -287,7 +287,7 @@ export class OutlookProvider implements ProviderClient {
       throw new PartialDraftError(
         id,
         webLink,
-        "Outlook created the draft, but the CV attachment did not upload. JobCaptain kept that draft and will not create a second one.",
+        "Outlook created the draft, but the CV attachment did not upload. Aqion JobHunter AI kept that draft and will not create a second one.",
       );
     }
     return { id, webUrl: webLink };

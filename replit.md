@@ -1,4 +1,4 @@
-# JobCaptain AI
+# Aqion JobHunter AI
 
 (Previously HireRun / HireHunt. Folder, package and DB-schema file names still say hirerun on purpose. Keep mobile bundle IDs unchanged.)
 

@@ -43,7 +43,7 @@ export default function MailboxScreen() {
   return (
     <ScrollView style={{ flex: 1, backgroundColor: colors.background }} contentContainerStyle={{ padding: 20, gap: 12 }}>
       <T size={14} color={colors.mutedForeground}>
-        Connect Gmail or Outlook to save an approved cover letter and CV into Drafts. JobCaptain does not send the message and does not read your inbox.
+        Connect Gmail or Outlook to save an approved cover letter and CV into Drafts. Aqion JobHunter AI does not send the message and does not read your inbox.
       </T>
       {notice && <Banner text={notice} />}
       {(mailboxes.data ?? []).map((row) => (

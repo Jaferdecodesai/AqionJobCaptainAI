@@ -3,7 +3,7 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: JobCaptain AI API — truthful AI job agent for UAE job seekers
+  description: Aqion JobHunter AI API — truthful AI job agent for UAE job seekers
 servers:
   - url: /api
     description: Base API path
@@ -739,7 +739,7 @@ paths:
     post:
       operationId: sendEmail
       tags: [emails]
-      summary: Send automatically from the JobCaptain address, replies go to the user's email
+      summary: Send automatically from the Aqion JobHunter AI address, replies go to the user's email
       responses:
         "200":
           description: Sent email
@@ -1561,7 +1561,7 @@ components:
     EmailStatus:
       type: string
       enum: [draft, provider_draft, submitted, sent, failed]
-      description: draft is local only. provider_draft is in the customer mailbox and has not been sent. submitted means the customer confirmed they sent it. sent is a JobCaptain-address send. failed is a save or send that did not succeed.
+      description: draft is local only. provider_draft is in the customer mailbox and has not been sent. submitted means the customer confirmed they sent it. sent is an Aqion JobHunter AI address send. failed is a save or send that did not succeed.
     EmailStage:
       type: string
       enum: [local_draft, provider_draft, submitted, sent_by_jobcaptain, failed]
@@ -1680,7 +1680,7 @@ components:
         sentToday: { type: integer }
         sentThisWeek: { type: integer }
         drafts: { type: integer }
-        localDrafts: { type: integer, description: Drafts that exist only in JobCaptain, including failed saves }
+        localDrafts: { type: integer, description: Drafts that exist only in Aqion JobHunter AI, including failed saves }
         providerDrafts: { type: integer, description: Drafts saved in the customer mailbox and not marked submitted }
         companies: { type: integer }
         autoSent: { type: integer }

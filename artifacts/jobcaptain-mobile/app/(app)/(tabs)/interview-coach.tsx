@@ -98,7 +98,7 @@ export default function InterviewCoachScreen() {
         Walk in already rehearsed
       </Display>
       <T size={14} color={colors.mutedForeground} style={{ marginTop: 8 }}>
-        Paste a job description. JobCaptain researches how the role is interviewed now and writes 50 questions with answer guides.
+        Paste a job description. Aqion JobHunter AI researches how the role is interviewed now and writes 50 questions with answer guides.
       </T>
 
       {create.isPending ? (

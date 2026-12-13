@@ -12,7 +12,7 @@ function LegalFrame({ title, updated, intro, children, other }: { title: string;
         <Link href={other.href} className="text-[13px] text-dim hover:text-text" data-testid="link-legal-other">{other.label}</Link>
       </div>
       <article className="hr-card mx-auto max-w-[780px] px-5 py-8 md:px-12 md:py-12">
-        <Link href="/" className="mb-6 inline-flex items-center gap-1 text-[13px] text-dim hover:text-text" data-testid="link-legal-back"><ArrowLeft size={14} /> JobCaptain AI</Link>
+        <Link href="/" className="mb-6 inline-flex items-center gap-1 text-[13px] text-dim hover:text-text" data-testid="link-legal-back"><ArrowLeft size={14} /> Aqion JobHunter AI</Link>
         <h1 className="text-[32px] leading-tight md:text-[42px]">{title}</h1>
         <p className="mono mt-2 text-[11.5px] text-dim">Last updated {updated}</p>
         <p className="mt-6 text-[15px] leading-7 text-[#36363B]">{intro}</p>
@@ -34,9 +34,9 @@ function S({ h, children }: { h: string; children: ReactNode }) {
 const UPDATED = "12 November 2026";
 
 export function PrivacyPage() {
-  usePageMeta("Privacy · JobCaptain AI", "What JobCaptain AI collects, why, who processes it, what becomes public, and how to delete it.");
+  usePageMeta("Privacy · Aqion JobHunter AI", "What Aqion JobHunter AI collects, why, who processes it, what becomes public, and how to delete it.");
   return (
-    <LegalFrame title="Privacy notice" updated={UPDATED} other={{ href: "/terms", label: "Terms of service" }} intro="JobCaptain AI helps UAE job seekers find roles, prepare applications and practice interviews. It works from the information you give it. This notice explains what that information is, what we do with it, and the choices you keep.">
+    <LegalFrame title="Privacy notice" updated={UPDATED} other={{ href: "/terms", label: "Terms of service" }} intro="Aqion JobHunter AI helps UAE job seekers find roles, prepare applications and practice interviews. It works from the information you give it. This notice explains what that information is, what we do with it, and the choices you keep.">
       <S h="What we collect">
         <ul>
           <li>Account details from sign-in: your name, email address and an account identifier, handled by our authentication provider (Clerk).</li>
@@ -45,7 +45,7 @@ export function PrivacyPage() {
           <li>Answers you save, questions you answer, applications you track and outreach posts you paste in.</li>
           <li>Interview Coach inputs: the role, job description, company, location and language you enter, the generated questions, and which ones you mark as practiced.</li>
           <li>Portfolio Vitae content you type in, including any contact links or photo URL you choose to add.</li>
-          <li>If you connect Gmail or Outlook: the connected address, granted scopes, connection status, and a log of drafts JobCaptain created. Access tokens are stored encrypted.</li>
+          <li>If you connect Gmail or Outlook: the connected address, granted scopes, connection status, and a log of drafts Aqion JobHunter AI created. Access tokens are stored encrypted.</li>
         </ul>
       </S>
       <S h="How we use it">
@@ -58,20 +58,20 @@ export function PrivacyPage() {
         <p>We instruct our AI features not to invent experience, qualifications or results. AI output can still be wrong, so read everything before you use it.</p>
       </S>
       <S h="Who processes it">
-        <p>We use service providers to run JobCaptain: hosting and database infrastructure, Clerk for sign-in, AI model providers to generate text, a web search provider for interview research, and Google or Microsoft only when you connect a mailbox. They process data to provide those functions to us. We do not sell your personal data.</p>
+        <p>We use service providers to run Aqion JobHunter AI: hosting and database infrastructure, Clerk for sign-in, AI model providers to generate text, a web search provider for interview research, and Google or Microsoft only when you connect a mailbox. They process data to provide those functions to us. We do not sell your personal data.</p>
       </S>
       <S h="What becomes public">
         <p>Nothing is public by default. A Portfolio Vitae page becomes public only when you tick the consent box and publish. The public page shows the snapshot you published, not later private edits. Your email appears only if you added it to the portfolio. Anyone with the link can view, print or save the contact details on that page. You can unpublish or delete it at any time, after which the link shows as unavailable; copies others already saved are outside our control.</p>
       </S>
       <S h="Email and applications">
-        <p>When you connect Gmail or Outlook, JobCaptain saves drafts in your mailbox for you to review and send yourself. It does not submit job applications on portals for you. You can disconnect a mailbox from Connections, and you can also revoke access from your Google or Microsoft account settings.</p>
+        <p>When you connect Gmail or Outlook, Aqion JobHunter AI saves drafts in your mailbox for you to review and send yourself. It does not submit job applications on portals for you. You can disconnect a mailbox from Connections, and you can also revoke access from your Google or Microsoft account settings.</p>
         <p>If server email delivery is enabled and you explicitly choose to send, your message, reply-to address and tailored CV are processed by Resend and delivered to your selected recipient. Saving a draft or preparing an application is not permission to send it.</p>
       </S>
       <S h="Your choices">
         <ul>
           <li>Edit your profile, CVs and saved answers at any time.</li>
           <li>Pause the agent to stop scheduled scans.</li>
-          <li>Delete individual interview packs, your portfolio, or your whole account from the app. Deleting your account removes your JobCaptain data from our active systems.</li>
+          <li>Delete individual interview packs, your portfolio, or your whole account from the app. Deleting your account removes your Aqion JobHunter AI data from our active systems.</li>
         </ul>
       </S>
       <S h="Security and limits">
@@ -85,11 +85,11 @@ export function PrivacyPage() {
 }
 
 export function TermsPage() {
-  usePageMeta("Terms · JobCaptain AI", "The terms for using JobCaptain AI, including plans, AI limitations, your responsibilities and public portfolios.");
+  usePageMeta("Terms · Aqion JobHunter AI", "The terms for using Aqion JobHunter AI, including plans, AI limitations, your responsibilities and public portfolios.");
   return (
-    <LegalFrame title="Terms of service" updated={UPDATED} other={{ href: "/privacy", label: "Privacy notice" }} intro="These terms cover your use of JobCaptain AI. By creating an account you agree to them. If you do not agree, do not use the service.">
-      <S h="What JobCaptain does">
-        <p>JobCaptain finds job listings, scores them against your CV, prepares application material, saves email drafts in a mailbox you connect, generates interview practice packs and lets you publish a portfolio page. You stay in control: you review, send and submit applications yourself.</p>
+    <LegalFrame title="Terms of service" updated={UPDATED} other={{ href: "/privacy", label: "Privacy notice" }} intro="These terms cover your use of Aqion JobHunter AI. By creating an account you agree to them. If you do not agree, do not use the service.">
+      <S h="What Aqion JobHunter AI does">
+        <p>Aqion JobHunter AI finds job listings, scores them against your CV, prepares application material, saves email drafts in a mailbox you connect, generates interview practice packs and lets you publish a portfolio page. You stay in control: you review, send and submit applications yourself.</p>
       </S>
       <S h="No guarantee of outcomes">
         <p>We do not guarantee interviews, offers or any hiring result. Match scores, research summaries, interview questions and answer guides are estimates and suggestions, not professional career, legal or immigration advice. Job listings come from third parties and may be inaccurate or closed.</p>
@@ -101,7 +101,7 @@ export function TermsPage() {
         <ul>
           <li>Provide accurate information and only upload content you have the right to use.</li>
           <li>Publish a portfolio only with content that is true and that you are entitled to make public.</li>
-          <li>Do not use JobCaptain to misrepresent yourself, spam employers, or break the terms of job portals or email providers.</li>
+          <li>Do not use Aqion JobHunter AI to misrepresent yourself, spam employers, or break the terms of job portals or email providers.</li>
           <li>Keep your sign-in secure.</li>
         </ul>
       </S>

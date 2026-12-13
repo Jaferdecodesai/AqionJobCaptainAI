@@ -1,4 +1,4 @@
--- JobCaptain mailbox drafts, schedule preferences, and durable retries.
+-- Aqion JobHunter AI mailbox drafts, schedule preferences, and durable retries.
 -- Apply to an existing database created from docs/handover/database-schema.sql.
 -- Does not copy or print secrets.
 

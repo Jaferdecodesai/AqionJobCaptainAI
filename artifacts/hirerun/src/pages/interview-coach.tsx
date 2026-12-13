@@ -129,7 +129,7 @@ function NewPackForm({ onCreated }: { onCreated: (s: InterviewSession) => void }
         <button className="hr-btn hr-btn-primary hr-btn-lg" disabled={!roleOk || !jdOk} onClick={submit} data-testid="button-generate-pack">
           Generate 50 questions <ArrowRight size={15} />
         </button>
-        <p className="text-[11.5px] leading-5 text-dim">JobCaptain researches current interview practice, then writes questions and answer guides. Guides point you to your own real examples; they never script experience you do not have.</p>
+        <p className="text-[11.5px] leading-5 text-dim">Aqion JobHunter AI researches current interview practice, then writes questions and answer guides. Guides point you to your own real examples; they never script experience you do not have.</p>
       </div>
     </Card>
   );
@@ -371,7 +371,7 @@ function PackDetail({ id, onDeleted }: { id: number; onDeleted: () => void }) {
 }
 
 export default function InterviewCoach() {
-  usePageMeta("Interview Coach · JobCaptain AI", "Generate 50 interview questions from a role and job description, researched against current interview practice, with answer guides, follow-ups and practice progress.");
+  usePageMeta("Interview Coach · Aqion JobHunter AI", "Generate 50 interview questions from a role and job description, researched against current interview practice, with answer guides, follow-ups and practice progress.");
   const list = useListInterviewSessions();
   const [selected, setSelected] = useState<number | null>(null);
   const [creating, setCreating] = useState(false);
@@ -389,7 +389,7 @@ export default function InterviewCoach() {
       <PageHeader
         eyebrow="Interview Coach"
         title={<>Walk in <span className="serif">already rehearsed</span></>}
-        sub="Paste a job description. JobCaptain researches how this role is interviewed right now and builds 50 questions with answer guides and follow-ups. Your progress is saved per pack."
+        sub="Paste a job description. Aqion JobHunter AI researches how this role is interviewed right now and builds 50 questions with answer guides and follow-ups. Your progress is saved per pack."
         actions={sessions.length > 0 && !creating ? <button className="hr-btn hr-btn-primary" onClick={() => { setCreating(true); setSelected(null); }} data-testid="button-new-pack"><Plus size={15} /> New pack</button> : undefined}
       />
       <div className="grid gap-5 lg:grid-cols-[320px_minmax(0,1fr)]">

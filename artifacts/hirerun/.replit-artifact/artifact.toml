@@ -1,6 +1,6 @@
 kind = "web"
 previewPath = "/"
-title = "JobCaptain AI"
+title = "Aqion JobHunter AI"
 description = "A professional AI job-hunting workspace with employer discovery, truthful application preparation, approved email drafts, a live-researched 50-question Interview Coach, and private-to-public Portfolio Vitae pages."
 version = "1.0.0"
 id = "artifacts/hirerun"

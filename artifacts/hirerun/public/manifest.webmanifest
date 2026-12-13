@@ -1,6 +1,6 @@
 {
-  "name": "JobCaptain",
-  "short_name": "JobCaptain",
+  "name": "Aqion JobHunter AI",
+  "short_name": "Aqion JobHunter AI",
   "description": "Your truthful AI job agent for the UAE.",
   "start_url": "./",
   "scope": "./",

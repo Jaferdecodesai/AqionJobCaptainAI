@@ -1,6 +1,6 @@
 kind = "mobile"
 previewPath = "/jobcaptain-mobile/"
-title = "JobCaptain AI"
+title = "Aqion JobHunter AI"
 description = "The light professional iOS and Android companion for job hunting, approved application drafts, 50-question interview preparation, and creating and sharing Portfolio Vitae pages."
 version = "1.0.0"
 id = "artifacts/jobcaptain-mobile"

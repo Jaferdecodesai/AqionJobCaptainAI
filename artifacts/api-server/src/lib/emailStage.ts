@@ -1,7 +1,7 @@
 export type EmailStage = "local_draft" | "provider_draft" | "submitted" | "sent_by_jobcaptain" | "failed";
 
 /** Maps stored status onto the three things a customer must be able to tell apart,
- * plus the legacy JobCaptain-address send and a failed save. */
+ * plus the legacy Aqion JobHunter AI address send and a failed save. */
 export function emailStage(status: string): EmailStage {
   if (status === "provider_draft") return "provider_draft";
   if (status === "submitted") return "submitted";

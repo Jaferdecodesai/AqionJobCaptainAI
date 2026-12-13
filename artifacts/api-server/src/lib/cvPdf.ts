@@ -90,8 +90,8 @@ class Writer {
 export async function renderCvPdf(cv: TailoredCv, who: EmailCandidate): Promise<Uint8Array> {
   const doc = await PDFDocument.create();
   doc.setTitle(`${who.fullName ?? "Candidate"} - CV`);
-  doc.setCreator("JobCaptain AI");
-  doc.setProducer("JobCaptain AI");
+  doc.setCreator("Aqion JobHunter AI");
+  doc.setProducer("Aqion JobHunter AI");
   const w = new Writer(doc, await doc.embedFont(StandardFonts.Helvetica), await doc.embedFont(StandardFonts.HelveticaBold));
 
   w.text(who.fullName ?? "Candidate", { size: 20, bold: true, gap: 2 });

@@ -45,7 +45,7 @@ export default function OnboardingScreen() {
 
   return (
     <ScrollView style={{ flex: 1, backgroundColor: colors.background }} contentContainerStyle={{ padding: 24, gap: 14 }}>
-      <T weight="semibold" size={28} style={{ fontFamily: fonts.display }}>Set up JobCaptain</T>
+      <T weight="semibold" size={28} style={{ fontFamily: fonts.display }}>Set up Aqion JobHunter AI</T>
       <T size={14} color={colors.mutedForeground}>
         One portal is AED 50 a month. All four portals are AED 100 a month. Payments are not collected in this build. Nothing is submitted without you.
       </T>

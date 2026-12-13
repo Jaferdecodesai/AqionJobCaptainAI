@@ -45,7 +45,7 @@ function gulfDayStart(now = new Date()): Date {
 }
 
 function fromNameFor(e: Pick<EmailRow, "candidate">) {
-  return e.candidate.fullName?.trim() || "A JobCaptain candidate";
+  return e.candidate.fullName?.trim() || "A Aqion JobHunter AI candidate";
 }
 
 function summary(e: EmailRow) {

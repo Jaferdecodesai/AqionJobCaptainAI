@@ -52,7 +52,7 @@ export function MailboxPanel() {
       <div className="mb-3">
         <h2 className="text-[15px] font-medium">Your mailbox drafts</h2>
         <p className="mt-1 max-w-2xl text-[13px] text-dim">
-          After you approve an application, JobCaptain can place the cover letter and CV into Gmail or Outlook Drafts. It does not send the email and it does not read your inbox. A connection is real only after this server has saved a draft.
+          After you approve an application, Aqion JobHunter AI can place the cover letter and CV into Gmail or Outlook Drafts. It does not send the email and it does not read your inbox. A connection is real only after this server has saved a draft.
         </p>
       </div>
       {banner && <div className="mb-3 rounded-[12px] border border-line bg-white px-4 py-3 text-[13px]" role="status">{banner}</div>}

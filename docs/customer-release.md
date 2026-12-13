@@ -1,4 +1,4 @@
-# JobCaptain AI customer release
+# Aqion JobHunter AI customer release
 
 ## Scope of this version
 
@@ -94,7 +94,7 @@ claim a customer mailbox is connected based on a mocked test.
 
 The user confirmed the existing address `jobcaptain.aqionlabs.ai`.
 The zone's wildcard Worker currently catches it and returns HTTP 403; there is
-no exact JobCaptain DNS record, Worker route or custom domain. Do not modify the
+no exact Aqion JobHunter AI DNS record, Worker route or custom domain. Do not modify the
 wildcard route or other AqionLabs products. A verified direct Replit binding is
 needed before switching this hostname to the full app.
 Keep the full API on its existing Replit host; do not point customers at the

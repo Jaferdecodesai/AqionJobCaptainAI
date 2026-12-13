@@ -9,8 +9,8 @@ function stageCopy(email: EmailSummary) {
   if (email.stage === "provider_draft") {
     return `In ${email.mailboxProvider === "outlook" ? "Outlook" : "Gmail"} Drafts. Not sent.`;
   }
-  if (email.stage === "submitted") return "You confirmed this was sent. JobCaptain did not send it.";
-  if (email.stage === "sent_by_jobcaptain") return "Sent from the JobCaptain address. Replies go to you.";
+  if (email.stage === "submitted") return "You confirmed this was sent. Aqion JobHunter AI did not send it.";
+  if (email.stage === "sent_by_jobcaptain") return "Sent from the Aqion JobHunter AI address. Replies go to you.";
   if (email.stage === "failed") return email.preview ? "The last save failed. Nothing was sent." : "Save failed.";
   return "Local draft only. It is not in your mailbox.";
 }
@@ -34,7 +34,7 @@ export default function DraftsPage() {
       <PageHeader
         eyebrow="Drafts"
         title={<>Local, mailbox, <span className="serif">and submitted</span>.</>}
-        sub="A local draft lives only in JobCaptain. A provider draft is in your Gmail or Outlook Drafts folder and has not been sent. Submitted means you confirmed it went out."
+        sub="A local draft lives only in Aqion JobHunter AI. A provider draft is in your Gmail or Outlook Drafts folder and has not been sent. Submitted means you confirmed it went out."
       />
       {emails.isLoading ? <SkelCards n={3} /> : emails.isError ? <ErrorState onRetry={() => emails.refetch()} /> : !emails.data?.length ? (
         <div className="hr-card p-8 text-[14px] text-dim">No application emails yet. Approve a match, then create a draft from the tailored CV tab.</div>
@@ -70,7 +70,7 @@ export default function DraftsPage() {
                     >
                       Save to Outlook Drafts
                     </button>
-                    <button className="hr-btn hr-btn-sm" disabled={mark.isPending} onClick={() => mark.mutate({ id: email.id }, { onSuccess: () => { emails.refetch(); toast({ title: "Marked submitted", description: "JobCaptain did not send this email." }); } })}>
+                    <button className="hr-btn hr-btn-sm" disabled={mark.isPending} onClick={() => mark.mutate({ id: email.id }, { onSuccess: () => { emails.refetch(); toast({ title: "Marked submitted", description: "Aqion JobHunter AI did not send this email." }); } })}>
                       I sent this
                     </button>
                   </div>

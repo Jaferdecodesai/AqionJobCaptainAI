@@ -1,4 +1,4 @@
-# Deploy JobCaptain on Cloudflare
+# Deploy Aqion JobHunter AI on Cloudflare
 
 This package runs on a Worker with a D1 database and static assets. It does not use Containers. Containers require the Workers Paid plan ($5 USD per month minimum) and are billed for CPU, memory, and disk. They were not provisioned.
 
@@ -63,7 +63,7 @@ npx wrangler deploy
 
 The public Worker on the Aqionlabs account is the real web build plus this module:
 
-- https://jobcaptain.aqionlabs.workers.dev/ serves the Vite app (`JobCaptain`, beige landing). Customer sign-in stays closed because no Clerk key is set.
+- https://jobcaptain.aqionlabs.workers.dev/ serves the Vite app (`Aqion JobHunter AI`, beige landing). Customer sign-in stays closed because no Clerk key is set.
 - https://jobcaptain.aqionlabs.workers.dev/fixtures is the same app. The fixture API returns 404 while `FIXTURE_MODE` is `0`.
 - https://jobcaptain.aqionlabs.workers.dev/api/healthz
 - https://jobcaptain.aqionlabs.workers.dev/api/public/status lists every missing secret by name.

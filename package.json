@@ -1,14 +1,33 @@
 {
   "name": "workspace",
   "version": "0.0.0",
+  "private": true,
   "license": "MIT",
+  "description": "Open Source AI job hunter for UAE job seekers. It reads employers' public career boards, scores each opening against the user's real CV, and prepares a truthful tailored CV, cover letter, and recruiter email for approval. It does not invent experience.",
+  "author": "Mohammed Jafer <jaferm@aqionlabs.com> (https://aqionlabs.ai)",
+  "homepage": "https://aqionlabs.ai",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Jaferdecodesai/AqionJobHunterAI.git"
+  },
+  "keywords": [
+    "job-search",
+    "uae",
+    "resume",
+    "cover-letter",
+    "openai",
+    "typescript",
+    "react",
+    "expo",
+    "express",
+    "postgresql"
+  ],
   "scripts": {
     "preinstall": "sh -c 'rm -f package-lock.json yarn.lock; case \"$npm_config_user_agent\" in pnpm/*) ;; *) echo \"Use pnpm instead\" >&2; exit 1 ;; esac'",
     "build": "pnpm run typecheck && pnpm -r --if-present run build",
     "typecheck:libs": "tsc --build",
     "typecheck": "pnpm run typecheck:libs && pnpm -r --filter \"./artifacts/**\" --filter \"./scripts\" --if-present run typecheck"
   },
-  "private": true,
   "dependencies": {
     "@replit/connectors-sdk": "^0.4.3"
   },
