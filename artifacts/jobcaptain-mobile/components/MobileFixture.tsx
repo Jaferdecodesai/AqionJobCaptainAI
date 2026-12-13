@@ -12,7 +12,7 @@ export function MobileFixture() {
       <T size={12} color={colors.accent} weight="semibold">TEST FIXTURE</T>
       <GraffitiWordmark width={180} />
       <T size={14} color={colors.mutedForeground}>
-        Clerk is not configured. Customer sign-in is closed. This screen does not connect a mailbox and does not send mail.
+        Clerk is not configured. Customer sign-in is closed. This screen does not connect a mailbox. Unattended email stays off here, and this screen does not send mail.
       </T>
       {['Gmail', 'Outlook'].map((name) => (
         <Card key={name} style={{ gap: 8 }}>

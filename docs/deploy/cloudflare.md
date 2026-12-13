@@ -9,7 +9,7 @@ The public site is the Vite web app on a Worker with static assets and D1. It is
 - Account: Aqionlabs. Workers.dev subdomain: `aqionlabs`.
 - Module: `workers/jobcaptain/src/index.ts`, built by Wrangler. Compatibility date `2026-11-08`, flag `nodejs_compat`.
 - Bindings: `DB` (D1), `ASSETS` (the built site), `FIXTURE_MODE` plain text `0`.
-- Cron: `*/15 * * * *` inserts a scheduler tick. It does not send mail and does not score jobs.
+- Cron: `*/15 * * * *` inserts a scheduler tick. It does not send mail and does not score jobs. Unattended email, when `AQION_EMAIL_APPLY_AUTO_SEND` is enabled, runs on the Node API's scheduled scan, not on this Worker.
 
 Customer sign-in stays closed. The web build was produced with an empty `VITE_CLERK_PUBLISHABLE_KEY`, so the landing and `/fixtures` render without Clerk. `/api/*` routes other than health, public status, the fixture routes, and the OAuth callback return 401. `POST /api/fixtures/session` returns 404 until `FIXTURE_MODE` is `1` and `FIXTURE_SESSION_SECRET` is set. That fixture is labeled and is not a customer session.
 

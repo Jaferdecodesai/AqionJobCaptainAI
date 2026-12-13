@@ -93,7 +93,8 @@ export async function approve(userId: number, matchId: number, auto = false) {
 }
 
 /** Saved rule: matches at or above the user's auto-prepare score get the full
- * application pack and are queued as ready to apply. The user still submits. */
+ * application pack and are queued as ready to apply. Sending stays manual
+ * unless unattended auto-send is explicitly enabled for the scheduled scan. */
 export async function autoPrepare(user: User, matchIds: number[], limit = 5): Promise<number> {
   if (user.autoPrepareScore == null || !matchIds.length) return 0;
   const rows = await db

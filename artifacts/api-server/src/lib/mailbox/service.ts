@@ -418,7 +418,7 @@ export async function publicMailboxes(store: MailboxStore, userId: number): Prom
     } else if (status === "connected" && draftsSaved === 0) {
       note = "Authorized. No draft has been saved to this mailbox from JobCaptain yet.";
     } else if (status === "connected") {
-      note = `Connected. ${draftsSaved} draft${draftsSaved === 1 ? "" : "s"} saved in the mailbox. JobCaptain does not send them.`;
+      note = `Connected. ${draftsSaved} draft${draftsSaved === 1 ? "" : "s"} saved in the mailbox. Those drafts are not sent. Unattended email is a separate opt-in and is off unless the server enables it.`;
     }
     return {
       provider,

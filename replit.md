@@ -38,7 +38,8 @@ Customer launch requirements, database migrations and domain setup are documente
 - Cover letters follow the cover-letter-tailoring skill (max 3 paragraphs, under 250 words, banned filler words are checked in code with one rewrite pass).
 - Form answers follow linkedin-easy-apply-prep: max 300 chars, "No info" instead of guessing visa, salary or legal answers.
 - Outreach follows linkedin-two-track-apply (email if the post has an address, else DM) and upwork-proposal-writer (1-10 score, proposal under 150 words only at 7+). Both work only from text the user pastes; no LinkedIn or Upwork scraping.
-- Auto-prepare never submits: matches at or above the user's threshold get tailored CV, cover letter and form answers and are queued as ready (max 5 per run). There is no ATS/portal API access for real auto-submission.
+- Auto-prepare queues matches at or above the user's threshold with a tailored CV, cover letter and form answers (max 5 per run). It does not itself send. Unattended Resend email is opt-in (`AQION_EMAIL_APPLY_AUTO_SEND`, off by default) on the 09:00 and 18:00 Gulf-time scan, with `AQION_EMAIL_APPLY_DAILY_CAP` defaulting to 20. There is no ATS/portal form submission.
+- LinkedIn email-me is on when `AQION_LINKEDIN_LI_AT` is set. It emails the user a draft DM. Auto-DM (`AQION_LINKEDIN_AUTO_DM`) is off by default, capped at 5 a day, and can restrict or ban the account under LinkedIn's terms.
 - AI questions are limited to hard eligibility facts (location, licence, language, right to work), never experience gaps. Answering one answers identical open questions too.
 
 ## Product
@@ -49,7 +50,7 @@ Customer launch requirements, database migrations and domain setup are documente
 
 ## User preferences
 
-- Truthful only: never invent experience. Gmail is send-only. LinkedIn is assist-only.
+- Truthful only: never invent experience. Gmail drafts are not sent. LinkedIn auto-DM is off unless explicitly enabled.
 - Plain language, no emojis.
 
 ## Gotchas

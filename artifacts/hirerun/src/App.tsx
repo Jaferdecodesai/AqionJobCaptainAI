@@ -99,7 +99,7 @@ function AuthFrame({ children }: { children: ReactNode }) {
       <a href={basePath || "/"} className="mb-6 mt-2 self-center md:mb-14 md:mt-0" data-testid="link-auth-home"><Wordmark /></a>
       <div className="hr-shell relative w-full max-w-[464px] !rounded-[30px] !p-3 max-md:!border-0 max-md:!bg-transparent max-md:!p-0">{children}</div>
       <div className="mt-6 flex md:mt-8 max-w-md flex-wrap items-center justify-center gap-2 text-center">
-        {["Never invents experience", "Nothing sent without you", "Scans 09:00 and 18:00 GST"].map((t) => (
+        {["Never invents experience", "Auto-send stays off until you opt in", "Scans 09:00 and 18:00 GST"].map((t) => (
           <span key={t} className="hr-chip !bg-white !border !border-[#E9E9EC]">{t}</span>
         ))}
       </div>

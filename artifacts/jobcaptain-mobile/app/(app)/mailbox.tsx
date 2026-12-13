@@ -43,7 +43,7 @@ export default function MailboxScreen() {
   return (
     <ScrollView style={{ flex: 1, backgroundColor: colors.background }} contentContainerStyle={{ padding: 20, gap: 12 }}>
       <T size={14} color={colors.mutedForeground}>
-        Connect Gmail or Outlook to save an approved cover letter and CV into Drafts. JobCaptain does not send the message and does not read your inbox.
+        Connect Gmail or Outlook to save an approved cover letter and CV into Drafts. Saving a draft does not send it, and this connection does not read your inbox. Unattended email is a separate opt-in and is off unless the server enables it.
       </T>
       {notice && <Banner text={notice} />}
       {(mailboxes.data ?? []).map((row) => (

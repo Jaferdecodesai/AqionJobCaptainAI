@@ -7,11 +7,12 @@ import {
   cvsTable,
   employersTable,
   jobsTable,
+  linkedinAlertsTable,
   matchesTable,
   questionsTable,
   runsTable,
 } from "@workspace/db";
-import { and, desc, eq, gte, sql } from "drizzle-orm";
+import { and, desc, eq, gte, isNotNull, sql } from "drizzle-orm";
 import {
   GetDashboardSummaryResponse,
   ListActivityQueryParams,
@@ -26,6 +27,7 @@ import { isRunInProgress, startRun } from "../lib/agent";
 import { catchUpMissedRun } from "../lib/schedule";
 import { drizzleMailboxStore } from "../lib/mailbox/drizzleStore";
 import { publicMailboxes } from "../lib/mailbox/service";
+import { LINKEDIN_AUTO_DM_WARNING, readLinkedInConfig } from "../lib/linkedinPosts";
 import { nextRunAt as nextSlotAt, readScheduleSlots } from "../lib/scheduleSlots";
 
 const router: IRouter = Router();
@@ -54,6 +56,17 @@ router.get("/connections", async (req, res) => {
     user.plan === "all" || user.selectedPortal === key ? "available_soon" : "not_in_plan";
   const mailboxes = await publicMailboxes(drizzleMailboxStore, user.id);
   const mailboxOf = (provider: "gmail" | "outlook") => mailboxes.find((m) => m.provider === provider);
+  const linkedin = readLinkedInConfig(process.env, user.minMatchScore);
+  let linkedinDmsToday = 0;
+  try {
+    const [row] = await db
+      .select({ n: sql<number>`count(*)::int` })
+      .from(linkedinAlertsTable)
+      .where(and(isNotNull(linkedinAlertsTable.dmAt), gte(linkedinAlertsTable.dmAt, startOfGulfDay())));
+    linkedinDmsToday = row?.n ?? 0;
+  } catch {
+    linkedinDmsToday = 0;
+  }
   const mailboxState = (provider: "gmail" | "outlook") => {
     const row = mailboxOf(provider);
     if (!row || !row.configured) return "not_configured" as const;
@@ -76,7 +89,7 @@ router.get("/connections", async (req, res) => {
     {
       key: "gmail",
       name: "Gmail drafts",
-      description: mailboxOf("gmail")?.note ?? "Saves an approved cover letter and CV into your Gmail Drafts. JobCaptain does not send it and does not read your inbox.",
+      description: mailboxOf("gmail")?.note ?? "Saves an approved cover letter and CV into your Gmail Drafts. Saving a draft does not send it, and this connection does not read your inbox. Unattended email is a separate opt-in.",
       state: mailboxState("gmail"),
       stage: 2,
       mode: "approve",
@@ -86,7 +99,7 @@ router.get("/connections", async (req, res) => {
     {
       key: "outlook",
       name: "Outlook drafts",
-      description: mailboxOf("outlook")?.note ?? "Saves an approved cover letter and CV into your Outlook Drafts. JobCaptain does not send it and does not read your inbox.",
+      description: mailboxOf("outlook")?.note ?? "Saves an approved cover letter and CV into your Outlook Drafts. Saving a draft does not send it, and this connection does not read your inbox. Unattended email is a separate opt-in.",
       state: mailboxState("outlook"),
       stage: 2,
       mode: "approve",
@@ -126,12 +139,14 @@ router.get("/connections", async (req, res) => {
     {
       key: "linkedin",
       name: "LinkedIn",
-      description: "Assist mode in your own browser through the HireHunt extension. Included in All Portals.",
-      state: user.plan === "all" ? "available_soon" : "not_in_plan",
+      description: linkedin.emailMe
+        ? `Email-me is on. A matching hiring post is emailed to you with the post URL, the poster's profile and a short DM to send yourself. Auto-DM is ${linkedin.autoDm ? "on" : "off"}. ${LINKEDIN_AUTO_DM_WARNING}`
+        : `Email-me is off until a LinkedIn session is configured. Auto-DM is ${linkedin.autoDm ? "on" : "off"}. ${LINKEDIN_AUTO_DM_WARNING}`,
+      state: linkedin.configured ? "active" : "not_configured",
       stage: 3,
-      mode: "assist",
-      usedToday: 0,
-      dailyLimit: PORTAL_DAILY_LIMIT,
+      mode: linkedin.autoDm ? "auto" : "approve",
+      usedToday: linkedinDmsToday,
+      dailyLimit: linkedin.dmDailyCap,
     },
     {
       key: "whatsapp",

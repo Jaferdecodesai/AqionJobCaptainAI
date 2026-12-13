@@ -64,7 +64,13 @@
 <tr><td><code>CLERK_PUBLISHABLE_KEY</code></td><td>Yes</td><td>Clerk frontend key (<code>pk_...</code>).</td></tr>
 <tr><td><code>AI_INTEGRATIONS_OPENAI_API_KEY</code></td><td>Yes</td><td>OpenAI API key (name kept from Replit; simply set your own key).</td></tr>
 <tr><td><code>AI_INTEGRATIONS_OPENAI_BASE_URL</code></td><td>Yes</td><td><code>https://api.openai.com/v1</code> when using OpenAI directly.</td></tr>
-<tr><td><code>RESEND_API_KEY</code>, <code>RESEND_FROM_EMAIL</code></td><td>For auto-send</td><td>Only after you apply the mailer change in section 6.3.</td></tr>
+<tr><td><code>RESEND_API_KEY</code>, <code>RESEND_FROM_EMAIL</code></td><td>For sending</td><td>Manual Send now and unattended auto-send. Both stay off until these are set.</td></tr>
+<tr><td><code>AQION_EMAIL_APPLY_AUTO_SEND</code></td><td>No</td><td>Unattended scan sending. Off unless <code>true</code>. See the README.</td></tr>
+<tr><td><code>AQION_EMAIL_APPLY_DAILY_CAP</code>, <code>AQION_EMAIL_APPLY_MIN_SCORE</code>, <code>AQION_EMAIL_APPLY_LOG_PATH</code></td><td>No</td><td>Cap (default 20 per user per Gulf-time day), score override, optional JSONL send log. The scan is 09:00 and 18:00 Gulf time. Auto-send stays off until <code>AQION_EMAIL_APPLY_AUTO_SEND</code> is set.</td></tr>
+<tr><td><code>AQION_LINKEDIN_LI_AT</code>, <code>AQION_LINKEDIN_JSESSIONID</code></td><td>No</td><td>The user's own LinkedIn session. Leave blank to skip LinkedIn. Never commit the values.</td></tr>
+<tr><td><code>AQION_LINKEDIN_EMAIL_ME</code></td><td>No</td><td>Recommended. Unset means on when the session is set. Emails the user the post, the poster profile and a draft DM. Does not message the poster.</td></tr>
+<tr><td><code>AQION_LINKEDIN_AUTO_DM</code></td><td>No</td><td>Off by default. Automated DMs can restrict or ban the LinkedIn account under LinkedIn's terms. Only for someone who truly has no time to send the DM. Prefer email-me.</td></tr>
+<tr><td><code>AQION_LINKEDIN_DM_DAILY_CAP</code></td><td>No</td><td>Default 5. The server clamps any higher number to 5. Missing credentials are a dry-run.</td></tr>
 <tr><td><code>ALLOWED_WEB_ORIGINS</code></td><td>Recommended</td><td>Only after the CORS change in section 6.4.</td></tr>
 <tr><td><code>LOG_LEVEL</code></td><td>No</td><td>pino log level (default <code>info</code>).</td></tr>
 </table>
@@ -264,7 +270,7 @@ eas submit -p ios                        # uploads to App Store Connect / TestFl
 <tr><td>API exits: <code>AI_INTEGRATIONS_OPENAI_BASE_URL must be set</code></td><td>Set both OpenAI variables (section 6.2).</td></tr>
 <tr><td>Mobile app shows network errors</td><td><code>EXPO_PUBLIC_DOMAIN</code> must be a public HTTPS host of the API without <code>https://</code>. Restart Expo with <code>--clear</code> after changing it.</td></tr>
 <tr><td>Signed-in web calls return 401</td><td>Web and API must share the domain (cookies), or configure Clerk for cross-domain and use bearer tokens.</td></tr>
-<tr><td>"Automatic sending coming soon"</td><td>Resend key or from-address missing, or domain not verified (section 6.3).</td></tr>
+<tr><td>"Automatic sending coming soon"</td><td>Resend key or from-address missing, or domain not verified (section 6.3). Unattended scan sending is a separate flag, <code>AQION_EMAIL_APPLY_AUTO_SEND</code>, and is off by default.</td></tr>
 <tr><td>Expo version warnings</td><td><code>pnpm exec expo install --fix</code> in the mobile folder.</td></tr>
 <tr><td>Browser blocked by CORS</td><td>Add the web domain to <code>originAllowed()</code> (section 6.4).</td></tr>
 </table>

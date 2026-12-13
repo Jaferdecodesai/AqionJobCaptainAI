@@ -7,14 +7,23 @@ Node API and Expo apps while preserving the patched dependency versions.
 The separate legacy Cloudflare Worker is not the full Node application and is
 not the destination for customer job automation.
 
-- Job discovery uses public employer career boards. It does not scrape or
-  automatically submit on LinkedIn, Indeed, Bayt or Naukrigulf.
+- Job discovery uses public employer career boards. It does not submit forms
+  on Indeed, Bayt or Naukrigulf. LinkedIn email-me, on the 09:00 and 18:00 scan
+  when `AQION_LINKEDIN_LI_AT` is set, emails the user a draft DM and does not
+  message the poster. LinkedIn auto-DM is off unless `AQION_LINKEDIN_AUTO_DM`
+  is set, is capped at 5 a day, and can restrict or ban the account under
+  LinkedIn's terms.
 - Matching and tailored material are based on the real CV. Low-fit jobs stay
-  visible. Scheduled auto-preparation never submits an application.
+  visible. Scheduled auto-preparation queues an application for review.
+  Unattended email is off unless `AQION_EMAIL_APPLY_AUTO_SEND` is enabled.
+  When it is on, the scheduled scan sends queued applications that clear the
+  match threshold, through Resend, with the daily cap, duplicate skip, and
+  recipient check described in the README. It does not submit forms on job portals.
 - Users can open prepared email in their own email app. Saving directly to
   Gmail/Outlook Drafts requires the respective OAuth application and consent.
-- Resend automatic delivery is a separate, explicitly approved send action.
-  No test or preview should send to a real recruiter.
+  Saving a draft does not send it.
+- Manual Send now is a separate, explicitly approved Resend action.
+  No test should call the real Resend API.
 - Interview Coach takes role and job description, plus optional company,
   location and language, researches public interview guidance and saves exactly
   50 distinct questions with answer frameworks and follow-ups. Questions are
@@ -39,7 +48,8 @@ not the destination for customer job automation.
    typecheck; it is not included in the customer application build.
 2. Apply the mailbox migration, if not already present
    (`docs/migrations/0002_mailbox_jobs.sql`), then the additive
-   `docs/migrations/0003_career_tools.sql`, through the intended host's migration
+   `docs/migrations/0003_career_tools.sql`, then
+   `docs/migrations/0004_linkedin_alerts.sql`, through the intended host's migration
    process. On Replit, review the database schema changes during publishing.
    Development schema changes are already applied. Do not manually apply them to
    production without reviewing the publishing migration.
@@ -67,11 +77,13 @@ existing Autoscale deployment may sleep; catch-up-on-open is not the same as a
 guaranteed 09:00/18:00 run. Do not claim exact-time automation until this is set.
 
 Resend needs a connected integration or `RESEND_API_KEY` plus
-`RESEND_FROM_EMAIL` and a verified sender domain. Automatic delivery is disabled
-when these are missing. The API serializes sends per customer, enforces the
-daily cap and uses a stable provider idempotency key per email. A lost provider
-response still requires checking the provider delivery log before a later retry;
-provider idempotency retention is not an indefinite delivery ledger.
+`RESEND_FROM_EMAIL` and a verified sender domain. Manual Send now stays
+disabled when these are missing. Unattended auto-send also requires
+`AQION_EMAIL_APPLY_AUTO_SEND` and is off by default. The API serializes manual
+sends per customer, enforces the daily cap and uses a stable provider
+idempotency key per email. A lost provider response still requires checking
+the provider delivery log before a later retry; provider idempotency retention
+is not an indefinite delivery ledger.
 
 Gmail/Outlook Drafts need:
 

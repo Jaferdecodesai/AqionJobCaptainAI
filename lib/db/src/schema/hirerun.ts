@@ -435,6 +435,31 @@ export interface CvReview {
   missingSkills: string[];
 }
 
+/** LinkedIn hiring posts surfaced on a scheduled scan. One row per user and post. */
+export const linkedinAlertsTable = pgTable(
+  "linkedin_alerts",
+  {
+    id: serial("id").primaryKey(),
+    userId: integer("user_id")
+      .notNull()
+      .references(() => usersTable.id, { onDelete: "cascade" }),
+    postId: text("post_id").notNull(),
+    posterId: text("poster_id").notNull(),
+    postUrl: text("post_url").notNull(),
+    profileUrl: text("profile_url").notNull(),
+    role: text("role").notNull(),
+    company: text("company").notNull(),
+    emailedAt: timestamp("emailed_at", { withTimezone: true }),
+    dmAt: timestamp("dm_at", { withTimezone: true }),
+    dmStatus: text("dm_status"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("linkedin_alerts_user_post_idx").on(t.userId, t.postId),
+    index("linkedin_alerts_user_poster_idx").on(t.userId, t.posterId),
+  ],
+);
+
 export type User = typeof usersTable.$inferSelect;
 export type OutreachRow = typeof outreachTable.$inferSelect;
 export type EmailRow = typeof emailsTable.$inferSelect;

@@ -1,6 +1,6 @@
 # Mailbox drafts
 
-JobCaptain saves an approved cover letter and the tailored CV PDF into the customer's own Gmail or Outlook Drafts folder. It does not send that message.
+AqionJobCaptainAI saves an approved cover letter and the tailored CV PDF into the customer's own Gmail or Outlook Drafts folder. Saving that draft does not send it. Unattended auto-send is a separate opt-in (`AQION_EMAIL_APPLY_AUTO_SEND`, off by default) on the scheduled scan, and it uses Resend rather than the connected mailbox.
 
 ## Customer flow
 
@@ -16,7 +16,7 @@ Statuses stay separate:
 | Local draft | Only in JobCaptain. |
 | Provider draft | In Gmail or Outlook Drafts. Not sent. |
 | Submitted | You confirmed you sent it. JobCaptain did not send it. |
-| Sent by JobCaptain | The older JobCaptain-address send, only if Resend is configured and you press Send now. |
+| Sent by AqionJobCaptainAI | A Resend delivery: either you pressed Send now, or unattended auto-send was explicitly enabled and the scheduled scan sent it. |
 
 A second save updates the same provider draft instead of creating another one. A failed save stays failed, records an audit line, and queues a retry for provider outages. Tokens are deleted on disconnect. Drafts already in the mailbox are left there.
 
