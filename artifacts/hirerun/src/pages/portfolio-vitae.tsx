@@ -108,7 +108,7 @@ function Editor({ c, set, errors }: { c: PortfolioContent; set: (fn: (c: Portfol
         </div>
       </Block>
 
-      <Block title="Summary" sub="Write it yourself, or let JobCaptain polish it from the facts on this page." testId="block-summary">
+      <Block title="Summary" sub="Write it yourself, or let Aqion JobHunter AI polish it from the facts on this page." testId="block-summary">
         <textarea className="hr-input min-h-[140px]" value={c.summary} maxLength={6000} onChange={(e) => f("summary")(e.target.value)} placeholder="Two or three sentences on what you do, for whom, and the results you can point to." data-testid="input-summary" />
         <div className="mono mt-1.5 text-right text-[11px] text-dim">{c.summary.length} / 6000</div>
       </Block>
@@ -193,7 +193,7 @@ function Editor({ c, set, errors }: { c: PortfolioContent; set: (fn: (c: Portfol
 }
 
 export default function PortfolioVitae() {
-  usePageMeta("Portfolio Vitae · JobCaptain AI", "Build a factual digital portfolio from your own information, polish the summary with AI, and publish a public link only when you consent.");
+  usePageMeta("Portfolio Vitae · Aqion JobHunter AI", "Build a factual digital portfolio from your own information, polish the summary with AI, and publish a public link only when you consent.");
   const qc = useQueryClient();
   const { toast } = useToast();
   const reduce = useReducedMotion();
@@ -366,7 +366,7 @@ export default function PortfolioVitae() {
       <PageHeader
         eyebrow="Portfolio Vitae"
         title={<>A portfolio that is <span className="serif">only true things</span></>}
-        sub="Enter your real work once. JobCaptain can polish the summary from those facts, never adding new ones. Drafts stay private; a public link exists only after you publish."
+        sub="Enter your real work once. Aqion JobHunter AI can polish the summary from those facts, never adding new ones. Drafts stay private; a public link exists only after you publish."
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <Segmented options={[{ value: "edit", label: <><PencilLine size={12} /> Edit</> }, { value: "preview", label: <><Eye size={12} /> Preview</> }]} value={tab} onChange={setTab} testId="seg-portfolio-tab" />
@@ -379,7 +379,7 @@ export default function PortfolioVitae() {
           {!portfolio && same(content, emptyPortfolio()) && tab === "edit" && (
             <div className="mb-4 flex flex-col gap-3 rounded-[16px] border border-[#D9D2FB] bg-[#F6F3FF] p-4 sm:flex-row sm:items-center" data-testid="banner-start">
               <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white text-pink-deep"><UserRound size={18} /></span>
-              <div className="flex-1 text-[13.5px] leading-6"><span className="font-medium">Start from what JobCaptain already knows.</span> Name, headline, city and CV skills. Your email is never copied in automatically.</div>
+              <div className="flex-1 text-[13.5px] leading-6"><span className="font-medium">Start from what Aqion JobHunter AI already knows.</span> Name, headline, city and CV skills. Your email is never copied in automatically.</div>
               <button className="hr-btn hr-btn-sm hr-btn-primary" onClick={prefill} disabled={profile.isLoading} data-testid="button-prefill">Fill from profile</button>
             </div>
           )}

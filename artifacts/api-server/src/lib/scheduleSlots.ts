@@ -29,7 +29,7 @@ export function readScheduleSlots(input: readonly string[] | null | undefined): 
   if (bad.length) {
     return {
       slots,
-      error: `Unsupported schedule time: ${bad.join(", ")}. JobCaptain only runs at 09:00 and 18:00 Gulf time.`,
+      error: `Unsupported schedule time: ${bad.join(", ")}. Aqion JobHunter AI only runs at 09:00 and 18:00 Gulf time.`,
     };
   }
   return { slots, error: null };

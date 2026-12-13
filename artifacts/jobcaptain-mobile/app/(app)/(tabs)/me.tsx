@@ -235,7 +235,7 @@ export default function MeScreen() {
           <Row
             icon="lock"
             title="App lock"
-            body={biometricsAvailable ? 'Face ID, fingerprint or phone PIN to open JobCaptain.' : 'Set up a fingerprint or face unlock on this phone first.'}
+            body={biometricsAvailable ? 'Face ID, fingerprint or phone PIN to open Aqion JobHunter AI.' : 'Set up a fingerprint or face unlock on this phone first.'}
             value={lockEnabled}
             onChange={toggleLock}
             disabled={!biometricsAvailable && !lockEnabled}

@@ -279,7 +279,7 @@ export const emailsTable = pgTable(
     mode: text("mode"),
     /** local_draft storage status: draft, provider_draft, submitted, sent, failed. */
     status: text("status").notNull().default("draft"),
-    /** local = only in JobCaptain. provider = a copy exists in the customer's mailbox drafts. */
+    /** local = only in Aqion JobHunter AI. provider = a copy exists in the customer's mailbox drafts. */
     placement: text("placement").notNull().default("local"),
     mailboxProvider: text("mailbox_provider"),
     providerDraftId: text("provider_draft_id"),

@@ -54,7 +54,7 @@ function AuthReadyNav() {
       <CaptainEmblem size={80} />
       <GraffitiWordmark width={200} />
       <ActivityIndicator color={colors.dark.primary} size="large" accessibilityLabel="Loading secure sign-in" />
-      <Text style={{ color: colors.dark.foreground, fontFamily: 'DMSans_500Medium', fontSize: 17 }}>Opening JobCaptain AI…</Text>
+      <Text style={{ color: colors.dark.foreground, fontFamily: 'DMSans_500Medium', fontSize: 17 }}>Opening Aqion JobHunter AI…</Text>
     </View>
   );
   return <RootLayoutNav />;

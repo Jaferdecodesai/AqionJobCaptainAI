@@ -1,6 +1,6 @@
 ---
-name: JobCaptain mobile decisions
-description: Product rules for the JobCaptain AI Expo app and recruiter-email outbox.
+name: Aqion JobHunter AI mobile decisions
+description: Product rules for the Aqion JobHunter AI Expo app and recruiter-email outbox.
 ---
 - The user replaced the dark graffiti direction with a lighter, professional app using the website's design language.
   **Why:** the user explicitly requested the redesign for the customer release.

@@ -1,6 +1,6 @@
 # Mailbox drafts
 
-JobCaptain saves an approved cover letter and the tailored CV PDF into the customer's own Gmail or Outlook Drafts folder. It does not send that message.
+Aqion JobHunter AI saves an approved cover letter and the tailored CV PDF into the customer's own Gmail or Outlook Drafts folder. It does not send that message.
 
 ## Customer flow
 
@@ -13,10 +13,10 @@ Statuses stay separate:
 
 | Stage | Meaning |
 | --- | --- |
-| Local draft | Only in JobCaptain. |
+| Local draft | Only in Aqion JobHunter AI. |
 | Provider draft | In Gmail or Outlook Drafts. Not sent. |
-| Submitted | You confirmed you sent it. JobCaptain did not send it. |
-| Sent by JobCaptain | The older JobCaptain-address send, only if Resend is configured and you press Send now. |
+| Submitted | You confirmed you sent it. Aqion JobHunter AI did not send it. |
+| Sent by Aqion JobHunter AI | The older Aqion JobHunter AI address send, only if Resend is configured and you press Send now. |
 
 A second save updates the same provider draft instead of creating another one. A failed save stays failed, records an audit line, and queues a retry for provider outages. Tokens are deleted on disconnect. Drafts already in the mailbox are left there.
 

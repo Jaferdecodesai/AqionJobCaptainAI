@@ -1,16 +1,16 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>JobCaptain AI - Developer Setup, Build and Migration Guide</title>
+<html lang="en"><head><meta charset="utf-8"><title>Aqion JobHunter AI - Developer Setup, Build and Migration Guide</title>
 <link rel="stylesheet" href="style.css"></head>
 <body>
 
 <section class="cover">
   <img class="emblem" src="emblem.png" alt="">
   <div class="kicker">AqionLabs &middot; Engineering handover &middot; Document 2 of 4</div>
-  <h1>JobCaptain AI<br><span>Developer Setup, Build &amp; Migration Guide</span></h1>
+  <h1>Aqion JobHunter AI<br><span>Developer Setup, Build &amp; Migration Guide</span></h1>
   <p class="lede">Step-by-step instructions to run the project on a laptop, build the Android and iOS apps, deploy the web app and API to any cloud, and replace the Replit-managed services with your own accounts.</p>
   <div class="meta">
     <div><b>Audience</b>Developers and DevOps taking over the codebase</div>
-    <div><b>Source</b>GitHub: Jaferdecodesai/JobCaptainAI &middot; source zip in this pack</div>
+    <div><b>Source</b>GitHub: Jaferdecodesai/AqionJobHunterAI &middot; source zip in this pack</div>
     <div><b>Version / date</b>MVP 1.0 &middot; 8 November 2026</div>
   </div>
 </section>
@@ -34,10 +34,10 @@
 <h2>1. What you receive</h2>
 <table>
 <tr><th style="width:40%">Item</th><th>Contents</th></tr>
-<tr><td><code>JobCaptain-AI-full-source.zip</code></td><td>The complete monorepo: API server, web app, mobile app, shared libraries, docs, pitch deck and design sandbox. <b>Recommended starting point.</b></td></tr>
-<tr><td><code>JobCaptain-AI-webapp-source.zip</code></td><td>Web app + API server + shared libraries + workspace config. Builds on its own.</td></tr>
-<tr><td><code>JobCaptain-AI-mobile-source.zip</code></td><td>Mobile app + API server + shared libraries + workspace config. Builds on its own (the app needs the API server to work).</td></tr>
-<tr><td>GitHub repository</td><td><code>github.com/Jaferdecodesai/JobCaptainAI</code>, branch <code>main</code>, full history.</td></tr>
+<tr><td><code>AqionJobHunterAI-full-source.zip</code></td><td>The complete monorepo: API server, web app, mobile app, shared libraries, docs, pitch deck and design sandbox. <b>Recommended starting point.</b></td></tr>
+<tr><td><code>AqionJobHunterAI-webapp-source.zip</code></td><td>Web app + API server + shared libraries + workspace config. Builds on its own.</td></tr>
+<tr><td><code>AqionJobHunterAI-mobile-source.zip</code></td><td>Mobile app + API server + shared libraries + workspace config. Builds on its own (the app needs the API server to work).</td></tr>
+<tr><td>GitHub repository</td><td><code>github.com/Jaferdecodesai/AqionJobHunterAI</code>, branch <code>main</code>, full history.</td></tr>
 <tr><td>4 PDF documents</td><td>Architecture &amp; API reference, this guide, product overview, security &amp; privacy.</td></tr>
 <tr><td><code>docs/handover/database-schema.sql</code></td><td>PostgreSQL schema (tables, indexes, constraints). No user data.</td></tr>
 <tr><td><code>docs/HireRun-PRD-v2.md</code> / <code>.docx</code></td><td>Original product requirement document (written under the earlier HireRun name).</td></tr>
@@ -87,8 +87,8 @@
 
 <h2>4. First run on a laptop</h2>
 <pre><code># 1. Get the code
-git clone https://github.com/Jaferdecodesai/JobCaptainAI.git
-cd JobCaptainAI            # or unzip JobCaptain-AI-full-source.zip
+git clone https://github.com/Jaferdecodesai/AqionJobHunterAI.git
+cd AqionJobHunterAI            # or unzip AqionJobHunterAI-full-source.zip
 
 # 2. Install all workspace dependencies
 pnpm install
@@ -246,7 +246,7 @@ eas submit -p ios                        # uploads to App Store Connect / TestFl
 <tr><td>1</td><td>In-app account deletion (Me &rarr; Delete account; also removes the Clerk user)</td><td><span class="pill done">Done</span></td></tr>
 <tr><td>2</td><td>Minimal permissions; dangerous ones blocked</td><td><span class="pill done">Done</span></td></tr>
 <tr><td>3</td><td>Secure token storage (Keychain / Keystore via expo-secure-store)</td><td><span class="pill done">Done</span></td></tr>
-<tr><td>4</td><td>App icon, splash, name "JobCaptain AI"</td><td><span class="pill done">Done</span></td></tr>
+<tr><td>4</td><td>App icon, splash, name "Aqion JobHunter AI"</td><td><span class="pill done">Done</span></td></tr>
 <tr><td>5</td><td>Privacy policy URL and terms of service (public web pages)</td><td><span class="pill todo">To do</span></td></tr>
 <tr><td>6</td><td>Google Play Data safety form / Apple privacy "nutrition label" (see Document 4)</td><td><span class="pill todo">To do</span></td></tr>
 <tr><td>7</td><td>Sign in with Apple for iOS</td><td><span class="pill todo">To do</span></td></tr>

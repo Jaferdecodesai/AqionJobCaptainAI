@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "JobCaptain AI",
+    "name": "Aqion JobHunter AI",
     "slug": "jobcaptain-mobile",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -20,7 +20,7 @@
         "usesNonExemptEncryption": false
       },
       "infoPlist": {
-        "NSFaceIDUsageDescription": "JobCaptain uses Face ID to keep your CV, outbox and recruiter emails locked."
+        "NSFaceIDUsageDescription": "Aqion JobHunter AI uses Face ID to keep your CV, outbox and recruiter emails locked."
       }
     },
     "android": {
@@ -51,7 +51,7 @@
       [
         "expo-local-authentication",
         {
-          "faceIDPermission": "JobCaptain uses Face ID to keep your CV, outbox and recruiter emails locked."
+          "faceIDPermission": "Aqion JobHunter AI uses Face ID to keep your CV, outbox and recruiter emails locked."
         }
       ]
     ],

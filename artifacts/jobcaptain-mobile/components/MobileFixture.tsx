@@ -25,7 +25,7 @@ export function MobileFixture() {
       ))}
       <Card style={{ gap: 6 }}>
         <T weight="semibold">Local draft</T>
-        <T size={13} color={colors.mutedForeground}>Only in JobCaptain. Not in a mailbox. Not sent.</T>
+        <T size={13} color={colors.mutedForeground}>Only in Aqion JobHunter AI. Not in a mailbox. Not sent.</T>
       </Card>
     </ScrollView>
   );

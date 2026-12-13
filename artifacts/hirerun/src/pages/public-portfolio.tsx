@@ -13,7 +13,7 @@ export default function PublicPortfolio() {
   const slug = (params.slug ?? "").toLowerCase();
   const q = useGetPublicPortfolio(slug, { query: { enabled: !!slug, retry: false, refetchOnWindowFocus: false, queryKey: getGetPublicPortfolioQueryKey(slug) } });
   const c = q.data?.content;
-  usePageMeta(c ? `${c.fullName} · ${c.headline}` : "Portfolio · JobCaptain AI", c ? `${c.fullName}: ${c.headline}. Portfolio published with JobCaptain AI.` : "A portfolio published with JobCaptain AI.", true);
+  usePageMeta(c ? `${c.fullName} · ${c.headline}` : "Portfolio · Aqion JobHunter AI", c ? `${c.fullName}: ${c.headline}. Portfolio published with Aqion JobHunter AI.` : "A portfolio published with Aqion JobHunter AI.", true);
   const notFound = q.isError && (errStatus(q.error) === 404 || errStatus(q.error) === 410);
 
   return (
@@ -45,7 +45,7 @@ export default function PublicPortfolio() {
         ) : null}
       </main>
       <footer className="no-print mx-auto mt-8 flex max-w-[960px] flex-wrap items-center justify-between gap-2 text-[11.5px] text-dim">
-        <span>Built with JobCaptain AI. The owner wrote and approved this content.</span>
+        <span>Built with Aqion JobHunter AI. The owner wrote and approved this content.</span>
         <span className="flex gap-3"><a href={`${basePath}/privacy`} className="hover:text-text" data-testid="link-public-privacy">Privacy</a><a href={`${basePath}/terms`} className="hover:text-text" data-testid="link-public-terms">Terms</a></span>
       </footer>
     </div>

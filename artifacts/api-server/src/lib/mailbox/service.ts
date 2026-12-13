@@ -196,7 +196,7 @@ async function freshAccess(
   if (conn.accessToken && exp > Date.now() + 60_000) return conn.accessToken;
   if (!conn.refreshToken) {
     await store.markNeedsReauth(conn.userId, conn.provider, "The mailbox connection has no refresh token.");
-    throw new MailboxError("needs_reauth", "Connect this mailbox again. JobCaptain did not save a draft.");
+    throw new MailboxError("needs_reauth", "Connect this mailbox again. Aqion JobHunter AI did not save a draft.");
   }
   try {
     const next = await client.refresh(conn.refreshToken);
@@ -218,7 +218,7 @@ async function freshAccess(
     });
     return next.accessToken;
   } catch {
-    const message = "The mailbox needs to be connected again. JobCaptain did not save this draft.";
+    const message = "The mailbox needs to be connected again. Aqion JobHunter AI did not save this draft.";
     await store.markNeedsReauth(conn.userId, conn.provider, message);
     await store.audit({
       userId: conn.userId,
@@ -243,7 +243,7 @@ export async function saveProviderDraft(
   const claim = await store.claimSave(input.userId, input.emailId, input.provider);
   if (claim.kind === "missing") throw new MailboxError("not_found", "Email not found.");
   if (claim.kind === "final") {
-    throw new MailboxError("final", "This application is already recorded as submitted. JobCaptain will not create another draft.");
+    throw new MailboxError("final", "This application is already recorded as submitted. Aqion JobHunter AI will not create another draft.");
   }
   if (claim.kind === "busy") throw new MailboxError("busy", "A save to this mailbox is already in progress.");
 
@@ -252,7 +252,7 @@ export async function saveProviderDraft(
     await store.releaseSave(input.userId, input.emailId);
     throw new MailboxError(
       "uncertain",
-      "The last save may have reached the mailbox. JobCaptain will not create another draft until you check Drafts and confirm this retry.",
+      "The last save may have reached the mailbox. Aqion JobHunter AI will not create another draft until you check Drafts and confirm this retry.",
     );
   }
   if (input.acknowledgeUncertain) await store.clearUncertain(input.userId, input.emailId);
@@ -305,7 +305,7 @@ export async function saveProviderDraft(
     if (err instanceof AmbiguousProviderError) {
       const message = email.providerDraftId || err.draftId
         ? "The mailbox update may or may not have been saved. The existing draft was kept and no second draft was created."
-        : "The mailbox connection dropped before a reliable response. A draft might exist. JobCaptain will not create another until you confirm.";
+        : "The mailbox connection dropped before a reliable response. A draft might exist. Aqion JobHunter AI will not create another until you confirm.";
       await store.markUncertain({
         userId: input.userId,
         emailId: input.emailId,
@@ -329,7 +329,7 @@ export async function saveProviderDraft(
     const retryable = shouldRetryProviderFailure(status);
     const needsReauth = status === 401 || status === 403;
     const message = needsReauth
-      ? "The mailbox needs to be connected again. JobCaptain did not save this draft."
+      ? "The mailbox needs to be connected again. Aqion JobHunter AI did not save this draft."
       : status === 429
         ? "The mailbox provider asked us to slow down. The draft was not saved. You can retry."
         : retryable
@@ -416,9 +416,9 @@ export async function publicMailboxes(store: MailboxStore, userId: number): Prom
     } else if (status === "error") {
       note = row?.lastError ?? "The last mailbox action failed.";
     } else if (status === "connected" && draftsSaved === 0) {
-      note = "Authorized. No draft has been saved to this mailbox from JobCaptain yet.";
+      note = "Authorized. No draft has been saved to this mailbox from Aqion JobHunter AI yet.";
     } else if (status === "connected") {
-      note = `Connected. ${draftsSaved} draft${draftsSaved === 1 ? "" : "s"} saved in the mailbox. JobCaptain does not send them.`;
+      note = `Connected. ${draftsSaved} draft${draftsSaved === 1 ? "" : "s"} saved in the mailbox. Aqion JobHunter AI does not send them.`;
     }
     return {
       provider,

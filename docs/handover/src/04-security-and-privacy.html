@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>JobCaptain AI - Security, Privacy and Compliance</title>
+<html lang="en"><head><meta charset="utf-8"><title>Aqion JobHunter AI - Security, Privacy and Compliance</title>
 <link rel="stylesheet" href="style.css"></head>
 <body>
 
 <section class="cover">
   <img class="emblem" src="emblem.png" alt="">
   <div class="kicker">AqionLabs &middot; Engineering handover &middot; Document 4 of 4</div>
-  <h1>JobCaptain AI<br><span>Security, Privacy &amp; Compliance</span></h1>
+  <h1>Aqion JobHunter AI<br><span>Security, Privacy &amp; Compliance</span></h1>
   <p class="lede">The security controls built into the API, web app and mobile app, the personal data the product handles and where it goes, the results of the latest security scan, and the work still needed before a public store launch.</p>
   <div class="meta">
     <div><b>Audience</b>Engineering leads, security reviewers, legal / privacy</div>
@@ -39,7 +39,7 @@
 
 <h2>2. Authentication and access control</h2>
 <ul>
-  <li><b>Clerk</b> handles sign-up, sign-in, passwords, email verification codes and Google sign-in. JobCaptain never sees or stores passwords.</li>
+  <li><b>Clerk</b> handles sign-up, sign-in, passwords, email verification codes and Google sign-in. Aqion JobHunter AI never sees or stores passwords.</li>
   <li><b>Web:</b> Clerk session cookie, same domain as the API. <b>Mobile:</b> short-lived Clerk session token sent as a bearer header; the long-lived token is kept in iOS Keychain / Android Keystore through <code>expo-secure-store</code>.</li>
   <li><b>Server check:</b> every route except <code>/api/healthz</code> passes through <code>requireUser</code>, which rejects requests without a valid Clerk session (401).</li>
   <li><b>Data isolation:</b> every database query for user data filters by the signed-in user's id, so one user cannot read or change another user's matches, CVs or emails by guessing ids.</li>

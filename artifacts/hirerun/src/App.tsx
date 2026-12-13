@@ -103,7 +103,7 @@ function AuthFrame({ children }: { children: ReactNode }) {
           <span key={t} className="hr-chip !bg-white !border !border-[#E9E9EC]">{t}</span>
         ))}
       </div>
-      <p className="mt-4 max-w-sm text-center text-[12.5px] text-dim">JobCaptain AI only writes what your CV or you can back up.</p>
+      <p className="mt-4 max-w-sm text-center text-[12.5px] text-dim">Aqion JobHunter AI only writes what your CV or you can back up.</p>
       <p className="mt-2 text-center text-[12px] text-dim">By continuing you agree to the <a href={`${basePath}/terms`} className="underline hover:text-text" data-testid="link-auth-terms">Terms</a> and <a href={`${basePath}/privacy`} className="underline hover:text-text" data-testid="link-auth-privacy">Privacy notice</a>.</p>
     </div>
   );
@@ -308,13 +308,13 @@ function ClerkProviderWithRoutes({ publishableKey }: { publishableKey: string })
         signIn: {
           start: {
             title: "Welcome back",
-            subtitle: "JobCaptain kept working while you were away",
+            subtitle: "Aqion JobHunter AI kept working while you were away",
           },
         },
         signUp: {
           start: {
             title: "Start your hunt",
-            subtitle: "Set up JobCaptain AI, your truthful UAE career companion, in five minutes",
+            subtitle: "Set up Aqion JobHunter AI, your truthful UAE career companion, in five minutes",
           },
         },
       }}

@@ -52,7 +52,7 @@ async function publicStatus(env: Env) {
   const gmail = mailboxSetup("gmail", env as unknown as NodeJS.ProcessEnv);
   const outlook = mailboxSetup("outlook", env as unknown as NodeJS.ProcessEnv);
   return {
-    product: "JobCaptain",
+    product: "Aqion JobHunter AI",
     runtime: "cloudflare-worker",
     database: "d1",
     customerAuth: "unavailable",

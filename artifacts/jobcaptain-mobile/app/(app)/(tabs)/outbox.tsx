@@ -131,7 +131,7 @@ function BigStat({ value, label, accent }: { value: number; label: string; accen
 function EmailRow({ email: e, masked }: { email: EmailSummary; masked: boolean }) {
   const colors = useColors();
   const tone = e.stage === 'submitted' || e.stage === 'sent_by_jobcaptain' ? 'lime' : e.stage === 'failed' ? 'danger' : e.stage === 'provider_draft' ? 'violet' : 'neutral';
-  const label = e.stage === 'provider_draft' ? (e.mailboxProvider === 'outlook' ? 'Outlook draft' : 'Gmail draft') : e.stage === 'submitted' ? 'Submitted by you' : e.stage === 'sent_by_jobcaptain' ? 'Sent by JobCaptain' : e.stage === 'failed' ? 'Save failed' : 'Local draft';
+  const label = e.stage === 'provider_draft' ? (e.mailboxProvider === 'outlook' ? 'Outlook draft' : 'Gmail draft') : e.stage === 'submitted' ? 'Submitted by you' : e.stage === 'sent_by_jobcaptain' ? 'Sent by Aqion JobHunter AI' : e.stage === 'failed' ? 'Save failed' : 'Local draft';
   return (
     <Card onPress={() => router.push(`/email/${e.id}`)} testID={`email-row-${e.id}`}>
       <View style={{ flexDirection: 'row', gap: 12 }}>
@@ -188,12 +188,12 @@ function ShareSheet({
     setBusy(true);
     setProblem(null);
     try {
-      const text = `My AI job agent JobCaptain has sent ${sent} tailored applications to ${companies} companies${week ? ` (${week} this week)` : ''}.`;
+      const text = `My AI job agent Aqion JobHunter AI has sent ${sent} tailored applications to ${companies} companies${week ? ` (${week} this week)` : ''}.`;
       if (Platform.OS === 'web') {
         await Share.share({ message: text });
       } else {
         const uri = await captureRef(ref, { format: 'png', quality: 1 });
-        if (await Sharing.isAvailableAsync()) await Sharing.shareAsync(uri, { mimeType: 'image/png', dialogTitle: 'Share your JobCaptain stats' });
+        if (await Sharing.isAvailableAsync()) await Sharing.shareAsync(uri, { mimeType: 'image/png', dialogTitle: 'Share your Aqion JobHunter AI stats' });
         else await Share.share({ message: text });
       }
     } catch {

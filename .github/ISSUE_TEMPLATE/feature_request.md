@@ -1,6 +1,6 @@
 ---
 name: Feature request
-about: Suggest a change to JobCaptain AI
+about: Suggest a change to Aqion JobHunter AI
 title: ""
 labels: enhancement
 assignees: ""

@@ -1,5 +1,5 @@
 /**
- * JobCaptain AI design tokens.
+ * Aqion JobHunter AI design tokens.
  *
  * Light, professional canvas shared with the website: warm beige paper,
  * white cards, ink text, and the brand purple #673DE6 as the action color.

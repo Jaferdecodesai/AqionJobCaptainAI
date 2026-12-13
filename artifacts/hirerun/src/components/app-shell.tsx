@@ -40,7 +40,7 @@ function screenFor(loc: string): { title: string; back?: { href: string; label: 
   if (loc.startsWith("/app/matches/")) return { title: "Match", back: { href: "/app/approvals", label: "Approvals" } };
   const all = [...primary, ...secondary];
   const hit = all.find((n) => (n.exact ? loc === n.href : loc === n.href || loc.startsWith(n.href + "/")));
-  return { title: hit?.label ?? "JobCaptain AI" };
+  return { title: hit?.label ?? "Aqion JobHunter AI" };
 }
 
 /** Pull-to-refresh for touch screens below the desktop breakpoint. */

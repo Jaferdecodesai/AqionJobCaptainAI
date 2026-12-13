@@ -1,13 +1,13 @@
-# JobCaptain AI
+# Aqion JobHunter AI
 
-[![CI](https://github.com/Jaferdecodesai/AqionJobCaptainAI/actions/workflows/ci.yml/badge.svg)](https://github.com/Jaferdecodesai/AqionJobCaptainAI/actions/workflows/ci.yml)
+[![CI](https://github.com/Jaferdecodesai/AqionJobHunterAI/actions/workflows/ci.yml/badge.svg)](https://github.com/Jaferdecodesai/AqionJobHunterAI/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-AI job agent for job seekers in the UAE. It reads employers' public career boards, scores each opening against the user's real CV, and prepares a truthful tailored CV, cover letter, and recruiter email for approval.
+Open Source AI job hunter for UAE job seekers. It reads employers' public career boards, scores each opening against the user's real CV, and prepares a truthful tailored CV, cover letter, and recruiter email for approval. It does not invent experience.
 
 ## Overview
 
-Applying for jobs in the UAE means repeating the same CV edits and cover letters across many employers. JobCaptain AI keeps that work tied to what the CV actually says. It finds UAE openings on employers' own Greenhouse, Lever, and Ashby boards, scores them from evidence in the CV, and queues tailored materials until the user approves them. It does not invent experience.
+Applying for jobs in the UAE means repeating the same CV edits and cover letters across many employers. Aqion JobHunter AI keeps that work tied to what the CV actually says. It finds UAE openings on employers' own Greenhouse, Lever, and Ashby boards, scores them from evidence in the CV, and queues tailored materials until the user approves them. It does not invent experience.
 
 Automatic email through [Resend](https://resend.com) stays off until `RESEND_API_KEY` and `RESEND_FROM_EMAIL` are set. Gmail and Outlook are used to save drafts in the user's own mailbox. The server does not call those providers' send APIs.
 
@@ -81,8 +81,8 @@ Optional: a Resend API key and from-address, Google and Microsoft OAuth clients 
 ## Local install and setup
 
 ```bash
-git clone https://github.com/Jaferdecodesai/AqionJobCaptainAI.git
-cd AqionJobCaptainAI
+git clone https://github.com/Jaferdecodesai/AqionJobHunterAI.git
+cd AqionJobHunterAI
 pnpm install
 cp .env.example .env
 createdb jobcaptain
@@ -191,7 +191,7 @@ From the product notes in `docs/handover` and `replit.md`. These items are not s
 
 ## Responsible use
 
-JobCaptain AI is meant to help one person apply for jobs with material that matches their CV. Respect each site's terms of use and the anti-spam laws that apply to you and to the recipient, including rules on unsolicited electronic messages in the UAE. Read public career boards that permit that access. Do not scrape LinkedIn or other logged-in networks, do not bypass access controls, and do not send bulk or unsolicited email. Mailbox OAuth is limited to creating and updating drafts. A person still has to send the message.
+Aqion JobHunter AI is meant to help one person apply for jobs with material that matches their CV. Respect each site's terms of use and the anti-spam laws that apply to you and to the recipient, including rules on unsolicited electronic messages in the UAE. Read public career boards that permit that access. Do not scrape LinkedIn or other logged-in networks, do not bypass access controls, and do not send bulk or unsolicited email. Mailbox OAuth is limited to creating and updating drafts. A person still has to send the message.
 
 Report vulnerabilities privately. See [SECURITY.md](SECURITY.md).
 
@@ -201,7 +201,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). Bugs and feature ideas use the templates
 
 ## License
 
-JobCaptain AI is licensed under the [MIT License](LICENSE). It is maintained by [AqionLabs](https://aqionlabs.ai).
+Aqion JobHunter AI is licensed under the [MIT License](LICENSE). It is maintained by [AqionLabs](https://aqionlabs.ai).
 
 Bundled third-party assets keep their own licenses (for example CC BY music credits and fonts). The MIT grant covers this project's code.
 

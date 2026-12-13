@@ -3,12 +3,12 @@
   "version": "0.0.0",
   "private": true,
   "license": "MIT",
-  "description": "JobCaptain AI helps job seekers in the UAE score openings from employers' public career boards against a real CV and prepare a truthful tailored CV, cover letter, and recruiter email for approval.",
+  "description": "Open Source AI job hunter for UAE job seekers. It reads employers' public career boards, scores each opening against the user's real CV, and prepares a truthful tailored CV, cover letter, and recruiter email for approval. It does not invent experience.",
   "author": "Mohammed Jafer <jaferm@aqionlabs.com> (https://aqionlabs.ai)",
   "homepage": "https://aqionlabs.ai",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Jaferdecodesai/AqionJobCaptainAI.git"
+    "url": "git+https://github.com/Jaferdecodesai/AqionJobHunterAI.git"
   },
   "keywords": [
     "job-search",

@@ -76,7 +76,7 @@ logical_id = "13648dc4-7e88-423a-a6de-d89eeec588a2"
 
 [[outputs]]
 id = "b4EmXmRguq-EtHygIU_B0"
-uri = "file://docs/handover/pdf/JobCaptain-AI_01_Technical-Architecture-and-API.pdf"
+uri = "file://docs/handover/pdf/AqionJobHunterAI_01_Technical-Architecture-and-API.pdf"
 type = "pdf"
 title = "Technical Architecture & API Reference"
 description = "System design, data model, AI agent, all API endpoints, web and mobile screens (11 pages)."
@@ -90,10 +90,10 @@ content_type = "application/pdf"
 
 [[outputs]]
 id = "vl8_spoDLy_QvW0UUeBhp"
-uri = "file://docs/handover/pdf/JobCaptain-AI_02_Developer-Setup-Build-and-Migration.pdf"
+uri = "file://docs/handover/pdf/AqionJobHunterAI_02_Developer-Setup-Build-and-Migration.pdf"
 type = "pdf"
 title = "Developer Setup, Build & Migration Guide (updated)"
-description = "Now points to github.com/Jaferdecodesai/JobCaptainAI."
+description = "Now points to github.com/Jaferdecodesai/AqionJobHunterAI."
 logical_id = "1896fdb1-41ae-47ea-862d-456e068dd785"
 content_hash = "sha256:852085614ab261b85176af08a12c698da5272337ee84907455f41f753f301698"
 size = 635929
@@ -104,7 +104,7 @@ content_type = "application/pdf"
 
 [[outputs]]
 id = "ZHBxskWs8XsCDkH4KqbDp"
-uri = "file://docs/handover/pdf/JobCaptain-AI_03_Product-Overview-and-Roadmap.pdf"
+uri = "file://docs/handover/pdf/AqionJobHunterAI_03_Product-Overview-and-Roadmap.pdf"
 type = "pdf"
 title = "Product Overview & Roadmap"
 description = "Product, users, features and status, pricing, brand, roadmap (6 pages)."
@@ -118,7 +118,7 @@ content_type = "application/pdf"
 
 [[outputs]]
 id = "WTD7yfB1CxViCXixNptjR"
-uri = "file://docs/handover/pdf/JobCaptain-AI_04_Security-Privacy-and-Compliance.pdf"
+uri = "file://docs/handover/pdf/AqionJobHunterAI_04_Security-Privacy-and-Compliance.pdf"
 type = "pdf"
 title = "Security, Privacy & Compliance"
 description = "Security controls, personal data, store privacy answers, scan results, launch checklist (6 pages)."
@@ -132,7 +132,7 @@ content_type = "application/pdf"
 
 [[outputs]]
 id = "j4ZWm7rsT8Kc1Dp1volnL"
-uri = "file://generated-artifacts/JobCaptain-AI-full-source.zip"
+uri = "file://generated-artifacts/AqionJobHunterAI-full-source.zip"
 type = "unspecified"
 title = "Full source code (zip, updated)"
 description = "Complete project with the updated handover documents."
@@ -146,7 +146,7 @@ content_type = "application/octet-stream"
 
 [[outputs]]
 id = "B-zdZ4CXUMisXY5qEe3V_"
-uri = "file://generated-artifacts/JobCaptain-AI-webapp-source.zip"
+uri = "file://generated-artifacts/AqionJobHunterAI-webapp-source.zip"
 type = "unspecified"
 title = "Web app source code (zip)"
 description = "Web app with the API server and shared code it needs."
@@ -160,7 +160,7 @@ content_type = "application/octet-stream"
 
 [[outputs]]
 id = "Em9IRTT2v8GUBmsVXLlLQ"
-uri = "file://generated-artifacts/JobCaptain-AI-mobile-source.zip"
+uri = "file://generated-artifacts/AqionJobHunterAI-mobile-source.zip"
 type = "unspecified"
 title = "Mobile app source code (zip)"
 description = "Android/iOS app with the API server and shared code it needs."

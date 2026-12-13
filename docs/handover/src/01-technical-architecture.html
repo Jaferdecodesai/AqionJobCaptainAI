@@ -1,15 +1,15 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>JobCaptain AI - Technical Architecture and API Reference</title>
+<html lang="en"><head><meta charset="utf-8"><title>Aqion JobHunter AI - Technical Architecture and API Reference</title>
 <link rel="stylesheet" href="style.css"></head>
 <body>
 
 <section class="cover">
   <img class="emblem" src="emblem.png" alt="">
   <div class="kicker">AqionLabs &middot; Engineering handover &middot; Document 1 of 4</div>
-  <h1>JobCaptain AI<br><span>Technical Architecture &amp; API Reference</span></h1>
+  <h1>Aqion JobHunter AI<br><span>Technical Architecture &amp; API Reference</span></h1>
   <p class="lede">How the system is built: the monorepo, the API server, the database, the AI job agent, the web app, the Android/iOS app, and every API endpoint. Written so a new engineering team can pick up development without access to the original builders.</p>
   <div class="meta">
-    <div><b>Product</b>JobCaptain AI (previously HireRun, then HireHunt)</div>
+    <div><b>Product</b>Aqion JobHunter AI (previously HireRun, then HireHunt)</div>
     <div><b>Owner</b>AqionLabs, UAE</div>
     <div><b>Version / date</b>MVP 1.0 &middot; 8 November 2026</div>
   </div>
@@ -33,7 +33,7 @@
 </ol></div>
 
 <h2>1. System overview</h2>
-<p>JobCaptain AI is an AI job agent for job seekers in the UAE. A user signs in, uploads up to three CVs and sets the roles they want. Twice a day (09:00 and 18:00 Gulf time) the agent reads the public job boards of UAE employers, scores each opening against the user's real CV requirement by requirement, and prepares tailored material: a tailored CV, a cover letter, answers to application form questions and interview prep. The user can then email the recruiter directly from the app with the cover letter as the email body and the tailored CV attached as a PDF.</p>
+<p>Aqion JobHunter AI is an AI job agent for job seekers in the UAE. A user signs in, uploads up to three CVs and sets the roles they want. Twice a day (09:00 and 18:00 Gulf time) the agent reads the public job boards of UAE employers, scores each opening against the user's real CV requirement by requirement, and prepares tailored material: a tailored CV, a cover letter, answers to application form questions and interview prep. The user can then email the recruiter directly from the app with the cover letter as the email body and the tailored CV attached as a PDF.</p>
 <p>The product has one rule that shapes the code everywhere: <b>it is truthful</b>. The AI may rephrase and emphasise facts from the user's CV, but must never invent experience, and the outbox only ever shows emails that were really sent.</p>
 
 <div class="grid2">
@@ -169,7 +169,7 @@
   <li>The user can edit recipient, subject and body (<code>PATCH /api/emails/{id}</code>) and preview the PDF (<code>GET /api/emails/{id}/cv.pdf</code>).</li>
   <li>Two ways to send ("Both" mode):
     <ul>
-      <li><b>Send now</b> (<code>POST /api/emails/{id}/send</code>): the server sends through Resend from the JobCaptain address, with the user's name in the From line and Reply-To set to the user's own email. Limit: 20 automatic sends per user per Gulf-time day (HTTP 429 after that).</li>
+      <li><b>Send now</b> (<code>POST /api/emails/{id}/send</code>): the server sends through Resend from the Aqion JobHunter AI address, with the user's name in the From line and Reply-To set to the user's own email. Limit: 20 automatic sends per user per Gulf-time day (HTTP 429 after that).</li>
       <li><b>Send from my email</b>: the phone opens its own mail app with the PDF attached (expo-mail-composer). When the mail app reports "sent", or the user confirms, the app calls <code>POST /api/emails/{id}/mark-sent</code>.</li>
     </ul></li>
   <li>The outbox (<code>GET /api/emails</code>, <code>GET /api/emails/stats</code>) shows only real sends and drafts, never invented activity.</li>
@@ -236,7 +236,7 @@
 </table>
 
 <h2>10. Web app</h2>
-<p>React single-page app in <code>artifacts/hirerun</code>. It currently still shows the <b>HireHunt</b> name and the light "beige dotted grid + purple" design (Hostinger-style DM Sans typography). Renaming it to JobCaptain AI and optionally adopting the dark graffiti brand of the mobile app is an open task.</p>
+<p>React single-page app in <code>artifacts/hirerun</code>. The visible name is <b>Aqion JobHunter AI</b>. The folder and package name stay <code>hirerun</code>. The interface keeps the light "beige dotted grid + purple" design (Hostinger-style DM Sans typography). Adopting the dark graffiti brand of the mobile app is still an open task.</p>
 <table>
 <tr><th style="width:30%">Route</th><th>Screen</th></tr>
 <tr><td><code>/</code></td><td>Landing page (signed out) or redirect into the app.</td></tr>
@@ -282,8 +282,8 @@
 
 <h2>13. Naming history and known gaps</h2>
 <ul>
-  <li>Product names over time: HireRun &rarr; HireHunt &rarr; <b>JobCaptain AI</b> (current). Internal names (<code>hirerun</code> folder, <code>@workspace/hirerun</code> package, <code>hirerun.ts</code> schema file, <code>hirerun.replit.app</code> URL) were kept on purpose.</li>
-  <li>Web app still branded HireHunt (rename pending).</li>
+  <li>Product names over time: HireRun &rarr; HireHunt &rarr; JobCaptain AI &rarr; <b>Aqion JobHunter AI</b> (current). Internal names (<code>hirerun</code> folder, <code>@workspace/hirerun</code> package, <code>hirerun.ts</code> schema file, <code>hirerun.replit.app</code> URL, bundle id <code>ai.aqionlabs.jobcaptain</code>) were kept on purpose.</li>
+  <li>Web app shows Aqion JobHunter AI. The package folder is still <code>artifacts/hirerun</code>.</li>
   <li>Automatic email sending needs a Resend account and a verified sending domain.</li>
   <li>Job portals Bayt, Naukrigulf, Indeed and LinkedIn are planned (Stage 3); today the agent uses employers' own public ATS boards only. There is no automatic submission into any portal.</li>
   <li>Payments (AED 50 / AED 100 plans) are designed but not implemented.</li>

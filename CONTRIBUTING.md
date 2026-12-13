@@ -1,6 +1,6 @@
-# Contributing to JobCaptain AI
+# Contributing to Aqion JobHunter AI
 
-Thanks for helping. JobCaptain AI is an open-source project by
+Thanks for helping. Aqion JobHunter AI is an open-source project by
 [AqionLabs](https://aqionlabs.ai).
 
 Please read the [Code of Conduct](CODE_OF_CONDUCT.md) before you take part.
@@ -9,7 +9,7 @@ instead of opening a public issue.
 
 ## Report a bug
 
-Open a [bug report](https://github.com/Jaferdecodesai/AqionJobCaptainAI/issues/new?template=bug_report.md)
+Open a [bug report](https://github.com/Jaferdecodesai/AqionJobHunterAI/issues/new?template=bug_report.md)
 and include:
 
 - What you expected and what happened
@@ -21,7 +21,7 @@ Search existing issues first so the same bug is not filed twice.
 
 ## Suggest a feature
 
-Open a [feature request](https://github.com/Jaferdecodesai/AqionJobCaptainAI/issues/new?template=feature_request.md).
+Open a [feature request](https://github.com/Jaferdecodesai/AqionJobHunterAI/issues/new?template=feature_request.md).
 Describe the problem you want solved and how a job seeker would use it. Features
 that invent work history, scrape logged-in sites, or send mail without a
 person's approval will not be accepted.

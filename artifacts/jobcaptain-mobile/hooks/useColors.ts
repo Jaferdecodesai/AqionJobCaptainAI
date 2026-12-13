@@ -1,7 +1,7 @@
 import colors from '@/constants/colors';
 
 /**
- * Returns the JobCaptain design tokens. The app is dark-only
+ * Returns the Aqion JobHunter AI design tokens. The app is dark-only
  * (app.json userInterfaceStyle "dark"), so one palette is used everywhere.
  */
 export function useColors() {
