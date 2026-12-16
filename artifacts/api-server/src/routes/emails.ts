@@ -1,6 +1,7 @@
 import { Router, type IRouter, type Request, type Response } from "express";
 import {
   db,
+  dialect,
   answersTable,
   cvsTable,
   emailsTable,
@@ -10,6 +11,7 @@ import {
   type User,
 } from "@workspace/db";
 import { and, desc, eq, gte, inArray, isNotNull, sql } from "drizzle-orm";
+import { sqlCount, sqlInstant } from "../lib/sqlDialect";
 import {
   CreateEmailBody,
   DeleteEmailParams,
@@ -119,14 +121,14 @@ router.get("/emails/stats", async (req, res) => {
   const week = new Date(Date.now() - 7 * 86400_000);
   const [s] = await db
     .select({
-      sent: sql<number>`count(*) filter (where ${emailsTable.status} in ('sent', 'submitted'))::int`,
-      sentToday: sql<number>`count(*) filter (where ${emailsTable.status} in ('sent', 'submitted') and ${emailsTable.sentAt} >= ${today.toISOString()})::int`,
-      sentThisWeek: sql<number>`count(*) filter (where ${emailsTable.status} in ('sent', 'submitted') and ${emailsTable.sentAt} >= ${week.toISOString()})::int`,
-      drafts: sql<number>`count(*) filter (where ${emailsTable.status} in ('draft', 'provider_draft', 'failed'))::int`,
-      localDrafts: sql<number>`count(*) filter (where ${emailsTable.status} in ('draft', 'failed'))::int`,
-      providerDrafts: sql<number>`count(*) filter (where ${emailsTable.status} = 'provider_draft')::int`,
-      companies: sql<number>`count(distinct lower(${emailsTable.company})) filter (where ${emailsTable.status} in ('sent', 'submitted'))::int`,
-      autoSent: sql<number>`count(*) filter (where ${emailsTable.status} = 'sent' and ${emailsTable.mode} = 'auto')::int`,
+      sent: sql<number>`cast(count(case when ${emailsTable.status} in ('sent', 'submitted') then 1 end) as int)`,
+      sentToday: sql<number>`cast(count(case when ${emailsTable.status} in ('sent', 'submitted') and ${emailsTable.sentAt} >= ${sqlInstant(today)} then 1 end) as int)`,
+      sentThisWeek: sql<number>`cast(count(case when ${emailsTable.status} in ('sent', 'submitted') and ${emailsTable.sentAt} >= ${sqlInstant(week)} then 1 end) as int)`,
+      drafts: sql<number>`cast(count(case when ${emailsTable.status} in ('draft', 'provider_draft', 'failed') then 1 end) as int)`,
+      localDrafts: sql<number>`cast(count(case when ${emailsTable.status} in ('draft', 'failed') then 1 end) as int)`,
+      providerDrafts: sql<number>`cast(count(case when ${emailsTable.status} = 'provider_draft' then 1 end) as int)`,
+      companies: sql<number>`cast(count(distinct case when ${emailsTable.status} in ('sent', 'submitted') then lower(${emailsTable.company}) end) as int)`,
+      autoSent: sql<number>`cast(count(case when ${emailsTable.status} = 'sent' and ${emailsTable.mode} = 'auto' then 1 end) as int)`,
     })
     .from(emailsTable)
     .where(eq(emailsTable.userId, uid));
@@ -340,12 +342,14 @@ router.post("/emails/:id/send", async (req: Request, res: Response) => {
   // Serialize sends for this customer across processes, including the daily cap.
   // A stable provider key also protects a retry after a lost provider response.
   const result = await db.transaction(async (tx) => {
-    await tx.execute(sql`select pg_advisory_xact_lock(740001, ${userId})`);
+    if (dialect === "pg") {
+      await tx.execute(sql`select pg_advisory_xact_lock(740001, ${userId})`);
+    }
     const [row] = await tx.select().from(emailsTable)
       .where(and(eq(emailsTable.id, id), eq(emailsTable.userId, userId)));
     if (!row) return { status: 404, data: { error: "Email not found." }, activity: null };
     if (emailIsFinal(row.status)) return { status: 200, data: detail(row), activity: null };
-    const [{ n }] = await tx.select({ n: sql<number>`count(*)::int` }).from(emailsTable).where(and(
+    const [{ n }] = await tx.select({ n: sqlCount() }).from(emailsTable).where(and(
       eq(emailsTable.userId, userId), eq(emailsTable.mode, "auto"),
       isNotNull(emailsTable.sentAt), gte(emailsTable.sentAt, gulfDayStart()),
     ));

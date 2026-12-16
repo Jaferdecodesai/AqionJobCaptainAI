@@ -52,6 +52,12 @@ export function getClerkProxyHost(req: {
 }
 
 export function clerkProxyMiddleware(): RequestHandler {
+  // The Worker answers /api/__clerk itself with fetch(). http-proxy-middleware
+  // targets a Node socket stack this runtime does not use.
+  if (process.env.JOBCAPTAIN_RUNTIME === "cloudflare") {
+    return (_req, _res, next) => next();
+  }
+
   // Only run proxy in production — Clerk proxying doesn't work for dev instances
   if (process.env.NODE_ENV !== 'production') {
     return (_req, _res, next) => next();

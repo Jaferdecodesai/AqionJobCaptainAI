@@ -6,7 +6,8 @@ import {
   mailboxConnectionsTable,
   oauthStatesTable,
 } from "@workspace/db";
-import { and, desc, eq, isNull, lt, notInArray, or, sql } from "drizzle-orm";
+import { and, desc, eq, gt, isNull, lte, lt, notInArray, or, sql } from "drizzle-orm";
+import { isUniqueViolation } from "../sqlDialect";
 import { decryptString, encryptString, loadEncryptionKey } from "./crypto";
 import type { MailboxProviderName, OAuthClient } from "./oauthState";
 import type {
@@ -174,7 +175,7 @@ export const drizzleMailboxStore: MailboxStore = {
           eq(oauthStatesTable.userId, userId),
           eq(oauthStatesTable.provider, provider),
           isNull(oauthStatesTable.usedAt),
-          sql`${oauthStatesTable.expiresAt} > now()`,
+          gt(oauthStatesTable.expiresAt, new Date()),
         ),
       )
       .returning();
@@ -317,8 +318,7 @@ export const drizzleMailboxStore: MailboxStore = {
       });
       return "queued";
     } catch (err) {
-      const code = typeof err === "object" && err && "code" in err ? String((err as { code?: unknown }).code) : "";
-      if (code === "23505") return "already";
+      if (isUniqueViolation(err)) return "already";
       throw err;
     }
   },
@@ -331,7 +331,7 @@ export const drizzleMailboxStore: MailboxStore = {
         and(
           eq(backgroundJobsTable.kind, "provider_draft_retry"),
           eq(backgroundJobsTable.status, "pending"),
-          sql`${backgroundJobsTable.runAt} <= ${now.toISOString()}`,
+          lte(backgroundJobsTable.runAt, now),
         ),
       )
       .limit(limit);

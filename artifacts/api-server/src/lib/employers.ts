@@ -1,5 +1,6 @@
 import { db, employersTable, jobsTable } from "@workspace/db";
-import { and, eq, lt, notInArray, sql } from "drizzle-orm";
+import { and, eq, lt, notInArray } from "drizzle-orm";
+import { sqlCount } from "./sqlDialect";
 import { fetchEmployerJobs, type JobSource } from "./sources";
 import { dedupeDiscoveredJobs } from "./dedupeJobs";
 import { logger } from "./logger";
@@ -157,7 +158,7 @@ async function doRefresh(force: boolean): Promise<number> {
     .where(lt(jobsTable.lastSeenAt, new Date(now - 7 * 24 * 3600 * 1000)));
 
   const [{ count }] = await db
-    .select({ count: sql<number>`count(*)::int` })
+    .select({ count: sqlCount() })
     .from(jobsTable)
     .where(eq(jobsTable.active, true));
   return count;
