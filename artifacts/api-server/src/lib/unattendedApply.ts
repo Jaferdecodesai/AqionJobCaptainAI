@@ -8,7 +8,8 @@ import {
   matchesTable,
   type User,
 } from "@workspace/db";
-import { and, eq, gte, inArray, isNotNull, sql } from "drizzle-orm";
+import { and, eq, gte, inArray, isNotNull } from "drizzle-orm";
+import { sqlCount } from "./sqlDialect";
 import { logActivity } from "./activity";
 import { attachmentNameFor, renderCvPdf } from "./cvPdf";
 import { logger } from "./logger";
@@ -140,7 +141,7 @@ async function loadPriorSends(userId: number) {
 
 async function countAutoSendsToday(userId: number): Promise<number> {
   const [row] = await db
-    .select({ n: sql<number>`count(*)::int` })
+    .select({ n: sqlCount() })
     .from(emailsTable)
     .where(
       and(

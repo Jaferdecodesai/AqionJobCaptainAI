@@ -1,0 +1,55 @@
+{
+  "main_module": "worker.mjs",
+  "compatibility_date": "2026-11-08",
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "bindings": {
+    "d1": [
+      {
+        "binding": "DB",
+        "database_name": "jobcaptain"
+      }
+    ],
+    "vars": {
+      "FIXTURE_MODE": "0",
+      "AI_INTEGRATIONS_OPENAI_BASE_URL": "https://api.openai.com/v1"
+    }
+  },
+  "secrets": [
+    "CLERK_SECRET_KEY",
+    "CLERK_PUBLISHABLE_KEY",
+    "AI_INTEGRATIONS_OPENAI_API_KEY",
+    "RESEND_API_KEY",
+    "RESEND_FROM_EMAIL",
+    "TOKEN_ENCRYPTION_KEY",
+    "GOOGLE_OAUTH_CLIENT_ID",
+    "GOOGLE_OAUTH_CLIENT_SECRET",
+    "GOOGLE_OAUTH_REDIRECT_URI",
+    "MICROSOFT_OAUTH_CLIENT_ID",
+    "MICROSOFT_OAUTH_CLIENT_SECRET",
+    "MICROSOFT_OAUTH_REDIRECT_URI",
+    "AQION_LINKEDIN_LI_AT",
+    "AQION_LINKEDIN_JSESSIONID",
+    "CRON_SECRET",
+    "FIXTURE_SESSION_SECRET"
+  ],
+  "optional_vars": [
+    "PUBLIC_APP_URL",
+    "ALLOWED_WEB_ORIGINS",
+    "AQION_EMAIL_APPLY_AUTO_SEND",
+    "AQION_EMAIL_APPLY_DAILY_CAP",
+    "AQION_EMAIL_APPLY_MIN_SCORE",
+    "AQION_LINKEDIN_EMAIL_ME",
+    "AQION_LINKEDIN_AUTO_DM",
+    "AQION_LINKEDIN_DM_DAILY_CAP",
+    "AQION_LINKEDIN_MIN_SCORE",
+    "LOG_LEVEL"
+  ],
+  "triggers": {
+    "crons": [
+      "*/15 * * * *"
+    ]
+  },
+  "clerk_application": "app_3LxoGBesKlBusIwc9Q5qkkHsFPO"
+}

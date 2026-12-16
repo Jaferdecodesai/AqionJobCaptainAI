@@ -1,5 +1,5 @@
 import { Router, type IRouter } from "express";
-import { pool } from "@workspace/db";
+import { dialect, pool } from "@workspace/db";
 
 const router: IRouter = Router();
 
@@ -45,6 +45,11 @@ function present(row: ItemRow) {
 /** Imported hunt history. The table is optional; a database without it returns an empty list. */
 router.get("/history", async (req, res) => {
   const userId = req.user!.id;
+  // first_user_tracker is an optional Postgres import. D1 has no equivalent.
+  if (dialect !== "pg") {
+    res.json({ counts: [], items: [] });
+    return;
+  }
   const reg = await pool.query<{ name: string | null }>("SELECT to_regclass('public.first_user_tracker') AS name");
   if (!reg.rows[0]?.name) {
     res.json({ counts: [], items: [] });

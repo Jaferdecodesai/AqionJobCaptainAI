@@ -54,5 +54,8 @@ Thumbs.db
 .cache/
 .local/
 
+# Local Cloudflare state (wrangler dev / local D1)
+.wrangler/
+
 # Handover zips and other generated output
 /generated-artifacts/

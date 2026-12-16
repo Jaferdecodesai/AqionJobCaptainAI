@@ -20,6 +20,7 @@ import { releaseAutoSkipped } from "./releaseAutoSkipped";
 import { refreshEmployers } from "./employers";
 import { logActivity } from "./activity";
 import { logger } from "./logger";
+import { keepAlive } from "./background";
 import { autoPrepare } from "./prepare";
 import { runScheduledLinkedIn } from "./linkedinApply";
 import { runScheduledUnattendedSends } from "./unattendedApply";
@@ -93,9 +94,10 @@ export async function startRun(
     throw err;
   }
   running.add(userId);
-  void executeRun(userId, run.id, trigger)
+  const task = executeRun(userId, run.id, trigger)
     .catch((err) => logger.error({ err, userId }, "Agent run crashed"))
     .finally(() => running.delete(userId));
+  keepAlive(task);
   return run;
 }
 

@@ -13,4 +13,7 @@ if (!process.env.DATABASE_URL) {
 export const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 export const db = drizzle(pool, { schema });
 
+/** Postgres in the Node server. The Worker bundle aliases this module to the D1 client. */
+export const dialect = "pg" as "pg" | "d1";
+
 export * from "./schema";
