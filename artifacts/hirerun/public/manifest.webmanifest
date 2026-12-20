@@ -1,7 +1,7 @@
 {
-  "name": "AqionJobCaptainAI",
-  "short_name": "AqionJobCaptainAI",
-  "description": "Truthful AI job agent for the UAE. Unattended email is opt-in and off by default.",
+  "name": "JobCaptain AI",
+  "short_name": "JobCaptain AI",
+  "description": "Free agentic AI skill and optional local MCP for truthful job applications. Drafts only. MIT licensed.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
