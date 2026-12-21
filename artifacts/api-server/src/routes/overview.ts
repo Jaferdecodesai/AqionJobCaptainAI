@@ -13,6 +13,7 @@ import {
   runsTable,
 } from "@workspace/db";
 import { and, desc, eq, gte, isNotNull, sql } from "drizzle-orm";
+import { sqlCount } from "../lib/sqlDialect";
 import {
   GetDashboardSummaryResponse,
   ListActivityQueryParams,
@@ -43,7 +44,7 @@ function startOfGulfDay(now = new Date()): Date {
 router.get("/connections", async (req, res) => {
   const user = req.user!;
   const [{ count: sitesToday }] = await db
-    .select({ count: sql<number>`count(*)::int` })
+    .select({ count: sqlCount() })
     .from(applicationsTable)
     .where(
       and(
@@ -60,7 +61,7 @@ router.get("/connections", async (req, res) => {
   let linkedinDmsToday = 0;
   try {
     const [row] = await db
-      .select({ n: sql<number>`count(*)::int` })
+      .select({ n: sqlCount() })
       .from(linkedinAlertsTable)
       .where(and(isNotNull(linkedinAlertsTable.dmAt), gte(linkedinAlertsTable.dmAt, startOfGulfDay())));
     linkedinDmsToday = row?.n ?? 0;
@@ -166,12 +167,12 @@ router.get("/employers", async (_req, res) => {
   const rows = await db
     .select({
       e: employersTable,
-      uaeOpenings: sql<number>`count(${jobsTable.id}) filter (where ${jobsTable.active})::int`,
+      uaeOpenings: sql<number>`cast(count(case when ${jobsTable.active} then 1 end) as int)`,
     })
     .from(employersTable)
     .leftJoin(jobsTable, eq(jobsTable.employerId, employersTable.id))
     .groupBy(employersTable.id)
-    .orderBy(desc(sql`count(${jobsTable.id}) filter (where ${jobsTable.active})`), employersTable.name);
+    .orderBy(desc(sql`count(case when ${jobsTable.active} then 1 end)`), employersTable.name);
   res.json(
     ListEmployersResponse.parse(
       rows.map((r) => ({
@@ -190,10 +191,10 @@ router.get("/dashboard/summary", async (req, res) => {
   const user = req.user!;
   const uid = user.id;
   await catchUpMissedRun(user).catch((err) => req.log.warn({ err }, "Catch-up run failed"));
-  const count = sql<number>`count(*)::int`;
+  const count = sqlCount();
 
   const matchCounts = await db
-    .select({ status: matchesTable.status, n: count, avg: sql<number | null>`round(avg(${matchesTable.score}))::int` })
+    .select({ status: matchesTable.status, n: count, avg: sql<number | null>`cast(round(avg(${matchesTable.score})) as int)` })
     .from(matchesTable)
     .where(eq(matchesTable.userId, uid))
     .groupBy(matchesTable.status);
@@ -202,7 +203,7 @@ router.get("/dashboard/summary", async (req, res) => {
   const passingN = passing.reduce((s, r) => s + r.n, 0);
   // Unscored imports store 0 because the column cannot be null. Average the rows that were actually scored.
   const [{ averageScore }] = await db
-    .select({ averageScore: sql<number | null>`round(avg(${matchesTable.score}) FILTER (WHERE ${matchesTable.score} > 0))::int` })
+    .select({ averageScore: sql<number | null>`cast(round(avg(case when ${matchesTable.score} > 0 then ${matchesTable.score} end)) as int)` })
     .from(matchesTable)
     .where(eq(matchesTable.userId, uid));
 

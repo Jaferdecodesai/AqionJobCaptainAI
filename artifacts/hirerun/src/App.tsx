@@ -30,9 +30,25 @@ import { PrivacyPage, TermsPage } from "@/pages/legal";
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: 15_000, retry: 1, refetchOnWindowFocus: true } } });
 
-const clerkPubKey = configuredPublishableKey(import.meta.env.VITE_CLERK_PUBLISHABLE_KEY);
+declare global {
+  interface Window {
+    __JOBCAPTAIN_CLERK_PUBLISHABLE_KEY__?: string;
+    __JOBCAPTAIN_CLERK_PROXY_URL__?: string;
+  }
+}
 
-const clerkProxyUrl = import.meta.env.VITE_CLERK_PROXY_URL;
+// The Worker injects the publishable key when it serves index.html, so a
+// rebuild is not required to turn Clerk on. Dev builds keep the Vite env.
+const injectedClerkKey =
+  typeof window === "undefined" ? undefined : window.__JOBCAPTAIN_CLERK_PUBLISHABLE_KEY__;
+const injectedClerkProxy =
+  typeof window === "undefined" ? undefined : window.__JOBCAPTAIN_CLERK_PROXY_URL__;
+
+const clerkPubKey = configuredPublishableKey(
+  import.meta.env.VITE_CLERK_PUBLISHABLE_KEY || injectedClerkKey,
+);
+
+const clerkProxyUrl = import.meta.env.VITE_CLERK_PROXY_URL || injectedClerkProxy || undefined;
 
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
 

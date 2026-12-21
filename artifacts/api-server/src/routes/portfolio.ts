@@ -7,6 +7,7 @@ import {
   GetPortfolioResponse, type PortfolioContent,
 } from "@workspace/api-zod";
 import { validatePortfolioContent } from "../lib/career-tools-validation";
+import { isUniqueViolation } from "../lib/sqlDialect";
 import { polishPortfolio } from "../lib/career-tools-ai";
 
 export const portfolioPublicRouter: IRouter = Router();
@@ -80,8 +81,7 @@ router.post("/portfolio/publish", async (req, res): Promise<void> => {
     if (!row) { res.status(404).json({ error: "Save a portfolio draft before publishing." }); return; }
     res.json(present(row));
   } catch (err) {
-    const pgError = err as { code?: string; cause?: { code?: string } };
-    if (pgError.code === "23505" || pgError.cause?.code === "23505") {
+    if (isUniqueViolation(err)) {
       res.status(409).json({ error: "That portfolio address is already taken. Choose another." });
       return;
     }

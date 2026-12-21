@@ -98,7 +98,7 @@ export function classifyScheduleFailure(err: unknown): "duplicate_slot" | "error
     typeof err === "object" && err && "code" in err ? String((err as { code?: unknown }).code) : "";
   if (code === "23505") return "duplicate_slot";
   const message = err instanceof Error ? err.message : String(err);
-  if (/runs_user_slot_idx|duplicate key/i.test(message)) return "duplicate_slot";
+  if (/runs_user_slot_idx|duplicate key|unique constraint failed/i.test(message)) return "duplicate_slot";
   return "error";
 }
 

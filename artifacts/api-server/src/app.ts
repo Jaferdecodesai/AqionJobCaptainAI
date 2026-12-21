@@ -1,4 +1,4 @@
-import express, { type Express, type NextFunction, type Request, type Response } from "express";
+import express, { type Express, type NextFunction, type Request, type RequestHandler, type Response } from "express";
 import cors from "cors";
 import helmet from "helmet";
 import pinoHttp from "pino-http";
@@ -93,10 +93,29 @@ app.use("/api", apiLimiter);
 app.use(express.json({ limit: "8mb" }));
 app.use(express.urlencoded({ extended: true }));
 
-const publishableKey = configuredPublishableKey(process.env.CLERK_PUBLISHABLE_KEY);
-if (!localPreviewEnabled()) {
-  app.use(clerkMiddleware(publishableKey ? { publishableKey } : {}));
-}
+// Read the key per request. The Worker copies secrets onto process.env inside
+// fetch, which is after this module has already been evaluated.
+let clerkAuth: { key: string | undefined; handler: RequestHandler } | undefined;
+app.use((req, res, next) => {
+  if (localPreviewEnabled()) {
+    next();
+    return;
+  }
+  const publishableKey = configuredPublishableKey(process.env.CLERK_PUBLISHABLE_KEY);
+  // Clerk's middleware throws when no publishable key is configured. Health and
+  // other public routes must still answer. requireUser then returns 401.
+  if (!publishableKey) {
+    next();
+    return;
+  }
+  if (!clerkAuth || clerkAuth.key !== publishableKey) {
+    clerkAuth = {
+      key: publishableKey,
+      handler: clerkMiddleware(publishableKey ? { publishableKey } : {}),
+    };
+  }
+  return clerkAuth.handler(req, res, next);
+});
 
 app.use("/api", router);
 

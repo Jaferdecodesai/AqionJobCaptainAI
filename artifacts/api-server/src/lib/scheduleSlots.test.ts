@@ -37,5 +37,9 @@ test("scheduling starts only enabled Gulf slots and records invalid configuratio
   const evening = nextRunAt(nineTenGst, ["18:00"]);
   assert.equal(evening?.toISOString(), "2026-11-08T14:00:00.000Z");
   assert.equal(classifyScheduleFailure({ code: "23505" }), "duplicate_slot");
+  assert.equal(
+    classifyScheduleFailure(new Error("UNIQUE constraint failed: runs.user_id, runs.slot_key")),
+    "duplicate_slot",
+  );
   assert.equal(classifyScheduleFailure(new Error("board down")), "error");
 });
