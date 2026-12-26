@@ -92,7 +92,7 @@ const faqs = [
 
 const NAV_LINKS = [
   ["#search", "Daily search"],
-  ["#why-free", "Why free"],
+  ["#why-free", "Creator's Note"],
   ["#modes", "Three ways"],
   ["#quick-start", "Quick start"],
   ["#safety", "Safety"],
@@ -282,13 +282,9 @@ export default function Landing() {
       <section id="why-free" className="mx-auto max-w-[1200px] scroll-mt-24 px-5 pb-24 md:px-8">
         <motion.div {...rise} className="hr-shell !rounded-[32px] !p-3">
           <div className="rounded-[20px] bg-[#18181A] bg-[radial-gradient(80%_80%_at_0%_100%,#673DE699,transparent_70%)] p-8 text-white md:p-12">
-            <div className="eyebrow !text-[#9D9EA4]">Founder’s note · Jafer Mohammed</div>
-            <h2 className="mt-4 max-w-3xl text-[28px] leading-[36px] md:text-[40px] md:leading-[48px]">Why JobCaptain is free</h2>
-            <div className="mt-6 grid max-w-3xl gap-4 text-[15px] leading-7 text-[#C6C6CC]">
-              <p>Jafer first planned to sell JobCaptain as a paid subscription website, around AED 50 to AED 100 a month. That was the familiar software path: package the agent, put it behind a plan, and charge for the time it saves.</p>
-              <p>He ditched that paid site and open-sourced the JobCaptain MCP server and Skills for free. Until ordinary people actually feel agentic AI saving them time in their own lives, most will not spend the hours it takes to explore AGI, or to understand why it matters for humanity. A paywall would keep that first experience inside a small group of people who already pay for AI tools.</p>
-              <p>JobCaptain AI is free and MIT open source so anyone can try real agentic work today: run the daily search, paste a CV, watch the agent score, cite, draft, and then stop for your decision. If that first run saves you an hour, you have felt what this technology is for.</p>
-            </div>
+            <div className="eyebrow !text-[#9D9EA4]">Jafer Mohammed</div>
+            <h2 className="mt-4 max-w-3xl text-[28px] leading-[36px] md:text-[40px] md:leading-[48px]">Creator's Note</h2>
+            <p className="mt-6 max-w-3xl text-[15px] leading-7 text-[#C6C6CC]">I wanted everyday people to feel agentic AI saving them real time—most won't spend hours exploring AGI on their own. I originally planned to sell JobCaptain as a paid subscription site, then ditched the paywall and open-sourced the MCP server and Skills for free so anyone can put this automation to work. Cheers.</p>
           </div>
         </motion.div>
       </section>
