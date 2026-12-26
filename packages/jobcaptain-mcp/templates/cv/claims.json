@@ -1,0 +1,44 @@
+{
+  "claims": [
+    {
+      "claim_id": "latency",
+      "text": "Reduced API p95 latency from 800ms to 240ms for the billing service at Northwind Analytics.",
+      "section": "experience",
+      "numbers": ["800", "240"],
+      "skills": ["API", "Node.js"],
+      "source_line": "Reduced API p95 latency from 800ms to 240ms for the billing service."
+    },
+    {
+      "claim_id": "mentored",
+      "text": "Mentored 4 engineers and led the migration from a monolith to Node.js services on AWS.",
+      "section": "experience",
+      "numbers": ["4"],
+      "skills": ["Node.js", "AWS"],
+      "source_line": "Mentored 4 engineers and led the migration from a monolith to Node.js services on AWS."
+    },
+    {
+      "claim_id": "pipeline",
+      "text": "Shipped a PostgreSQL reporting pipeline that cut the nightly job from 6 hours to 70 minutes.",
+      "section": "experience",
+      "numbers": ["6", "70"],
+      "skills": ["PostgreSQL"],
+      "source_line": "Shipped a PostgreSQL reporting pipeline that cut the nightly job from 6 hours to 70 minutes."
+    },
+    {
+      "claim_id": "portal",
+      "text": "Built a TypeScript operations portal used by 120 internal staff at Contoso Maritime.",
+      "section": "experience",
+      "numbers": ["120"],
+      "skills": ["TypeScript"],
+      "source_line": "Built a TypeScript operations portal used by 120 internal staff."
+    },
+    {
+      "claim_id": "invoices",
+      "text": "Automated invoice reconciliation and saved about 15 hours of manual work each month.",
+      "section": "experience",
+      "numbers": ["15"],
+      "skills": ["TypeScript"],
+      "source_line": "Automated invoice reconciliation and saved about 15 hours of manual work each month."
+    }
+  ]
+}

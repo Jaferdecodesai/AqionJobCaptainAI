@@ -1,7 +1,7 @@
 {
   "name": "JobCaptain AI",
   "short_name": "JobCaptain AI",
-  "description": "Free agentic AI skill and optional local MCP for truthful job applications. Drafts only. MIT licensed.",
+  "description": "Free agentic AI skill, local MCP, and Python scripts for truthful job applications. MIT licensed.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

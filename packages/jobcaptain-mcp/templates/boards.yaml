@@ -1,0 +1,59 @@
+# Public employer ATS boards. JobCaptain calls only the official keyless JSON APIs.
+# Edit slugs freely. Set enabled: false to skip a board. LinkedIn is not a source.
+boards:
+  - id: careem
+    ats: greenhouse
+    slug: careem
+    company: Careem
+    region: UAE
+    remote: false
+    enabled: true
+    notes: Dubai. Public Greenhouse board.
+  - id: tamara
+    ats: greenhouse
+    slug: tamara
+    company: Tamara
+    region: UAE
+    remote: false
+    enabled: true
+    notes: UAE and KSA. Public Greenhouse board.
+  - id: aldar
+    ats: lever
+    slug: aldar
+    company: Aldar
+    region: UAE
+    remote: false
+    enabled: true
+    notes: Abu Dhabi. Public Lever board.
+  - id: ziina
+    ats: ashby
+    slug: ziina
+    company: Ziina
+    region: UAE
+    remote: false
+    enabled: true
+    notes: Dubai. Public Ashby board.
+  - id: masdar
+    ats: smartrecruiters
+    slug: masdar
+    company: Masdar
+    region: UAE
+    remote: false
+    enabled: true
+    notes: Abu Dhabi. Public SmartRecruiters postings API.
+  - id: deliveroo
+    ats: ashby
+    slug: deliveroo
+    company: Deliveroo
+    region: GCC
+    remote: false
+    enabled: true
+    notes: Includes Dubai roles. Public Ashby board.
+  - id: gitlab
+    ats: greenhouse
+    slug: gitlab
+    company: GitLab
+    region: Remote
+    remote: true
+    enabled: false
+    notes: Large remote-friendly Greenhouse board. Enable it when you want that poll.

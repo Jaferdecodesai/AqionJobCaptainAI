@@ -1,0 +1,12 @@
+hard_rules:
+  - Never invent experience, skills, years, certifications, employers, or visa facts.
+  - Nothing is sent externally. Drafts stay on this machine.
+  - Yes/No, legal, visa, sponsorship, salary, and unknown questions always go to the user.
+  - No LinkedIn automation, scraping, cookie use, or browser driving.
+  - Personal data stays local. There is no telemetry.
+  - Secrets stay in the environment, not in these files.
+  - Approvals are single-use, expire after 24 hours, and are written to audit.jsonl without the raw confirmation code.
+standing_authorizations:
+  submit_applications: false
+  send_emails: false
+  send_dms: false
