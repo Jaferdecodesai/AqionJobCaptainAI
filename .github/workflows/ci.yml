@@ -23,3 +23,8 @@ jobs:
       # emit declarations before tsc --noEmit, or the apps fail with TS6305.
       - run: pnpm run typecheck:libs
       - run: pnpm --filter @workspace/api-server --filter @workspace/hirerun --filter @workspace/jobcaptain-mobile run typecheck
+      - run: pnpm --filter jobcaptain-mcp run typecheck
+      - run: pnpm --filter jobcaptain-mcp run lint
+      - run: pnpm --filter jobcaptain-mcp test
+      - run: pnpm --filter jobcaptain-mcp run build
+      - run: pnpm --filter jobcaptain-mcp run build:skill-zip

@@ -1,72 +1,105 @@
-# AqionJobCaptainAI
+# JobCaptain AI
 
-Formerly AqionJobHunterAI.
+JobCaptain is a free, MIT-licensed way to run real agentic AI on a job search. The Skill works in the chat you already use. The optional local MCP server adds enforcement, board polling, and gated email. This repository holds both the open-source server and skill pack, plus the JobCaptain website.
 
-AqionJobCaptainAI can email recruiters on its own. Twice a day, at 09:00 and 18:00 Gulf time, the scheduled scan reads public Greenhouse, Lever and Ashby career boards, scores each UAE opening against the user's real CV, and — when unattended auto-send is turned on — sends each eligible application that clears the match threshold. The message is a custom email body with the tailored CV attached as a PDF, delivered through Resend. It never invents experience.
+Built by AqionLabs.ai.
 
-Unattended auto-send is **opt-in and off by default** (`AQION_EMAIL_APPLY_AUTO_SEND`). Leave it unset and the scan only prepares applications for review. Manual **Send now** and prepare-and-review stay available either way.
+## What you get
 
-Safeguards on the unattended path:
+- **Universal Skill and prompt pack** in [`skills/jobcaptain/`](skills/jobcaptain/). Paste [`JOBCAPTAIN-PROMPT.md`](https://raw.githubusercontent.com/Jaferdecodesai/AqionJobCaptainAI/main/skills/jobcaptain/JOBCAPTAIN-PROMPT.md) into ChatGPT Free, Claude Free, Gemini Free, Copilot Free, Perplexity, or another chat. No Node.js, npm, paid plan, or API key is required.
+- **Local MCP server** in [`packages/jobcaptain-mcp/`](packages/jobcaptain-mcp/). Adds `search_linkedin_posts`, ATS polling, claim blocking, hash-bound approvals, DOCX/PDF rendering, gated send, and reply triage.
+- **Standalone Python scripts** in [`examples/python/`](examples/python/): a dry-run sender and a draft-only mail router.
+- **Website** in [`artifacts/hirerun/`](artifacts/hirerun/).
 
-- The flag has to be `true`, `yes`, `on`, or `1`. Anything else, including a blank value, does not send.
-- A daily cap (`AQION_EMAIL_APPLY_DAILY_CAP`, default 20) limits successful automatic sends per user per Gulf-time day.
-- A second opening at the same employer, or with the same role title, is skipped.
-- A posting with no valid recipient address is skipped. The scan does not invent one.
-- Every send and skip is written to the send log with the reason. Set `AQION_EMAIL_APPLY_LOG_PATH` for a JSONL file; otherwise the lines go to the server log. The log does not store the API key or the CV.
-- The match threshold is `AQION_EMAIL_APPLY_MIN_SCORE` when that is set (0–100). Otherwise it is the user's own minimum match score.
+Downloads:
 
-Scoring is still met / partial / gap, with the evidence taken from the CV. The model may rephrase a real fact. It may not add one.
+- Prompt pack: [JOBCAPTAIN-PROMPT.md](https://github.com/Jaferdecodesai/AqionJobCaptainAI/releases/latest/download/JOBCAPTAIN-PROMPT.md)
+- Skill zip: [jobcaptain-skill.zip](https://github.com/Jaferdecodesai/AqionJobCaptainAI/releases/latest/download/jobcaptain-skill.zip)
+- Source: [github.com/Jaferdecodesai/AqionJobCaptainAI](https://github.com/Jaferdecodesai/AqionJobCaptainAI)
 
-## LinkedIn posts
+## Quick Start: Free-Tier Zero-Config Mode
 
-On the same 09:00 and 18:00 Gulf-time scan, AqionJobCaptainAI can look for LinkedIn posts about openings that match the user's profile.
+1. Open [`skills/jobcaptain/JOBCAPTAIN-PROMPT.md`](https://raw.githubusercontent.com/Jaferdecodesai/AqionJobCaptainAI/main/skills/jobcaptain/JOBCAPTAIN-PROMPT.md) or download the [latest prompt pack](https://github.com/Jaferdecodesai/AqionJobCaptainAI/releases/latest/download/JOBCAPTAIN-PROMPT.md).
+2. Paste or upload that file once into the AI chat you already use.
+3. Give the chat your desired job keywords and target locations, then your master CV.
 
-**Email-me is the recommended mode.** When `AQION_LINKEDIN_LI_AT` is set and `AQION_LINKEDIN_EMAIL_ME` is left unset, email-me is on. The scan emails the user, through Resend, the post URL, the poster's profile URL, the matched role and company, and a short DM they can send themselves. It does not message the poster. Each post is emailed once.
+Skill-capable tools such as Claude, Cursor, VS Code Copilot, Windsurf, Codex CLI, and Gemini CLI can copy `skills/jobcaptain/` or upload [jobcaptain-skill.zip](https://github.com/Jaferdecodesai/AqionJobCaptainAI/releases/latest/download/jobcaptain-skill.zip).
 
-**Auto-DM is optional and off by default** (`AQION_LINKEDIN_AUTO_DM`). Turn it on only when that person truly has no time to send the message. Automated DMs can restrict or ban the LinkedIn account under LinkedIn's terms. The daily cap is `AQION_LINKEDIN_DM_DAILY_CAP`, default 5, and the code will not accept a number above 5. A second DM to the same poster or the same post is skipped. If the session cookie is missing, auto-DM only writes a dry-run line and does not send. The cookie is read from the environment and is never written to the log.
+## Daily Ban-Safe LinkedIn X-Ray Search
 
-| Setting | Default |
-| --- | --- |
-| `AQION_EMAIL_APPLY_AUTO_SEND` | off |
-| `AQION_EMAIL_APPLY_DAILY_CAP` | 20 recruiter emails per user per Gulf-time day |
-| `AQION_LINKEDIN_EMAIL_ME` | on only when `AQION_LINKEDIN_LI_AT` is set |
-| `AQION_LINKEDIN_AUTO_DM` | off |
-| `AQION_LINKEDIN_DM_DAILY_CAP` | 5, and never above 5 |
+The first daily step uses saved `desired_keywords` and `target_locations` to build a past-24-hour Google X-Ray query:
 
-## What is in this repository
+```text
+site:linkedin.com/posts ("hiring" OR "looking for") ("<keyword>") ("<location>") ("@")
+```
+
+JobCaptain does not scrape LinkedIn, log in, read cookies, or fetch `linkedin.com` / `lnkd.in`. If the chat can search the web, it reads Google result snippets. Recruiter emails are extracted from those snippets or from posts and job-alert emails you paste. Duplicate leads are dropped against the tracker.
+
+The local server exposes the same search as `search_linkedin_posts`, with optional `SERPER_API_KEY`, `BRAVE_SEARCH_API_KEY`, or Google CSE credentials.
+
+## Truthful CV tailoring
+
+Every tailored CV bullet ends with `[source: <exact master CV line>]`. JobCaptain does not invent experience, skills, employers, numbers, or visa facts. If a sentence is not supported, it is removed.
+
+## Gated Email Sending
+
+Local MCP mode can send through Gmail SMTP, Hostinger or custom SMTP, and Outlook / Microsoft 365 Graph, with the tailored CV PDF attached.
+
+- Dry-run is the default.
+- A real send needs `JOBCAPTAIN_SEND_ENABLED=true` and a single-use approval code.
+- Default daily cap is 15, maximum 20.
+- A second message to the same recipient is blocked.
+- Batch sends wait 3 to 7 minutes.
+- `check_recruiter_replies` drafts inbox replies and never blind-sends them.
+
+Free web chats cannot send SMTP mail unless Gmail or Workspace is connected. In that mode you copy the draft and send it yourself.
+
+## Quick Start: Local MCP Mode
+
+```bash
+git clone https://github.com/Jaferdecodesai/AqionJobCaptainAI
+cd AqionJobCaptainAI
+pnpm install
+pnpm --filter jobcaptain-mcp run build
+node packages/jobcaptain-mcp/dist/cli.js init --client all --scope user
+node packages/jobcaptain-mcp/dist/cli.js daily-run --dry-run
+node packages/jobcaptain-mcp/dist/index.js
+```
+
+`jobcaptain daily-plan` and `jobcaptain daily-run --dry-run` load saved keywords, build the X-Ray search, poll configured ATS boards, and print the day's plan.
+
+## Standalone Python Scripts
+
+```bash
+python3 examples/python/apply_sender.py
+python3 examples/python/mail_router.py
+```
+
+Both scripts default to dry-run or draft-only behavior and read credentials from the environment.
+
+## Safety
+
+- Never invent experience. Tailored bullets cite the master CV.
+- Never fetch or automate LinkedIn.
+- Yes/No, legal, visa, sponsorship, salary, and unknown questions always go back to you.
+- Free-tier mode never sends email, submits a form, or messages anyone.
+- Local send stays gated. Reply triage never blind-sends.
+- Profiles, CVs, and the tracker stay on your machine under `~/.jobcaptain/`.
+
+## Website and the rest of this repository
 
 | Path | What it is |
 | --- | --- |
-| `artifacts/api-server` | API server (Node 24, Express 5, Clerk, Drizzle, OpenAI, Resend) |
-| `artifacts/hirerun` | Web app (React + Vite + Tailwind). Still branded HireHunt; folder name kept on purpose |
-| `artifacts/jobcaptain-mobile` | Android and iOS app (Expo SDK 58, React Native, expo-router) |
-| `lib/api-spec` | OpenAPI contract, the single source of truth for the API |
-| `lib/api-client-react`, `lib/api-zod` | Generated API client hooks and Zod schemas (do not edit by hand) |
-| `lib/db` | PostgreSQL schema (Drizzle ORM) |
-| `docs/handover` | Handover pack: PDFs, their HTML sources, `database-schema.sql` |
-| `artifacts/hirerun-pitch`, `artifacts/mockup-sandbox` | Investor slides and design sandbox (not needed at runtime) |
+| `skills/jobcaptain` | Universal Agent Skill and prompt pack |
+| `packages/jobcaptain-mcp` | Local MCP server, CLI, tests, and skill-zip builder |
+| `examples/python` | Standalone dry-run sender and draft-only mail router |
+| `artifacts/hirerun` | Public JobCaptain website |
+| `artifacts/api-server` | Hosted API server for the signed-in web app |
+| `artifacts/jobcaptain-mobile` | Android and iOS app |
+| `workers/jobcaptain` | Cloudflare Worker that serves the website build |
 
-## Quick start
+The signed-in web app and Worker remain in this repository. The public website describes the free Skill and MCP.
 
-```bash
-pnpm install
-export DATABASE_URL=postgres://localhost:5432/jobcaptain
-pnpm --filter @workspace/db run push
-# API (needs CLERK_*, AI_INTEGRATIONS_OPENAI_* - see the setup guide)
-PORT=8080 pnpm --filter @workspace/api-server run dev
-# Web
-PORT=5173 BASE_PATH=/ VITE_CLERK_PUBLISHABLE_KEY=pk_... pnpm --filter @workspace/hirerun run dev
-# Mobile
-cd artifacts/jobcaptain-mobile && EXPO_PUBLIC_DOMAIN=<api host> EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY=pk_... pnpm exec expo start
-```
+## License
 
-## Documentation
-
-Read these in `docs/handover/pdf/`:
-
-1. Technical Architecture and API Reference
-2. Developer Setup, Build and Migration Guide (environment variables, replacing Replit-managed services, Android/iOS builds, deployment)
-3. Product Overview and Roadmap
-4. Security, Privacy and Compliance
-
-To rebuild the PDFs after editing `docs/handover/src/*.html`, run `docs/handover/build-pdfs.sh` (needs Chromium).
+MIT. See [`packages/jobcaptain-mcp/LICENSE`](packages/jobcaptain-mcp/LICENSE).

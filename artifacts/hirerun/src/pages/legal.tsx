@@ -16,7 +16,7 @@ function LegalFrame({ title, updated, intro, children, other }: { title: string;
         <h1 className="text-[32px] leading-tight md:text-[42px]">{title}</h1>
         <p className="mono mt-2 text-[11.5px] text-dim">Last updated {updated}</p>
         <p className="mt-6 text-[15px] leading-7 text-[#36363B]">{intro}</p>
-        <div className="legal mt-8 grid gap-8">{children}</div>
+        <div className="legal mt-8 grid gap-8 break-words">{children}</div>
       </article>
     </div>
   );
@@ -31,13 +31,13 @@ function S({ h, children }: { h: string; children: ReactNode }) {
   );
 }
 
-const UPDATED = "20 December 2026";
-const REPO = "https://github.com/Jaferdecodesai/jobcaptain-mcp";
+const UPDATED = "26 December 2026";
+const REPO = "https://github.com/Jaferdecodesai/AqionJobCaptainAI";
 
 export function PrivacyPage() {
-  usePageMeta("Privacy · JobCaptain AI", "How the free JobCaptain Skill, local MCP server, and this public website handle information. Local-first. No telemetry from JobCaptain itself.");
+  usePageMeta("Privacy · JobCaptain AI", "How the free JobCaptain Skill, local MCP server, Python scripts, and this public website handle information. Local-first. No telemetry from JobCaptain itself.");
   return (
-    <LegalFrame title="Privacy notice" updated={UPDATED} other={{ href: "/terms", label: "Terms of service" }} intro="JobCaptain AI is a free, MIT-licensed agentic Skill and an optional local MCP server for preparing job applications. This notice explains what this public website does with information, what happens when you run the Skill in an AI chat, and what the local MCP keeps on your machine.">
+    <LegalFrame title="Privacy notice" updated={UPDATED} other={{ href: "/terms", label: "Terms of service" }} intro="JobCaptain AI is a free, MIT-licensed agentic Skill, an optional local MCP server, and standalone Python scripts for preparing job applications. This notice explains what this public website does with information, what happens when you run the Skill in an AI chat, and what the local tools keep on your machine.">
       <S h="This public website">
         <p>The public pages on this site describe JobCaptain and link to GitHub. They do not ask you to create an account, upload a CV, or enter payment details. JobCaptain does not run analytics or advertising trackers on these pages.</p>
         <p>When you open a GitHub download or repository link, GitHub receives that request under GitHub’s own terms. Hosting for this static site may keep ordinary server logs such as IP address, time, and requested URL, as any web host does.</p>
@@ -45,7 +45,8 @@ export function PrivacyPage() {
       <S h="The free Skill">
         <ul>
           <li>You paste or upload JOBCAPTAIN-PROMPT.md, or load the skill folder, into an AI chat or coding tool you already use.</li>
-          <li>You then paste your master CV and a job description or hiring post into that same chat.</li>
+          <li>You then share desired job keywords, target locations, your master CV, and any hiring-post text you want scored.</li>
+          <li>The daily search uses a Google X-Ray query. If the chat can search the web, that search provider processes the query under its own terms. JobCaptain does not fetch LinkedIn.</li>
           <li>JobCaptain does not receive that CV or job text. The AI provider you chose processes it under that provider’s privacy terms.</li>
           <li>The Skill is instructed not to add telemetry and to keep the CV and tracker with you.</li>
         </ul>
@@ -54,7 +55,9 @@ export function PrivacyPage() {
         <ul>
           <li>If you run jobcaptain-mcp, profiles, CVs, jobs, drafts, approvals, and the tracker stay on your machine, by default under ~/.jobcaptain/.</li>
           <li>The server can poll public Greenhouse, Lever, Ashby, and SmartRecruiters job-board APIs for boards you list. Those requests go to those public APIs.</li>
-          <li>The server does not phone home. It does not send email, submit forms, or fetch LinkedIn pages.</li>
+          <li>Optional search keys can query Serper, Brave, or Google CSE. Those requests go to the search provider you configured.</li>
+          <li>If you enable send, mail credentials stay in your environment. Messages go through Gmail SMTP, Hostinger or custom SMTP, or Outlook / Microsoft 365 Graph. Dry-run is the default.</li>
+          <li>The server does not phone home, submit job-portal forms, or fetch LinkedIn pages.</li>
           <li>You can delete the local files at any time. Nothing in that folder is stored by this website.</li>
         </ul>
       </S>
@@ -83,18 +86,18 @@ export function PrivacyPage() {
         <p>If we change how this public site or the documented Skill and MCP handle information in a meaningful way, we will update this page and the date above.</p>
       </S>
       <S h="Source">
-        <p>The Skill and MCP source is published at <a href={REPO} className="underline hover:text-text" target="_blank" rel="noreferrer">{REPO}</a>.</p>
+        <p>The Skill and MCP source is published at <a href={REPO} className="break-all underline hover:text-text" target="_blank" rel="noreferrer">{REPO}</a>.</p>
       </S>
     </LegalFrame>
   );
 }
 
 export function TermsPage() {
-  usePageMeta("Terms · JobCaptain AI", "Terms for the free MIT-licensed JobCaptain Skill and optional local MCP server. Drafts only. No subscription.");
+  usePageMeta("Terms · JobCaptain AI", "Terms for the free MIT-licensed JobCaptain Skill, optional local MCP server, and Python scripts. No subscription.");
   return (
-    <LegalFrame title="Terms of service" updated={UPDATED} other={{ href: "/privacy", label: "Privacy notice" }} intro="These terms cover the public JobCaptain AI website and your use of the free JobCaptain Skill and optional local MCP server. By using them you agree to these terms. If you do not agree, do not use them.">
+    <LegalFrame title="Terms of service" updated={UPDATED} other={{ href: "/privacy", label: "Privacy notice" }} intro="These terms cover the public JobCaptain AI website and your use of the free JobCaptain Skill, optional local MCP server, and standalone Python scripts. By using them you agree to these terms. If you do not agree, do not use them.">
       <S h="What JobCaptain is">
-        <p>JobCaptain prepares a job application and stops before anything is sent. The default path is a free Skill or a single prompt file that runs in an AI chat you already use. The optional local MCP server adds board polling, programmatic claim checks, hash-bound approvals, and local document files. Both modes are drafts-only.</p>
+        <p>JobCaptain prepares a job application. The default path is a free Skill or a single prompt file that runs in an AI chat you already use. The optional local MCP server adds daily X-Ray search, board polling, programmatic claim checks, hash-bound approvals, local document files, gated email send, and draft-only reply triage. Free-tier mode never sends mail. Local send stays off unless you enable it and confirm.</p>
       </S>
       <S h="License and price">
         <p>The Skill and MCP server are published under the MIT license in the GitHub repository. They are free to use. This site does not sell a subscription, a portal plan, or a daily application quota.</p>
@@ -109,16 +112,17 @@ export function TermsPage() {
         <ul>
           <li>Provide accurate information and only use content you have the right to use.</li>
           <li>Answer Yes/No, legal, visa, sponsorship, salary, and unknown questions yourself.</li>
-          <li>Send email, submit forms, and message people yourself. JobCaptain does not do those steps for you.</li>
+          <li>In free-tier mode, send email, submit forms, and message people yourself.</li>
+          <li>If you enable local send, review every approval, recipient, and attachment before you confirm.</li>
           <li>Follow the terms of the AI chat, job boards, and employers you use. Do not use JobCaptain to misrepresent yourself or spam employers.</li>
           <li>If you run the MCP server, you are responsible for the machine and files it uses.</li>
         </ul>
       </S>
       <S h="LinkedIn and sending">
-        <p>JobCaptain does not automate LinkedIn, fetch LinkedIn URLs, send email, or submit application forms. LinkedIn output is paste-ready text for you to send. Email output is a draft for you to copy or, in MCP mode, a local file.</p>
+        <p>JobCaptain does not automate LinkedIn, fetch LinkedIn URLs, or submit application forms. Hiring-post discovery uses a Google X-Ray query. LinkedIn output is paste-ready text for you to send. Free-tier email output is a draft. Local MCP send is dry-run by default and requires an explicit enable flag plus a single-use approval.</p>
       </S>
       <S h="Third-party services">
-        <p>The Skill runs inside third-party AI tools. The MCP server may call public ATS APIs. Those services have their own terms. GitHub hosts the source and release downloads.</p>
+        <p>The Skill runs inside third-party AI tools. The MCP server may call public ATS APIs, optional search APIs, and mail providers you configure. Those services have their own terms. GitHub hosts the source and release downloads for this repository.</p>
       </S>
       <S h="Optional signed-in web app">
         <p>Signed-in routes in this codebase are separate from the free Skill and MCP. They are not required to use JobCaptain as described on this site. Customer sign-in on the public deployment stays closed unless it is configured.</p>
@@ -130,7 +134,7 @@ export function TermsPage() {
         <p>We may update these terms. The date above shows the latest version. Continued use after a change means you accept it.</p>
       </S>
       <S h="Source">
-        <p>Source, releases, and the MIT license: <a href={REPO} className="underline hover:text-text" target="_blank" rel="noreferrer">{REPO}</a>.</p>
+        <p>Source, releases, and the MIT license: <a href={REPO} className="break-all underline hover:text-text" target="_blank" rel="noreferrer">{REPO}</a>.</p>
       </S>
     </LegalFrame>
   );

@@ -1,0 +1,54 @@
+# Synthetic example. Replace this file with your own profile.
+name: Avery Quinn
+timezone: Asia/Dubai
+application_email: avery.quinn@example.com
+level: mid
+years_experience: 6
+desired_keywords:
+  - Platform Engineer
+  - Backend Engineer
+target_locations:
+  - Dubai
+  - UAE
+daily_search_time: "08:30"
+targets:
+  roles:
+    - Platform Engineer
+    - Backend Engineer
+  skills:
+    - TypeScript
+    - Node.js
+    - PostgreSQL
+    - AWS
+  locations:
+    - Dubai
+    - Abu Dhabi
+    - United Arab Emirates
+  remote: any
+  abroad_ok: false
+  relocation_ok: false
+work_authorization:
+  - country: ""
+    status: ""
+sponsorship_needed: null
+salary:
+  current:
+    amount: null
+    currency: ""
+    period: month
+  expected:
+    amount: null
+    currency: ""
+    period: month
+notice_period_days: null
+languages:
+  - English
+blacklist:
+  companies: []
+  titles: []
+score_threshold: 70
+email_signature: ""
+standing_authorizations:
+  submit_applications: false
+  send_emails: false
+  send_dms: false

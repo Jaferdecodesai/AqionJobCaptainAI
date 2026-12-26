@@ -1,7 +1,7 @@
 {
   "name": "aqion-job-captain-ai",
   "version": "0.0.0",
-  "description": "AqionJobCaptainAI (formerly AqionJobHunterAI). Truthful AI job agent for UAE job seekers.",
+  "description": "JobCaptain AI: free MIT Skill, local MCP server, and website for truthful job applications.",
   "license": "MIT",
   "scripts": {
     "preinstall": "sh -c 'rm -f package-lock.json yarn.lock; case \"$npm_config_user_agent\" in pnpm/*) ;; *) echo \"Use pnpm instead\" >&2; exit 1 ;; esac'",

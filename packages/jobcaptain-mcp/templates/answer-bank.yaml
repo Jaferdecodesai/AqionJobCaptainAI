@@ -1,0 +1,55 @@
+# Synthetic answer bank. Sensitive questions stay always_ask even when a suggestion exists.
+answers:
+  - id: years_experience_total
+    category: experience
+    question_patterns:
+      - years of experience
+      - years' experience
+    answer: "6"
+    source: master_cv
+    always_ask: false
+  - id: notice_period
+    category: availability
+    question_patterns:
+      - notice period
+    answer: "30 days"
+    source: user
+    always_ask: false
+  - id: current_location
+    category: location
+    question_patterns:
+      - where are you based
+      - current location
+      - city do you live
+    answer: Dubai, United Arab Emirates
+    source: master_cv
+    always_ask: false
+  - id: visa_sponsorship
+    category: authorization
+    question_patterns:
+      - require sponsorship
+      - visa sponsorship
+      - authorized to work
+      - right to work
+    answer: null
+    source: user
+    always_ask: true
+  - id: salary_expectation
+    category: salary
+    question_patterns:
+      - salary
+      - compensation
+      - expected pay
+    answer: null
+    source: user
+    always_ask: true
+rules:
+  text_answer_max_chars: 300
+  always_ask_types:
+    - yes_no
+    - legal
+    - sponsorship
+    - visa
+    - salary
+    - background_check
+    - unknown

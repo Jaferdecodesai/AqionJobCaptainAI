@@ -1,0 +1,62 @@
+{
+  "name": "jobcaptain-mcp",
+  "version": "0.3.0",
+  "description": "Truthful, approval-gated job application MCP server and Agent Skill. Built by AqionLabs.ai.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "jobcaptain-mcp": "dist/index.js",
+    "jobcaptain": "dist/cli.js"
+  },
+  "main": "dist/index.js",
+  "files": [
+    "dist",
+    "templates",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "build:skill-zip": "node scripts/build-skill-zip.mjs",
+    "prepack": "npm run build && npm run build:skill-zip"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Jaferdecodesai/AqionJobCaptainAI.git"
+  },
+  "keywords": [
+    "mcp",
+    "job-search",
+    "resume",
+    "agent-skills",
+    "jobcaptain"
+  ],
+  "author": "AqionLabs.ai",
+  "bugs": {
+    "url": "https://github.com/Jaferdecodesai/AqionJobCaptainAI/issues"
+  },
+  "homepage": "https://github.com/Jaferdecodesai/AqionJobCaptainAI#readme",
+  "dependencies": {
+    "@modelcontextprotocol/server": "^2.5.0",
+    "docx": "^9.17.0",
+    "pdfkit": "^0.21.0",
+    "yaml": "^2.9.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.2",
+    "@modelcontextprotocol/client": "^2.5.0",
+    "@types/node": "^22.20.8",
+    "@types/pdfkit": "^0.17.7",
+    "eslint": "^9.39.2",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.76.0",
+    "vitest": "^3.2.7"
+  }
+}
