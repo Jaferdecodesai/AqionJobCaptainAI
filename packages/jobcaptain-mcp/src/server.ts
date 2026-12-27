@@ -23,6 +23,7 @@ import {
   handleSendEmail,
   handleTrackerList,
   handleTrackerUpsert,
+  handleUpdateProfile,
   ingestJobSchema,
   linkedInSchema,
   listJobsSchema,
@@ -35,6 +36,7 @@ import {
   sendEmailSchema,
   trackerListSchema,
   trackerUpsertSchema,
+  updateProfileSchema,
 } from './handlers.js';
 import { ensureHome } from './home.js';
 import { layout } from './paths.js';
@@ -183,6 +185,17 @@ export function createServer(): McpServer {
   );
 
   server.registerTool(
+    'update_profile',
+    {
+      title: 'Update profile',
+      description: 'Update saved profile.yaml preferences such as desired keywords, target locations, daily search time, name, application email, and score threshold. Unspecified fields are kept.',
+      inputSchema: updateProfileSchema,
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    },
+    async (args) => handleUpdateProfile(args),
+  );
+
+  server.registerTool(
     'tracker_upsert',
     {
       title: 'Update tracker',
@@ -230,7 +243,7 @@ export function createServer(): McpServer {
     'send_email',
     {
       title: 'Send email',
-      description: 'Dry-run by default. A real send needs JOBCAPTAIN_SEND_ENABLED=true and a matching single-use approval. Enforces the daily cap and duplicate-recipient block.',
+      description: 'Dry-run by default and never sends in dry-run. Approval codes are checked on dry-run and before a real send. Credentials are checked before a single-use approval is consumed. A real send also needs JOBCAPTAIN_SEND_ENABLED=true.',
       inputSchema: sendEmailSchema,
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
     },

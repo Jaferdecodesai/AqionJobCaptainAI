@@ -71,10 +71,11 @@ describe('agent skill', () => {
     }
     execFileSync(process.execPath, [path.join(root, 'scripts', 'build-skill-zip.mjs')], { cwd: root });
     const listing = execFileSync('unzip', ['-Z1', path.join(root, 'dist', 'jobcaptain-skill.zip')], { encoding: 'utf8' });
-    expect(listing).toContain('SKILL.md');
-    expect(listing).toContain('JOBCAPTAIN-PROMPT.md');
-    expect(listing).toContain('references/compatibility.md');
-    expect(listing).toContain('references/compliance-policy.md');
-    expect(listing).toContain('references/scoring-rubric.md');
+    expect(listing).toContain('jobcaptain/SKILL.md');
+    expect(listing).toContain('jobcaptain/JOBCAPTAIN-PROMPT.md');
+    expect(listing).toContain('jobcaptain/references/compatibility.md');
+    expect(listing).toContain('jobcaptain/references/compliance-policy.md');
+    expect(listing).toContain('jobcaptain/references/scoring-rubric.md');
+    expect(listing.split('\n').filter(Boolean).every((name) => name.startsWith('jobcaptain/'))).toBe(true);
   });
 });

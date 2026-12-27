@@ -73,6 +73,8 @@ export function toCsv(records: TrackerRecord[]): string {
     'profile_url',
     'blocking',
     'job_id',
+    'post_url',
+    'recruiter_email',
   ];
   const lines = [header.join(',')];
   for (const record of records) {
@@ -92,6 +94,8 @@ export function toCsv(records: TrackerRecord[]): string {
         record.profile_url ?? '',
         record.blocking ?? '',
         record.job_id ?? '',
+        record.post_url ?? '',
+        record.recruiter_email ?? '',
       ].map(csvCell).join(','),
     );
   }

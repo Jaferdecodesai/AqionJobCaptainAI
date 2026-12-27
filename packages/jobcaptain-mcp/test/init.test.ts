@@ -20,9 +20,10 @@ describe('jobcaptain init', () => {
     expect(readFileSync(path.join(dataHome, 'cv', 'master.md'), 'utf8')).toContain('Northwind Analytics');
     expect(readFileSync(path.join(scopeRoot, '.agents', 'skills', 'jobcaptain', 'SKILL.md'), 'utf8')).toContain('name: jobcaptain');
     expect(report.skillLinks.length).toBeGreaterThan(0);
-    expect(report.snippets['Claude Desktop']).toContain('jobcaptain-mcp');
+    expect(report.snippets['Claude Desktop']).toContain('dist/index.js');
     expect(report.snippets['Claude Code']).toContain('mcpServers');
-    expect(report.snippets.Cursor).toContain('npx');
+    expect(report.snippets.Cursor).toContain('"command": "node"');
+    expect(report.snippets.Cursor).not.toContain('npx');
     expect(report.snippets['VS Code Copilot']).toContain('"servers"');
     expect(report.snippets['Codex CLI']).toContain('[mcp_servers.jobcaptain]');
     expect(report.snippets['Gemini CLI']).toContain('jobcaptain');
@@ -30,7 +31,7 @@ describe('jobcaptain init', () => {
     const cursorConfig = JSON.parse(readFileSync(path.join(scopeRoot, '.cursor', 'mcp.json'), 'utf8')) as {
       mcpServers: { other?: { command: string }; jobcaptain: { command: string } };
     };
-    expect(cursorConfig.mcpServers.jobcaptain.command).toBe('npx');
+    expect(cursorConfig.mcpServers.jobcaptain.command).toBe('node');
 
     const profile = path.join(dataHome, 'profile.yaml');
     writeFileSync(profile, 'name: Kept Example\n', 'utf8');

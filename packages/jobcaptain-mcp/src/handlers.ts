@@ -10,7 +10,7 @@ import { unifiedDiff } from './diff.js';
 import { composeEmail, toEml, toMarkdown } from './email.js';
 import { JobCaptainError } from './errors.js';
 import { readText } from './fsutil.js';
-import { loadAnswerBank, loadClaims, loadMaster, loadProfile } from './home.js';
+import { loadAnswerBank, loadClaims, loadMaster, loadProfile, updateProfile } from './home.js';
 import { readJobs, updateStoredJob } from './jobs.js';
 import { draftLinkedInMessage } from './linkedin-message.js';
 import { layout, resolveInside } from './paths.js';
@@ -121,6 +121,23 @@ export const trackerUpsertSchema = z.object({
   contact_name: z.string().optional(),
   profile_url: z.string().optional(),
   blocking: z.string().optional(),
+  post_url: z.string().optional().describe('Hiring-post URL. Stored for cross-run lead dedupe. Never fetched.'),
+  recruiter_email: z.string().optional().describe('Recruiter email extracted from the post or alert'),
+});
+
+export const updateProfileSchema = z.object({
+  name: z.string().optional(),
+  timezone: z.string().optional(),
+  application_email: z.string().optional(),
+  desired_keywords: z.array(z.string()).optional(),
+  target_locations: z.array(z.string()).optional(),
+  daily_search_time: z.string().optional(),
+  score_threshold: z.number().min(0).max(100).optional(),
+  email_signature: z.string().optional(),
+  level: z.string().optional(),
+  years_experience: z.number().optional(),
+}).refine((value) => Object.values(value).some((item) => item !== undefined), {
+  message: 'Provide at least one profile field to update',
 });
 
 export const trackerListSchema = z.object({
@@ -449,6 +466,17 @@ export function handleDraftLinkedIn(args: z.infer<typeof linkedInSchema>): ToolT
 export function handleTrackerUpsert(args: z.infer<typeof trackerUpsertSchema>): ToolTextResult {
   try {
     return ok(trackerUpsert(args));
+  } catch (error) {
+    return asError(error);
+  }
+}
+
+export function handleUpdateProfile(args: z.infer<typeof updateProfileSchema>): ToolTextResult {
+  try {
+    if (args.application_email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(args.application_email)) {
+      return fail('application_email must be an email address.');
+    }
+    return ok(updateProfile(args));
   } catch (error) {
     return asError(error);
   }

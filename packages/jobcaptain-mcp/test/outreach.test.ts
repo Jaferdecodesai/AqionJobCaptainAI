@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
+import { readApproval } from '../src/approvals.js';
 import { checkRecruiterReplies } from '../src/inbox.js';
-import { ensureHome } from '../src/home.js';
+import { ensureHome, loadProfile } from '../src/home.js';
+import { handleTrackerUpsert, handleUpdateProfile } from '../src/handlers.js';
 import { graphSendPayload, nextSendDelaySec, prepareEmailSend, sendEmail } from '../src/mail.js';
 import { searchLinkedInPosts } from '../src/search-posts.js';
-import { trackerUpsert } from '../src/tracker.js';
+import { trackerList, trackerUpsert } from '../src/tracker.js';
 import { buildXrayQuery } from '../src/xray.js';
 import { useTempHome } from './helpers.js';
 
@@ -52,6 +54,53 @@ describe('hiring-post search', () => {
     expect(result.google_url).toContain('tbs=qdr:d');
     expect(result.leads.some((lead) => lead.recruiter_email === 'recruiter@example.com' && lead.duplicate)).toBe(true);
     expect(result.leads.some((lead) => lead.recruiter_email === 'newhire@example.com' && !lead.duplicate)).toBe(true);
+  });
+
+  it('flags the same pasted hiring posts as duplicates on a second search', async () => {
+    const home = useTempHome();
+    const pastedResults = [
+      'Hiring a Platform Engineer in Dubai. Write to recruiter@example.com',
+      'https://www.linkedin.com/posts/example-repeat',
+    ].join('\n');
+    const first = await searchLinkedInPosts({
+      home,
+      keywords: ['Platform Engineer'],
+      locations: ['Dubai'],
+      pastedResults,
+      env: {},
+    });
+    expect(first.leads).toHaveLength(1);
+    expect(first.leads[0]?.duplicate).toBe(false);
+
+    const second = await searchLinkedInPosts({
+      home,
+      keywords: ['Platform Engineer'],
+      locations: ['Dubai'],
+      pastedResults,
+      env: {},
+    });
+    expect(second.leads).toHaveLength(1);
+    expect(second.leads[0]?.duplicate).toBe(true);
+    expect(second.leads[0]?.recruiter_email).toBe('recruiter@example.com');
+  });
+
+  it('stores post_url and recruiter_email through tracker_upsert and exports them in CSV', () => {
+    const home = useTempHome();
+    const saved = handleTrackerUpsert({
+      tab: 'pending',
+      role: 'Platform Engineer',
+      company: 'Example',
+      post_url: 'https://www.linkedin.com/posts/example-tracker',
+      recruiter_email: 'recruiter@example.com',
+    });
+    expect(saved.isError).toBeUndefined();
+    const row = trackerList({ home, tab: 'pending' }).records[0];
+    expect(row?.post_url).toBe('https://www.linkedin.com/posts/example-tracker');
+    expect(row?.recruiter_email).toBe('recruiter@example.com');
+    const csv = trackerList({ home, tab: 'all', format: 'csv' }).csv ?? '';
+    expect(csv.split('\n')[0]).toBe('tab,date,role,company,location,method,link,score,status,notes,contact_name,profile_url,blocking,job_id,post_url,recruiter_email');
+    expect(csv).toContain('https://www.linkedin.com/posts/example-tracker');
+    expect(csv).toContain('recruiter@example.com');
   });
 
   it('runs a configured search API and still refuses a LinkedIn fetch', async () => {
@@ -107,6 +156,7 @@ describe('email send gates', () => {
     expect(result.sent).toBe(false);
     expect(called).toBe(0);
     expect(result.delay_hint).toEqual({ min_delay_sec: 180, max_delay_sec: 420 });
+    expect(readApproval(prepared.approval_id, home)?.status).toBe('pending');
     expect(nextSendDelaySec(() => 0)).toBe(180);
     expect(nextSendDelaySec(() => 0.999)).toBe(420);
   });
@@ -205,6 +255,89 @@ describe('email send gates', () => {
     });
     expect(JSON.stringify(payload)).toContain('recruiter@example.com');
     expect(JSON.stringify(payload)).toContain('cv.pdf');
+  });
+
+  it('does not consume a valid approval when mail credentials are missing', async () => {
+    const home = useTempHome();
+    const prepared = prepareEmailSend({ ...draft, home });
+    await expect(sendEmail({
+      ...draft,
+      approvalId: prepared.approval_id,
+      confirmationCode: prepared.confirmation_code,
+      dryRun: false,
+      home,
+      env: { JOBCAPTAIN_SEND_ENABLED: 'true' },
+    })).rejects.toThrow(/No mail credentials configured/);
+    expect(readApproval(prepared.approval_id, home)?.status).toBe('pending');
+
+    const sent = await sendEmail({
+      ...draft,
+      approvalId: prepared.approval_id,
+      confirmationCode: prepared.confirmation_code,
+      dryRun: false,
+      home,
+      env: { JOBCAPTAIN_SEND_ENABLED: 'true' },
+      sender: async () => ({ id: 'retry', provider: 'mock' }),
+    });
+    expect(sent.sent).toBe(true);
+    expect(readApproval(prepared.approval_id, home)?.status).toBe('consumed');
+  });
+
+  it('rejects a bad or tampered approval code during dry-run and still sends nothing', async () => {
+    const home = useTempHome();
+    let called = 0;
+    const prepared = prepareEmailSend({ ...draft, home });
+    await expect(sendEmail({
+      ...draft,
+      approvalId: prepared.approval_id,
+      confirmationCode: 'WRONGCODE',
+      dryRun: true,
+      home,
+      sender: async () => {
+        called += 1;
+        return { id: '1', provider: 'mock' };
+      },
+    })).rejects.toThrow(/confirmation code/i);
+    await expect(sendEmail({
+      ...draft,
+      body: `${draft.body} Changed.`,
+      approvalId: prepared.approval_id,
+      confirmationCode: prepared.confirmation_code,
+      dryRun: true,
+      home,
+      sender: async () => {
+        called += 1;
+        return { id: '2', provider: 'mock' };
+      },
+    })).rejects.toThrow(/payload hash/i);
+    expect(called).toBe(0);
+    expect(readApproval(prepared.approval_id, home)?.status).toBe('pending');
+  });
+});
+
+describe('profile updates', () => {
+  it('updates selected profile fields and keeps the rest', () => {
+    const home = useTempHome();
+    ensureHome(home);
+    const before = loadProfile(home);
+    const result = handleUpdateProfile({
+      desired_keywords: ['Data Engineer'],
+      target_locations: ['Abu Dhabi'],
+      daily_search_time: '09:15',
+      name: 'Casey Example',
+      application_email: 'casey@example.com',
+      score_threshold: 75,
+    });
+    expect(result.isError).toBeUndefined();
+    const after = loadProfile(home);
+    expect(after.desired_keywords).toEqual(['Data Engineer']);
+    expect(after.target_locations).toEqual(['Abu Dhabi']);
+    expect(after.daily_search_time).toBe('09:15');
+    expect(after.name).toBe('Casey Example');
+    expect(after.application_email).toBe('casey@example.com');
+    expect(after.score_threshold).toBe(75);
+    expect(after.timezone).toBe(before.timezone);
+    expect(after.targets?.skills).toEqual(before.targets?.skills);
   });
 });
 

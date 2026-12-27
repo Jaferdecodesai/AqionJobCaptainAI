@@ -1,7 +1,7 @@
 import { USER_AGENT } from './constants.js';
 import { assertSearchFetchAllowed, isLinkedInUrl } from './guards.js';
 import { ensureHome, loadProfile } from './home.js';
-import { blankJob, readJobs, upsertJob, writeJobs } from './jobs.js';
+import { blankJob, normalizeUrl, readJobs, upsertJob, writeJobs } from './jobs.js';
 import { layout } from './paths.js';
 import { allEmails } from './text.js';
 import { trackerList } from './tracker.js';
@@ -143,13 +143,9 @@ function hitsFromPaste(text: string): SearchHit[] {
 
 function ingestHits(hits: SearchHit[], home?: string): SearchPostsResult['leads'] {
   const tracker = trackerList({ home, tab: 'all' }).records;
-  const seen = new Set(
-    tracker
-      .filter((row) => row.post_url && row.recruiter_email)
-      .map((row) => leadKey(row.post_url ?? '', row.recruiter_email ?? '')),
-  );
   const paths = layout(home);
   let jobs = readJobs(paths.jobsFile);
+  const seen = collectSeenLeads(tracker, jobs);
   const leads: SearchPostsResult['leads'] = [];
   for (const hit of hits) {
     const emails = allEmails(`${hit.title}\n${hit.snippet}\n${hit.url}`);
@@ -158,15 +154,18 @@ function ingestHits(hits: SearchHit[], home?: string): SearchPostsResult['leads'
       // Store the link. Do not fetch it.
     }
     for (const email of emails) {
-      const key = leadKey(postUrl || hit.snippet.slice(0, 80), email);
-      const duplicate = seen.has(key);
+      const keys = leadKeys(postUrl || hit.snippet.slice(0, 80), email);
+      const duplicate = keys.some((key) => seen.has(key));
       let jobId: string | undefined;
       if (!duplicate) {
         const job = jobFromHit(hit, email);
         const saved = upsertJob(jobs, job);
         jobs = saved.jobs;
         jobId = saved.job.job_id;
-        seen.add(key);
+        for (const key of keys) seen.add(key);
+      } else {
+        const existing = findStoredLead(jobs, postUrl, email);
+        jobId = existing?.job_id;
       }
       leads.push({
         post_url: postUrl,
@@ -180,6 +179,55 @@ function ingestHits(hits: SearchHit[], home?: string): SearchPostsResult['leads'
   }
   writeJobs(paths.jobsFile, jobs);
   return leads;
+}
+
+function collectSeenLeads(
+  tracker: ReturnType<typeof trackerList>['records'],
+  jobs: JobRecord[],
+): Set<string> {
+  const seen = new Set<string>();
+  for (const row of tracker) {
+    const postUrl = row.post_url || row.link || '';
+    const email = row.recruiter_email || '';
+    for (const key of leadKeys(postUrl, email)) seen.add(key);
+  }
+  for (const job of jobs) {
+    const emails = [...(job.recruiter_emails ?? []), job.contact_email ?? ''].filter(Boolean);
+    if (emails.length === 0 && job.url) {
+      for (const key of leadKeys(job.url, '')) seen.add(key);
+    }
+    for (const email of emails) {
+      for (const key of leadKeys(job.url, email)) seen.add(key);
+    }
+  }
+  return seen;
+}
+
+function leadKeys(postUrl: string, email: string): string[] {
+  const url = normalizeLeadUrl(postUrl);
+  const mail = email.trim().toLowerCase();
+  const keys: string[] = [];
+  if (url && mail) keys.push(leadKey(url, mail));
+  if (url) keys.push(`url:${url}`);
+  if (!url && mail) keys.push(leadKey(postUrl, mail));
+  return keys;
+}
+
+function normalizeLeadUrl(value: string): string {
+  const trimmed = value.trim();
+  if (!trimmed) return '';
+  return (normalizeUrl(trimmed) || trimmed).toLowerCase();
+}
+
+function findStoredLead(jobs: JobRecord[], postUrl: string, email: string): JobRecord | undefined {
+  const url = normalizeLeadUrl(postUrl);
+  const mail = email.trim().toLowerCase();
+  return jobs.find((job) => {
+    const jobUrl = normalizeLeadUrl(job.url);
+    const emails = [...(job.recruiter_emails ?? []), job.contact_email ?? ''].map((item) => item.trim().toLowerCase());
+    if (url && jobUrl && url === jobUrl && (!mail || emails.includes(mail) || emails.length === 0)) return true;
+    return Boolean(mail && emails.includes(mail) && url && jobUrl === url);
+  });
 }
 
 function jobFromHit(hit: SearchHit, email: string): JobRecord {

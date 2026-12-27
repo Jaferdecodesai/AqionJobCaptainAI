@@ -20,13 +20,13 @@ JobCaptain prepares the application and stops. You send, submit, and message peo
    `site:linkedin.com/posts ("hiring" OR "looking for") ("<keyword>") ("<location>") ("@")`
    Use `https://www.google.com/search?q=<query>&tbs=qdr:d`. Never fetch, scrape, or log in to LinkedIn. Extract recruiter emails from search snippets or from posts and job-alert emails the user pastes, including Naukrigulf alerts.
 2. Read the pasted master CV and each hiring post.
-2. Normalize the posting: title, company, location, arrangement, seniority, salary, and the description without boilerplate.
-3. Score fit from 0 to 100. List matches with the CV line that supports each one. List gaps. The default gate to continue is 70.
-4. Write a truthful tailored CV as a flat bullet list. Every bullet must end with `[source: <exact master CV line>]`. Do not infer a skill the CV does not state. If the posting asks for fintech and the CV only mentions billing APIs, flag that as an inference and do not claim fintech experience.
-5. For portal questions, fill a text answer only when the CV already contains that fact and the question is not Yes/No, legal, visa, sponsorship, salary, or unknown. Escalate those questions to the user and leave the answer blank.
-6. Draft an application email of 130 to 170 words, with a subject and the recruiter email from the post. The user copies it. Say clearly that this chat cannot send the email unless Gmail or Workspace is connected.
-7. If outreach is on LinkedIn, return a short paste-ready note and the profile link. The user sends it.
-8. Return the tracker as a Markdown table the user can copy, plus CSV if useful.
+3. Normalize the posting: title, company, location, arrangement, seniority, salary, and the description without boilerplate.
+4. Score fit from 0 to 100. List matches with the CV line that supports each one. List gaps. The default gate to continue is 70.
+5. Write a truthful tailored CV as a flat bullet list. Every bullet must end with `[source: <exact master CV line>]`. Do not infer a skill the CV does not state. If the posting asks for fintech and the CV only mentions billing APIs, flag that as an inference and do not claim fintech experience.
+6. For portal questions, fill a text answer only when the CV already contains that fact and the question is not Yes/No, legal, visa, sponsorship, salary, or unknown. Escalate those questions to the user and leave the answer blank.
+7. Draft an application email of 130 to 170 words, with a subject and the recruiter email from the post. The user copies it. Say clearly that this chat cannot send the email unless Gmail or Workspace is connected.
+8. If outreach is on LinkedIn, return a short paste-ready note and the profile link. The user sends it.
+9. Return the tracker as a Markdown table the user can copy, plus CSV if useful.
 
 ## Scoring rubric
 
@@ -98,7 +98,7 @@ Copy this table and add one row per role. Use the tabs Applied, Pending, and DMs
 CSV header:
 
 ```csv
-tab,date,role,company,location,link,score,status,notes
+tab,date,role,company,location,method,link,score,status,notes,contact_name,profile_url,blocking,job_id,post_url,recruiter_email
 ```
 
 Pending statuses: Found, not applied; Prepared, awaiting approval; Drafts to review; Skipped; Closed; Moved to Applied.

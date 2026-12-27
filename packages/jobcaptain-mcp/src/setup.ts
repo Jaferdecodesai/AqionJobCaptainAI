@@ -2,17 +2,23 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { ensureHome } from './home.js';
-import { skillSourceDir } from './paths.js';
+import { packageRoot, skillSourceDir } from './paths.js';
 
 export type ClientName = 'claude' | 'cursor' | 'vscode' | 'codex' | 'gemini' | 'windsurf';
 export type ScopeName = 'user' | 'project';
 
 export const ALL_CLIENTS: ClientName[] = ['claude', 'cursor', 'vscode', 'codex', 'gemini', 'windsurf'];
 
-const SERVER_BLOCK = {
-  command: 'npx',
-  args: ['-y', 'jobcaptain-mcp'],
-};
+export function localServerEntry(): string {
+  return path.join(packageRoot(), 'dist', 'index.js');
+}
+
+function serverBlock(): { command: string; args: string[] } {
+  return {
+    command: 'node',
+    args: [localServerEntry()],
+  };
+}
 
 export interface InitOptions {
   dataHome: string;
@@ -75,12 +81,13 @@ export function runInit(options: InitOptions): InitReport {
 }
 
 export function renderSnippets(): Record<string, string> {
-  const mcpServers = { mcpServers: { jobcaptain: SERVER_BLOCK } };
-  const vscode = { servers: { jobcaptain: { type: 'stdio', ...SERVER_BLOCK } } };
+  const block = serverBlock();
+  const mcpServers = { mcpServers: { jobcaptain: block } };
+  const vscode = { servers: { jobcaptain: { type: 'stdio', ...block } } };
   const toml = [
     '[mcp_servers.jobcaptain]',
-    'command = "npx"',
-    'args = ["-y", "jobcaptain-mcp"]',
+    'command = "node"',
+    `args = ["${localServerEntry()}"]`,
     '',
   ].join('\n');
   return {
@@ -151,12 +158,12 @@ function writeClientConfig(target: ConfigTarget, force: boolean): void {
   if (target.format === 'vscode') {
     const servers = (existing.servers && typeof existing.servers === 'object' ? existing.servers : {}) as Record<string, unknown>;
     if (servers.jobcaptain && !force) return;
-    servers.jobcaptain = { type: 'stdio', ...SERVER_BLOCK };
+    servers.jobcaptain = { type: 'stdio', ...serverBlock() };
     existing.servers = servers;
   } else {
     const servers = (existing.mcpServers && typeof existing.mcpServers === 'object' ? existing.mcpServers : {}) as Record<string, unknown>;
     if (servers.jobcaptain && !force) return;
-    servers.jobcaptain = SERVER_BLOCK;
+    servers.jobcaptain = serverBlock();
     existing.mcpServers = servers;
   }
   fs.writeFileSync(target.file, `${JSON.stringify(existing, null, 2)}\n`, 'utf8');

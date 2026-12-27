@@ -5,7 +5,7 @@ license: MIT
 compatibility: Works out of the box on any AI tool, including free-tier web chats such as ChatGPT Free, Claude Free, Gemini Free, Copilot Free, Cursor Free, and Windsurf Free, and on Codex CLI, Gemini CLI, Perplexity, and local LLMs, with zero Node.js, npm, or MCP setup. The optional local jobcaptain-mcp stdio server upgrades the same workflow with programmatic claim checks, ATS polling, hash-bound approvals, and DOCX/PDF rendering.
 metadata:
   author: AqionLabs.ai
-  version: "0.3.0"
+  version: "0.3.1"
 ---
 
 # JobCaptain
@@ -81,9 +81,10 @@ Use this only when the `jobcaptain-mcp` tools are connected. Prefer these tools 
 | `prepare_portal_answers` | Answer bank, with sensitive questions left open |
 | `draft_email` / `commit_email_draft` | Local email draft only |
 | `draft_linkedin_message` | Paste-ready note plus profile link |
-| `tracker_upsert` / `tracker_list` | Applied, Pending, and DMs |
-| `search_linkedin_posts` | Past-24h Google X-Ray query. Never fetches LinkedIn |
-| `prepare_email_send` / `send_email` | Approval-gated send. Dry-run unless send is enabled |
+| `update_profile` | Update saved keywords, locations, search time, name, email, and score threshold |
+| `tracker_upsert` / `tracker_list` | Applied, Pending, and DMs, including post URL and recruiter email |
+| `search_linkedin_posts` | Past-24h Google X-Ray query. Never fetches LinkedIn. Repeats are flagged across runs |
+| `prepare_email_send` / `send_email` | Approval-gated send. Dry-run unless send is enabled. Dry-run still checks the approval code |
 | `check_recruiter_replies` | Flag recruiter replies and draft a response. Never sends |
 
 Resources: `jobcaptain://profile`, `jobcaptain://claims`, `jobcaptain://answer-bank`, `jobcaptain://boards`, `jobcaptain://tracker`.
