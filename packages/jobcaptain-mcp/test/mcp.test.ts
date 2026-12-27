@@ -26,6 +26,7 @@ const expectedTools = [
   'send_email',
   'tracker_list',
   'tracker_upsert',
+  'update_profile',
 ];
 
 describe('MCP server', () => {

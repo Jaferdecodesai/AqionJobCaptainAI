@@ -115,8 +115,8 @@ Windows: `%APPDATA%\Claude\claude_desktop_config.json`
 {
   "mcpServers": {
     "jobcaptain": {
-      "command": "npx",
-      "args": ["-y", "jobcaptain-mcp"]
+      "command": "node",
+      "args": ["/path/to/AqionJobCaptainAI/packages/jobcaptain-mcp/dist/index.js"]
     }
   }
 }
@@ -130,8 +130,8 @@ Project `.mcp.json`, or the user Claude Code config:
 {
   "mcpServers": {
     "jobcaptain": {
-      "command": "npx",
-      "args": ["-y", "jobcaptain-mcp"]
+      "command": "node",
+      "args": ["/path/to/AqionJobCaptainAI/packages/jobcaptain-mcp/dist/index.js"]
     }
   }
 }
@@ -145,8 +145,8 @@ Project `.cursor/mcp.json` or `~/.cursor/mcp.json`:
 {
   "mcpServers": {
     "jobcaptain": {
-      "command": "npx",
-      "args": ["-y", "jobcaptain-mcp"]
+      "command": "node",
+      "args": ["/path/to/AqionJobCaptainAI/packages/jobcaptain-mcp/dist/index.js"]
     }
   }
 }
@@ -161,8 +161,8 @@ Project `.vscode/mcp.json`:
   "servers": {
     "jobcaptain": {
       "type": "stdio",
-      "command": "npx",
-      "args": ["-y", "jobcaptain-mcp"]
+      "command": "node",
+      "args": ["/path/to/AqionJobCaptainAI/packages/jobcaptain-mcp/dist/index.js"]
     }
   }
 }
@@ -174,8 +174,8 @@ Project `.vscode/mcp.json`:
 
 ```toml
 [mcp_servers.jobcaptain]
-command = "npx"
-args = ["-y", "jobcaptain-mcp"]
+command = "node"
+args = ["/path/to/AqionJobCaptainAI/packages/jobcaptain-mcp/dist/index.js"]
 ```
 
 ### Gemini CLI
@@ -186,8 +186,8 @@ args = ["-y", "jobcaptain-mcp"]
 {
   "mcpServers": {
     "jobcaptain": {
-      "command": "npx",
-      "args": ["-y", "jobcaptain-mcp"]
+      "command": "node",
+      "args": ["/path/to/AqionJobCaptainAI/packages/jobcaptain-mcp/dist/index.js"]
     }
   }
 }
@@ -201,8 +201,8 @@ args = ["-y", "jobcaptain-mcp"]
 {
   "mcpServers": {
     "jobcaptain": {
-      "command": "npx",
-      "args": ["-y", "jobcaptain-mcp"]
+      "command": "node",
+      "args": ["/path/to/AqionJobCaptainAI/packages/jobcaptain-mcp/dist/index.js"]
     }
   }
 }
@@ -269,7 +269,8 @@ The skill file uses only the Agent Skills frontmatter fields, so a zip upload ca
 | `draft_email` | Drafts an application email |
 | `commit_email_draft` | Saves a local `.md` and `.eml` draft |
 | `draft_linkedin_message` | Returns paste-ready text and a profile link |
-| `tracker_upsert` | Updates Applied, Pending, or DMs |
+| `update_profile` | Updates saved profile.yaml preferences and keeps unspecified fields |
+| `tracker_upsert` | Updates Applied, Pending, or DMs, including post URL and recruiter email |
 | `tracker_list` | Lists rows, with optional CSV text |
 
 Resources: `jobcaptain://profile`, `jobcaptain://claims`, `jobcaptain://answer-bank`, `jobcaptain://boards`, `jobcaptain://tracker`.

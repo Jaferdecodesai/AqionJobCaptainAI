@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { readJson, readYaml, writeJson, writeText, fileExists, ensureDir } from './fsutil.js';
+import { readJson, readYaml, writeJson, writeText, writeYaml, fileExists, ensureDir } from './fsutil.js';
 import { layout, templatesDir, type HomeLayout } from './paths.js';
 import type { AnswerBankFile, ClaimsFile, ProfileFile } from './types.js';
 
@@ -34,6 +34,18 @@ export function ensureHome(home?: string, force = false): HomeLayout {
 export function loadProfile(home?: string): ProfileFile {
   ensureHome(home);
   return readYaml<ProfileFile>(layout(home).profile);
+}
+
+export function updateProfile(patch: Partial<ProfileFile>, home?: string): ProfileFile {
+  ensureHome(home);
+  const file = layout(home).profile;
+  const current = readYaml<Record<string, unknown>>(file) ?? {};
+  const next: Record<string, unknown> = { ...current };
+  for (const [key, value] of Object.entries(patch)) {
+    if (value !== undefined) next[key] = value;
+  }
+  writeYaml(file, next, 0o600);
+  return readYaml<ProfileFile>(file);
 }
 
 export function loadClaims(home?: string): ClaimsFile {

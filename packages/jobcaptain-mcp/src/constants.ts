@@ -1,4 +1,4 @@
-export const VERSION = '0.3.0';
+export const VERSION = '0.3.1';
 export const USER_AGENT = `jobcaptain-mcp/${VERSION}`;
 export const APPROVAL_TTL_MS = 24 * 60 * 60 * 1000;
 

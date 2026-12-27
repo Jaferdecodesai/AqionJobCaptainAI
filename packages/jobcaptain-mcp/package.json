@@ -1,6 +1,6 @@
 {
   "name": "jobcaptain-mcp",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Truthful, approval-gated job application MCP server and Agent Skill. Built by AqionLabs.ai.",
   "license": "MIT",
   "type": "module",
@@ -19,6 +19,7 @@
     "LICENSE"
   ],
   "scripts": {
+    "start": "node dist/index.js",
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint": "eslint .",

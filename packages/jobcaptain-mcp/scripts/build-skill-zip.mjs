@@ -45,7 +45,7 @@ for (const name of required) {
 }
 
 const files = listFiles(source).map((file) => ({
-  name: path.relative(source, file).split(path.sep).join('/'),
+  name: `jobcaptain/${path.relative(source, file).split(path.sep).join('/')}`,
   data: readFileSync(file),
 }));
 

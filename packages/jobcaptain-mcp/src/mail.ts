@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import tls from 'node:tls';
 import { appendAudit } from './audit.js';
-import { consumeApproval, createApproval } from './approvals.js';
+import { codesMatch, consumeApproval, createApproval, previewApproval } from './approvals.js';
 import { USER_AGENT } from './constants.js';
 import { assertSearchFetchAllowed } from './guards.js';
 import { ensureHome } from './home.js';
@@ -130,6 +130,7 @@ export async function sendEmail(input: {
     throw new Error(`Daily send cap of ${dailySendCap(env)} has been reached.`);
   }
   if (dryRun) {
+    assertApprovalReady(input, payload);
     appendAudit({
       event: 'email_dry_run',
       approval_id: input.approvalId || 'none',
@@ -143,6 +144,8 @@ export async function sendEmail(input: {
   if (env.JOBCAPTAIN_SEND_ENABLED !== 'true') {
     throw new Error('Real send is disabled. Set JOBCAPTAIN_SEND_ENABLED=true and confirm the approval.');
   }
+  if (!input.sender) assertMailCredentials(env);
+  assertApprovalReady(input, payload);
   consumeApproval({
     approvalId: input.approvalId,
     kind: 'email_send',
@@ -224,6 +227,39 @@ function sendsToday(home: string | undefined, now: Date): number {
 
 function senderFrom(env: NodeJS.ProcessEnv): string {
   return env.GMAIL_EMAIL || env.HOSTINGER_EMAIL || env.SMTP_USER || 'candidate@example.com';
+}
+
+function assertApprovalReady(
+  input: { approvalId: string; confirmationCode: string; home?: string; now?: Date },
+  payload: SendPayload,
+): void {
+  if (!input.approvalId && !input.confirmationCode) {
+    throw new Error('A matching approval id and confirmation code are required.');
+  }
+  const record = previewApproval({
+    approvalId: input.approvalId,
+    kind: 'email_send',
+    payload,
+    home: input.home,
+    now: input.now,
+  });
+  if (!codesMatch(input.confirmationCode, record.code_hash)) {
+    throw new Error('The confirmation code did not match. Ask the user to type the code from the preview.');
+  }
+}
+
+export function mailCredentialsConfigured(env: NodeJS.ProcessEnv): boolean {
+  if (env.OUTLOOK_ACCESS_TOKEN) return true;
+  if (env.GMAIL_EMAIL && env.GMAIL_APP_PASS) return true;
+  if (env.HOSTINGER_EMAIL && env.HOSTINGER_PASS) return true;
+  if (env.SMTP_HOST && env.SMTP_USER && env.SMTP_PASS) return true;
+  return false;
+}
+
+function assertMailCredentials(env: NodeJS.ProcessEnv): void {
+  if (!mailCredentialsConfigured(env)) {
+    throw new Error('No mail credentials configured. Set Gmail, Hostinger, generic SMTP, or Outlook environment variables.');
+  }
 }
 
 function defaultSender(env: NodeJS.ProcessEnv): MailSender {

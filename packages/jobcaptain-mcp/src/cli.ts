@@ -94,6 +94,11 @@ jobcaptain daily-run --dry-run
 Creates ~/.jobcaptain starter files when they are missing, installs the JobCaptain skill, and prints MCP config snippets.
 --write-config merges the MCP server entry into the selected client config. Existing files are kept unless --force is set.
 
+Until jobcaptain-mcp is published to npm, point clients at the local build:
+  node /path/to/AqionJobCaptainAI/packages/jobcaptain-mcp/dist/index.js
+  pnpm --filter jobcaptain-mcp start
+npx -y jobcaptain-mcp will work only after npm publishing is live. Do not use that command as the primary setup path yet.
+
 ${Object.entries(renderSnippets()).map(([name, snippet]) => `# ${name}\n${snippet}`).join('\n')}
 `);
 }

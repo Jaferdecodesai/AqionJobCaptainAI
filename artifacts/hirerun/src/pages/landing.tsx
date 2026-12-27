@@ -232,7 +232,7 @@ export default function Landing() {
         <div className="pointer-events-none absolute left-[-200px] top-[-100px] h-[600px] w-[600px] rounded-full bg-[radial-gradient(closest-side,#9D99FF33,transparent)]" />
         <div className="relative">
           <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mb-6 inline-flex items-center gap-2 rounded-full border border-line bg-white px-3 py-1 text-[12px] text-dim">
-            <span className="h-1.5 w-1.5 rounded-full bg-mint" /> Free Skill + local MCP + Python · MIT · v0.3.0
+            <span className="h-1.5 w-1.5 rounded-full bg-mint" /> Free Skill + local MCP + Python · MIT · v0.3.1
           </motion.div>
           <motion.h1 initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05, type: "spring", stiffness: 220, damping: 28 }} className="text-[36px] leading-[42px] tracking-[-0.02em] md:text-[56px] md:tracking-[-0.005em] md:leading-[64px] xl:text-[68px] xl:leading-[76px]">
             Free agentic AI for job applications, <span className="serif">in the chat you already use</span>
